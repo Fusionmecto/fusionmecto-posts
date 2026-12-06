@@ -10,10 +10,12 @@ Audience: mechatronics students in India. Post times: 08:00, 13:00 and 19:00 Ind
    - morning: label "BASICS"/"CORE"/"CONTROL"/"ADVANCED" (by level), layout "grid" (4 items), concept explained clearly
    - midday: label "REAL LIFE", layout "list" (4–5 items with icons), where students meet it in real life
    - evening: label "REAL WORLD", layout "steps" (3–5 steps), how one real machine or system uses it
-   Keep the facts correct and simple. Item text max ~60 characters. Title max ~28 characters, use [..] for the
+   EVERY post is a carousel of at least 5 slides: every item needs a "detail" block (definition, 4 key points,
+   example or formula) that explains that term in depth, and every post needs a "recap". Grid posts have 4 items
+   (6 slides), list posts 4-5 items, steps posts 4-5 items. Keep the facts correct and simple. Item text max ~60 characters. Title max ~28 characters, use [..] for the
    blue accent word and | for the line break. Each post has a full Instagram caption with emojis, a short
    explanation, a question or call to save/follow, and 10–12 relevant hashtags ending with #fusionmecto.
-3. Run `python3 tools/render.py content/day-NNN.json`. If it prints an overflow WARNING, shorten that post's text and render again.
+3. Run `python3 tools/render.py content/day-NNN.json`. If it prints any WARNING (overflow or fewer than 5 slides), fix that post's text and render again.
 4. Commit and push `content/` and `images/` to main.
 5. With Buffer `create_post` (schedulingType automatic, mode customScheduled, metadata.instagram type post,
    shouldShareToFeed true) schedule the 3 images, using

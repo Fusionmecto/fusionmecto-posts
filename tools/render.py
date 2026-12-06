@@ -1,7 +1,8 @@
 """Render FusionMecto Instagram posts (1080x1350 PNG) from a day's JSON file.
 
 Usage: python3 tools/render.py content/day-001.json
-Writes images/day-001-1.png, -2.png, -3.png (one per post in the JSON).
+Writes a carousel per post: images/day-001-<post>-<slide>.png
+(slide 1 = cover, then one deep-explanation slide per item, last = recap; minimum 5 slides).
 
 Post JSON shape:
 {
@@ -13,9 +14,14 @@ Post JSON shape:
       "layout": "grid" | "list" | "steps",
       "title": "What is [Mechatronics?]",      # [..] = blue accent; "|" = line break
       "subtitle": "One short line.",
-      "items": [{"title": "...", "text": "...", "icon": "gear"}],
+      "items": [{"title": "...", "text": "...", "icon": "gear",
+                 "detail": {"definition": "2 sentences, max ~170 chars",
+                            "points": ["4 key points, max ~60 chars each"],
+                            "example_label": "Example" | "Formula",
+                            "example": "one concrete example or formula, max ~100 chars"}}],
+      "recap": {"title": "Short|[accent]", "points": ["4-5 takeaways"], "question": "question for comments"},
       "footer": "Short closing line.",
-      "cta": "SWIPE" | "SAVE FOR LATER" | ...,
+      "cta": "SWIPE →",
       "caption": "Instagram caption with hashtags"
     }
   ]
