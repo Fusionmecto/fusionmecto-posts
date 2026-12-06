@@ -273,5 +273,34 @@
         "question": "Which other car system uses the sense, decide, act loop?"
       }
     }
-  ]
+  ],
+  "reel": {
+    "hook": "The 1 field behind|[every robot]",
+    "sub": "Mechatronics explained in 20 seconds",
+    "scenes": [
+      {
+        "title": "Mechanical",
+        "text": "Gears, links and frames give the machine its body and its motion.",
+        "icon": "gear"
+      },
+      {
+        "title": "Electronics",
+        "text": "Sensors and circuits feel the world and power the motors.",
+        "icon": "bolt"
+      },
+      {
+        "title": "Computing",
+        "text": "A microcontroller runs code and makes the decisions.",
+        "icon": "chip"
+      },
+      {
+        "title": "Control",
+        "text": "Feedback compares the target with reality and fixes the error.",
+        "icon": "loop",
+        "formula": "error = target − measured"
+      }
+    ],
+    "end": "Daily AI, electronics, robotics and mechanical lessons",
+    "caption": "The 1 field behind every robot 🤖\n\nMechatronics = Mechanical ⚙️ + Electronics ⚡ + Computing 💻 + Control 🔁\n\nRobots, drones, 3D printers, washing machines, cars... all of them are mechatronic systems.\n\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons 📚\nSave this for your exams 📌\n\n#mechatronics #robotics #engineeringstudents #electronics #mechanicalengineering #ai #automation #engineering #stem #learnengineering #engineeringindia #fusionmecto"
+  }
 }

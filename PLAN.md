@@ -1,72 +1,51 @@
-# FusionMecto content plan (basic → advanced)
+# FusionMecto 30-day growth plan (Dec 7, 2026 – Jan 5, 2027)
 
-One line = one day = 3 posts (morning concept, midday real-life uses, evening how-a-real-system-works).
-Day 1 is done. After day 60, keep going with new advanced topics (never repeat a day's topic).
+Goal: grow reach fast among engineering students in India. Four pillars, rotating every day:
+**Electronics · Mechanical · Robotics · AI**, plus Mechatronics/control, Projects/Careers and a "Mixed / viral" day.
 
-## Level 1 – Foundations (days 1–15)
-1. What is mechatronics; sensors in daily life; ABS brakes
-2. Voltage, current, resistance (Ohm's law)
-3. Series vs parallel circuits
-4. Power and energy (P = V × I), batteries
-5. Basic electronic components: resistor, capacitor, inductor
-6. Diodes and LEDs
-7. Transistors as switches
-8. Units, SI prefixes and significant figures for engineers
-9. Forces, torque and moments
-10. Simple machines: lever, pulley, gear, screw
-11. Gears and gear ratios
-12. Speed, velocity, acceleration
-13. Friction and bearings
-14. Springs and Hooke's law
-15. Reading a basic circuit diagram
+Every day = 3 carousels (5+ slides, deep explanation) + 1 reel.
+- 08:00 IST carousel 1: the concept (grid layout)
+- 13:00 IST carousel 2: real-life uses (list layout)
+- 19:00 IST carousel 3: how a real machine does it (steps layout)
+- 21:00 IST reel: 20–30 s, hook in the first 2 seconds, one surprising idea from the day
 
-## Level 2 – Core components (days 16–30)
-16. Sensor types: analog vs digital
-17. Temperature sensors (thermistor, RTD, thermocouple)
-18. Position sensors (potentiometer, encoder)
-19. Proximity sensors (inductive, capacitive, IR, ultrasonic)
-20. Strain gauges and load cells
-21. Actuators overview
-22. DC motors
-23. Servo motors
-24. Stepper motors
-25. Relays and contactors
-26. Solenoids and valves
-27. Pneumatics basics
-28. Hydraulics basics
-29. Motor drivers and H-bridge
-30. PWM (pulse width modulation)
+Day 1 (Dec 6) is done: What is mechatronics, sensors, ABS brakes.
 
-## Level 3 – Control and computing (days 31–45)
-31. What is a microcontroller
-32. Arduino basics: inputs and outputs
-33. Digital vs analog signals, ADC and DAC
-34. Communication: UART, I2C, SPI
-35. Open loop vs closed loop control
-36. Feedback and the control loop
-37. On/off control and hysteresis
-38. PID control explained simply
-39. Tuning a PID controller
-40. PLC basics
-41. Ladder logic
-42. Timers and counters in PLCs
-43. HMI and SCADA
-44. Signal conditioning and filtering
-45. Embedded C basics for mechatronics
+| Day | Date | Pillar | Topic for the 3 carousels | Reel hook |
+|---|---|---|---|---|
+| 2 | Dec 7 | Electronics | Voltage, current, resistance and Ohm's law | Why birds don't get shocked sitting on power lines |
+| 3 | Dec 8 | Mechanical | Gears and gear ratios | How bicycle gears make hills easy |
+| 4 | Dec 9 | Robotics | What makes a robot: sense, think, act | Robot or just a machine? 3-second test |
+| 5 | Dec 10 | AI | AI vs machine learning vs deep learning | AI, ML and DL explained in 20 seconds |
+| 6 | Dec 11 | Mechatronics | Sensors vs actuators | Every smart machine needs just these 2 things |
+| 7 | Dec 12 | Projects | 5 beginner Arduino projects | 5 projects you can build this weekend |
+| 8 | Dec 13 | Mixed | Arduino vs Raspberry Pi vs ESP32 | Which board should you buy first? |
+| 9 | Dec 14 | Electronics | Resistors, capacitors, inductors | A capacitor is just a water tank |
+| 10 | Dec 15 | Mechanical | Force, torque and levers | Why the door handle is far from the hinge |
+| 11 | Dec 16 | Robotics | DC, servo and stepper motors | Which motor does your robot need? |
+| 12 | Dec 17 | AI | How a neural network learns | One artificial neuron in 15 seconds |
+| 13 | Dec 18 | Mechatronics | Open-loop vs closed-loop control | Toaster vs AC: the difference that matters |
+| 14 | Dec 19 | Careers | Mechatronics careers and skills | Skills recruiters look for in 2027 |
+| 15 | Dec 20 | Mixed | Engineering myths busted | 3 things engineering students believe that are wrong |
+| 16 | Dec 21 | Electronics | Diodes, LEDs and transistors as switches | A transistor is a tap for electricity |
+| 17 | Dec 22 | Mechanical | Friction, bearings and lubrication | Why ball bearings are in everything |
+| 18 | Dec 23 | Robotics | Robot arms: joints and degrees of freedom | Your own arm has 7 degrees of freedom |
+| 19 | Dec 24 | AI | Computer vision | How a self-driving car sees the road |
+| 20 | Dec 25 | Mechatronics | PID control | PID explained with a shower tap |
+| 21 | Dec 26 | Projects | Line-follower robot, step by step | Build a line follower: the whole idea in 25 s |
+| 22 | Dec 27 | Mixed | How drones fly | Why a drone has 2 motors spinning the other way |
+| 23 | Dec 28 | Electronics | Microcontrollers and PWM | How PWM dims an LED |
+| 24 | Dec 29 | Mechanical | Pneumatics and hydraulics | How an excavator lifts tonnes with oil |
+| 25 | Dec 30 | Robotics | Mobile robots, mapping and SLAM | How a robot vacuum maps your home |
+| 26 | Dec 31 | AI | Edge AI and TinyML on microcontrollers | AI running on a chip smaller than a coin |
+| 27 | Jan 1 | Mixed | 2027: technologies to learn this year | 5 skills to learn in 2027 |
+| 28 | Jan 2 | Mechatronics | PLCs and ladder logic | The computer that runs every factory |
+| 29 | Jan 3 | Electronics | UART, I2C and SPI communication | How chips talk to each other |
+| 30 | Jan 4 | Mechanical | CNC machines and 3D printers | Subtractive vs additive manufacturing |
+| 31 | Jan 5 | Robotics + AI | Humanoid robots and Industry 4.0 | How humanoid robots keep their balance |
 
-## Level 4 – Advanced systems (days 46–60)
-46. Robot types (articulated, SCARA, delta, mobile)
-47. Degrees of freedom and robot joints
-48. Forward kinematics
-49. Inverse kinematics
-50. ROS (Robot Operating System) basics
-51. Machine vision basics
-52. Sensor fusion
-53. Kalman filter intuition
-54. Industry 4.0
-55. IoT in mechatronics
-56. Digital twins
-57. Drones (UAV) as mechatronic systems
-58. Electric vehicles as mechatronic systems
-59. CNC machines and 3D printers
-60. Careers and projects in mechatronics
+## After day 31
+Keep the same pillar rotation with new topics, getting more advanced: kinematics, ROS, sensor fusion,
+Kalman filter, reinforcement learning, digital twins, electric vehicles, motor control (FOC), power electronics,
+machine design, FEA, robot grippers, LiDAR, large language models in robots, career and interview prep.
+Never repeat a topic already in `content/`.
