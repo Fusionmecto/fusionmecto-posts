@@ -1,25 +1,36 @@
 # Daily posting procedure (for Claude)
 
 Instagram account: fusionmecto (Buffer channel id 6b1515cf5ead0a865d2ec6f6, Buffer organization "My organization").
-Audience: mechatronics students in India. Post times: 08:00, 13:00 and 19:00 India time (Asia/Kolkata).
+Audience: engineering students in India (mechatronics, AI, electronics, robotics, mechanical).
+Goal: fast growth in reach and followers, so every post must teach something real AND be easy to save and share.
 
-1. Read `state.json` for `next_day`, and find that day's topic in `PLAN.md`.
-   Check `content/` so you never repeat an earlier day.
-2. Write `content/day-NNN.json` (NNN = next_day, zero-padded) in the shape documented
-   at the top of `tools/render.py`, with 3 posts on that day's topic:
-   - morning: label "BASICS"/"CORE"/"CONTROL"/"ADVANCED" (by level), layout "grid" (4 items), concept explained clearly
-   - midday: label "REAL LIFE", layout "list" (4–5 items with icons), where students meet it in real life
-   - evening: label "REAL WORLD", layout "steps" (3–5 steps), how one real machine or system uses it
-   EVERY post is a carousel of at least 5 slides: every item needs a "detail" block (definition, 4 key points,
-   example or formula) that explains that term in depth, and every post needs a "recap". Grid posts have 4 items
-   (6 slides), list posts 4-5 items, steps posts 4-5 items. Keep the facts correct and simple. Item text max ~60 characters. Title max ~28 characters, use [..] for the
-   blue accent word and | for the line break. Each post has a full Instagram caption with emojis, a short
-   explanation, a question or call to save/follow, and 10–12 relevant hashtags ending with #fusionmecto.
-3. Run `python3 tools/render.py content/day-NNN.json`. If it prints any WARNING (overflow or fewer than 5 slides), fix that post's text and render again.
-4. Commit and push `content/` and `images/` to main.
-5. With Buffer `create_post` (schedulingType automatic, mode customScheduled, metadata.instagram type post,
-   shouldShareToFeed true) schedule the 3 images, using
-   `https://raw.githubusercontent.com/Fusionmecto/fusionmecto-posts/main/images/day-NNN-1.png` (-2, -3)
-   at 08:00, 13:00 and 19:00 Asia/Kolkata on the date being posted, written as ISO times in the
-   Buffer account's time zone (Europe/Berlin; convert with zoneinfo). Never schedule a time in the past.
+Daily schedule (Asia/Kolkata):
+- 08:00 carousel 1, 13:00 carousel 2, 19:00 carousel 3, 21:00 reel
+
+1. Read `state.json` for `next_day`, and find that day's row in `PLAN.md` (pillar, topic, reel hook).
+   After the table ends, pick a new topic as PLAN.md describes. Check `content/` so you never repeat a topic.
+2. Write `content/day-NNN.json` (NNN = next_day, zero-padded) in the shape documented at the top of
+   `tools/render.py` (posts) and `tools/reel.py` (the "reel" block), with:
+   - post 1, morning: label = the pillar (e.g. "ELECTRONICS", "AI", "ROBOTICS", "MECHANICAL"), layout "grid" (4 items): the concept
+   - post 2, midday: label "REAL LIFE", layout "list" (4–5 items with icons): where students meet it in daily life
+   - post 3, evening: label "REAL WORLD", layout "steps" (4–5 steps): how one real machine or system uses it
+   - reel: the PLAN.md hook (rewrite it to be punchy, max ~40 chars), 4 scenes of one idea each, formula where useful
+   EVERY carousel has at least 5 slides: each item needs a "detail" block (definition, 4 key points,
+   example or formula) that explains that term in depth, and every post needs a "recap".
+   Facts must be correct; keep language simple. Item text max ~60 characters. Title max ~28 characters,
+   [..] = blue accent word, | = line break.
+   Captions: strong first line (hook), short explanation, a question or "save this / share with a classmate",
+   "Follow @fusionmecto for daily AI, electronics, robotics and mechanical lessons", then 10–14 hashtags
+   (mix of big tags like #engineering #robotics #ai and niche ones like #mechatronicsengineering #engineeringindia),
+   ending with #fusionmecto.
+3. Run `python3 tools/render.py content/day-NNN.json` and `python3 tools/reel.py content/day-NNN.json`.
+   If either prints a WARNING (overflow or fewer than 5 slides), fix the text and render again.
+4. Commit and push `content/`, `images/` and `videos/` to main.
+5. With Buffer `create_post` (schedulingType automatic, mode customScheduled) schedule, on the India date being posted,
+   with dueAt written in the Buffer account's time zone (Europe/Berlin; convert with zoneinfo), never in the past:
+   - 3 carousels (metadata.instagram type "post", shouldShareToFeed true). Each post's assets = all its slides in order:
+     `https://raw.githubusercontent.com/Fusionmecto/fusionmecto-posts/main/images/day-NNN-<post>-<slide>.png`
+     (post 1 = 08:00, post 2 = 13:00, post 3 = 19:00), altText "FusionMecto carousel slide S of N".
+   - 1 reel at 21:00 (metadata.instagram type "reel", shouldShareToFeed true), asset
+     `{"video": {"url": "https://raw.githubusercontent.com/Fusionmecto/fusionmecto-posts/main/videos/day-NNN-reel.mp4"}}`.
 6. Set `next_day` in `state.json` to NNN + 1, commit and push.
