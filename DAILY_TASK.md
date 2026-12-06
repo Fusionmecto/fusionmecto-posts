@@ -14,7 +14,7 @@ Daily schedule (Asia/Kolkata):
    - post 1, morning: label = the pillar (e.g. "ELECTRONICS", "AI", "ROBOTICS", "MECHANICAL"), layout "grid" (4 items): the concept
    - post 2, midday: label "REAL LIFE", layout "list" (4–5 items with icons): where students meet it in daily life
    - post 3, evening: label "REAL WORLD", layout "steps" (4–5 steps): how one real machine or system uses it
-   - reel: the PLAN.md hook (rewrite it to be punchy, max ~40 chars), 4 scenes of one idea each, formula where useful
+   - "reel": {"animation": "animations/day-NNN.html", "caption": "..."} (see step 2b)
    EVERY carousel has at least 5 slides: each item needs a "detail" block (definition, 4 key points,
    example or formula) that explains that term in depth, and every post needs a "recap".
    Facts must be correct; keep language simple. Item text max ~60 characters. Title max ~28 characters,
@@ -23,9 +23,17 @@ Daily schedule (Asia/Kolkata):
    "Follow @fusionmecto for daily AI, electronics, robotics and mechanical lessons", then 10–14 hashtags
    (mix of big tags like #engineering #robotics #ai and niche ones like #mechatronicsengineering #engineeringindia),
    ending with #fusionmecto.
-3. Run `python3 tools/render.py content/day-NNN.json` and `python3 tools/reel.py content/day-NNN.json`.
+2b. Write the reel as a PRACTICAL ANIMATION, not text slides: `animations/day-NNN.html`, in the format documented at
+   the top of `tools/animate.py`. Show the real machine or circuit working: moving parts (gears turning, a motor
+   spinning, a robot arm moving, current flowing as moving dots, signals/waves travelling, a neural network lighting
+   up), live numbers that change (speed, voltage, distance, angle) and the formula computed live. 18–25 s, hook from
+   PLAN.md (punchy, max ~40 chars), 4–6 short captions saying what is happening, SOUNDS for clicks/beeps where natural.
+   Use `animations/day-001.html` (parking sensor) as the quality reference and keep the same colors
+   (#04091C background, #1EB4FF accent, #F97316 for a second signal). Physics and numbers must be correct.
+3. Run `python3 tools/render.py content/day-NNN.json` and `python3 tools/animate.py animations/day-NNN.html`.
+   Extract 3–4 frames from the video with ffmpeg and look at them: fix anything overlapping, cut off or unclear.
    If either prints a WARNING (overflow or fewer than 5 slides), fix the text and render again.
-4. Commit and push `content/`, `images/` and `videos/` to main.
+4. Commit and push `content/`, `images/`, `animations/` and `videos/` to main.
 5. With Buffer `create_post` (schedulingType automatic, mode customScheduled) schedule, on the India date being posted,
    with dueAt written in the Buffer account's time zone (Europe/Berlin; convert with zoneinfo), never in the past:
    - 3 carousels (metadata.instagram type "post", shouldShareToFeed true). Each post's assets = all its slides in order:
