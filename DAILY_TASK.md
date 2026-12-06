@@ -44,3 +44,5 @@ Daily schedule (Asia/Kolkata):
    - 1 reel at 21:00 (metadata.instagram type "reel", shouldShareToFeed true), asset
      `{"video": {"url": "https://raw.githubusercontent.com/Fusionmecto/fusionmecto-posts/main/videos/day-NNN-reel.mp4"}}`.
 6. Set `next_day` in `state.json` to NNN + 1, commit and push.
+7. Housekeeping (keeps the repository small for a year of posting): delete images/ and videos/ files of days that
+   are more than 14 days old (they are already on Instagram); keep content/ and animations/ forever. Commit and push.
