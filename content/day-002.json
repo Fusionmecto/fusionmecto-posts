@@ -1,0 +1,297 @@
+{
+  "day": 2,
+  "topic": "Voltage, current, resistance and Ohm's law",
+  "posts": [
+    {
+      "slot": "morning",
+      "label": "ELECTRONICS",
+      "layout": "grid",
+      "title": "Ohm's law|[cheat sheet]",
+      "subtitle": "The 4 ideas behind every circuit you will ever build.",
+      "items": [
+        {
+          "title": "Voltage (V)",
+          "text": "The push that drives charge. Unit: volt",
+          "icon": "battery",
+          "detail": {
+            "definition": "Voltage is the difference in electric potential between two points. It is the 'pressure' that pushes charges through a circuit.",
+            "points": [
+              "Unit: volt (V). 1 V = 1 joule per coulomb",
+              "Always measured BETWEEN two points",
+              "Multimeter goes in PARALLEL to measure it",
+              "AA cell 1.5 V, USB 5 V, Indian mains 230 V"
+            ],
+            "example_label": "Example",
+            "example": "A 9 V battery has 9 V between its + and − terminals, even with nothing connected."
+          }
+        },
+        {
+          "title": "Current (I)",
+          "text": "The flow of charge. Unit: ampere",
+          "icon": "wave",
+          "detail": {
+            "definition": "Current is the rate at which electric charge flows past a point. Without a closed loop, no current can flow.",
+            "points": [
+              "Unit: ampere (A). 1 A = 1 coulomb per second",
+              "Multimeter goes in SERIES to measure it",
+              "Same current flows through every part of a series loop",
+              "LED ≈ 20 mA, phone charging ≈ 2 A, kettle ≈ 9 A"
+            ],
+            "example_label": "Formula",
+            "example": "I = Q ÷ t  →  6 C in 3 s = 2 A"
+          }
+        },
+        {
+          "title": "Resistance (R)",
+          "text": "How much a part opposes current. Unit: ohm",
+          "icon": "wrench",
+          "detail": {
+            "definition": "Resistance tells how strongly a material opposes current. It depends on the material, length, thickness and temperature.",
+            "points": [
+              "Unit: ohm (Ω). Measure it with the power OFF",
+              "Longer wire → more R. Thicker wire → less R",
+              "Copper is low R, rubber and plastic are very high R",
+              "Resistance turns electrical energy into heat"
+            ],
+            "example_label": "Formula",
+            "example": "R = ρ × L ÷ A  (ρ = resistivity, L = length, A = area)"
+          }
+        },
+        {
+          "title": "Ohm's law",
+          "text": "V = I × R ties all three together",
+          "icon": "chart",
+          "detail": {
+            "definition": "For a resistor at constant temperature, current is directly proportional to voltage. Double the voltage, double the current.",
+            "points": [
+              "V = I × R,  I = V ÷ R,  R = V ÷ I",
+              "Power: P = V × I = I² × R",
+              "Works for resistors, not for diodes or LEDs",
+              "Viva favourite: 'state Ohm's law and its limits'"
+            ],
+            "example_label": "Formula",
+            "example": "I = 9 V ÷ 450 Ω = 0.02 A = 20 mA"
+          }
+        }
+      ],
+      "footer": "Remember it as the V-I-R triangle.",
+      "cta": "SWIPE →",
+      "caption": "Ohm's law cheat sheet ⚡ Save this before your next lab!\n\nIn 6 slides you'll learn what voltage, current and resistance really are, how to measure each one, and how V = I × R connects them.\n\n🔋 Voltage – the push (volts)\n〰️ Current – the flow (amperes)\n🔧 Resistance – the opposition (ohms)\n📐 Ohm's law – V = I × R, P = V × I\n\nWorked example: 9 V across 450 Ω → I = 9 ÷ 450 = 20 mA ✅\n\nLab tip: voltmeter in PARALLEL, ammeter in SERIES. Mix them up and you can blow the meter's fuse.\n\n📌 Save it and share it with your lab partner.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#ohmslaw #electronics #electricalengineering #engineeringstudents #ece #eee #basicelectronics #arduino #engineering #stem #engineeringindia #mechatronicsengineering #fusionmecto",
+      "recap": {
+        "title": "V = I × R|[in 4 lines]",
+        "points": [
+          "Voltage is the push, measured in parallel",
+          "Current is the flow, measured in series",
+          "Resistance opposes current and makes heat",
+          "Ohm's law: V = I × R, power P = V × I"
+        ],
+        "question": "12 V across a 60 Ω resistor: what current flows? Comment your answer!"
+      }
+    },
+    {
+      "slot": "midday",
+      "label": "REAL LIFE",
+      "layout": "list",
+      "title": "[Ohm's law]|in your home",
+      "subtitle": "Real numbers from things you use every day.",
+      "items": [
+        {
+          "title": "Phone charger",
+          "text": "5 V × 2 A = 10 W. Fast chargers raise the voltage",
+          "icon": "phone",
+          "detail": {
+            "definition": "A charger turns 230 V AC into low-voltage DC. Charging power is voltage × current, so fast chargers raise the voltage to send more power.",
+            "points": [
+              "Basic USB: 5 V × 2 A = 10 W",
+              "Fast charging (USB PD): 9 V × 2 A = 18 W",
+              "Higher V means less current for the same power",
+              "Less current = less heat in the cable (P = I²R)"
+            ],
+            "example_label": "Formula",
+            "example": "P = V × I = 9 V × 2 A = 18 W"
+          }
+        },
+        {
+          "title": "Electric kettle",
+          "text": "2000 W at 230 V draws about 8.7 A",
+          "icon": "thermo",
+          "detail": {
+            "definition": "A kettle is a resistor made to get hot. The heating element has a low resistance, so a large current flows and makes heat quickly.",
+            "points": [
+              "Power rating is printed on the base (e.g. 2000 W)",
+              "Current I = P ÷ V = 2000 ÷ 230 ≈ 8.7 A",
+              "Element resistance R = V² ÷ P ≈ 26 Ω",
+              "Geysers and irons work the same way"
+            ],
+            "example_label": "Formula",
+            "example": "R = 230² ÷ 2000 = 26.5 Ω"
+          }
+        },
+        {
+          "title": "MCB in your switchboard",
+          "text": "Trips when current goes above its rating",
+          "icon": "bolt",
+          "detail": {
+            "definition": "A Miniature Circuit Breaker cuts the supply when current is too high. In a short circuit, R is almost zero, so current shoots up.",
+            "points": [
+              "Common home ratings: 6 A, 10 A, 16 A, 32 A",
+              "Bimetal strip trips on slow overloads",
+              "Magnetic coil trips instantly on a short circuit",
+              "Unlike a fuse, you just switch it back on"
+            ],
+            "example_label": "Example",
+            "example": "Kettle (8.7 A) + iron (4.3 A) on one 10 A circuit = 13 A → the MCB trips."
+          }
+        },
+        {
+          "title": "Wet hands at a switch",
+          "text": "Water lowers skin resistance, so more current flows",
+          "icon": "drop",
+          "detail": {
+            "definition": "Your body has resistance too. Dry skin resists a lot, but wet skin can drop the body's resistance to around 1 kΩ.",
+            "points": [
+              "Current, not voltage, is what harms the body",
+              "230 V ÷ 1000 Ω = 0.23 A: very dangerous",
+              "An RCCB trips at about 30 mA leakage to protect you",
+              "Always dry your hands before touching switches"
+            ],
+            "example_label": "Formula",
+            "example": "I = V ÷ R = 230 ÷ 1000 = 230 mA"
+          }
+        },
+        {
+          "title": "Thick vs thin cables",
+          "text": "Thicker wire = lower R = less heat",
+          "icon": "loop",
+          "detail": {
+            "definition": "Wire has a small resistance that grows with length and shrinks with thickness. High current in a thin wire makes it heat up.",
+            "points": [
+              "R = ρL ÷ A: double the area, half the resistance",
+              "AC and geyser points use thicker wire (4 mm²)",
+              "Light circuits use thinner wire (1.5 mm²)",
+              "Cheap thin extension cords can melt under heavy load"
+            ],
+            "example_label": "Example",
+            "example": "Heat in a wire = I² × R. Double the current and the heat becomes 4 times."
+          }
+        }
+      ],
+      "footer": "Check the rating label on your charger today.",
+      "cta": "SWIPE →",
+      "caption": "Ohm's law is hiding in your home 🏠⚡\n\nReal numbers from real things you use every day:\n\n📱 Phone charger – 5 V × 2 A = 10 W (fast charge 9 V × 2 A = 18 W)\n☕ Kettle – 2000 W ÷ 230 V ≈ 8.7 A\n🔌 MCB – trips when the current crosses its rating\n💧 Wet hands – body resistance drops, current rises\n🧵 Thick cables – lower R, less heat\n\nTry this: read the label on your charger and calculate its power with P = V × I. Comment your answer 👇\n\n📌 Save for your basic electrical exam.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#ohmslaw #electricity #electricalengineering #engineeringstudents #electronics #basicelectrical #eee #ece #physics #engineering #stem #engineeringindia #fusionmecto",
+      "recap": {
+        "title": "Ohm's law|[at home]",
+        "points": [
+          "Charger: power = voltage × current",
+          "Kettle: low R, high current, lots of heat",
+          "MCB: cuts off when current is too high",
+          "Wet skin: lower R, dangerous current",
+          "Thick wire: lower R, cooler cable"
+        ],
+        "question": "Your charger says 20 V, 3.25 A. What is its power in watts?"
+      }
+    },
+    {
+      "slot": "evening",
+      "label": "REAL WORLD",
+      "layout": "steps",
+      "title": "Pick the right|[LED resistor]",
+      "subtitle": "Use Ohm's law on a real Arduino circuit, step by step.",
+      "items": [
+        {
+          "title": "Know your supply",
+          "text": "An Arduino Uno pin gives 5 V when set HIGH.",
+          "detail": {
+            "definition": "Start with the voltage your circuit runs on. An Arduino Uno digital pin outputs about 5 V when HIGH and 0 V when LOW.",
+            "points": [
+              "Arduino Uno and Nano pins: 5 V logic",
+              "ESP32 and Raspberry Pi pins: 3.3 V logic",
+              "A 9 V battery or 12 V adapter also works",
+              "Always check this number first"
+            ],
+            "example_label": "Example",
+            "example": "digitalWrite(13, HIGH); puts about 5 V on pin 13."
+          }
+        },
+        {
+          "title": "Find the LED voltage",
+          "text": "Red LED drops about 2 V. Blue and white about 3 V.",
+          "detail": {
+            "definition": "An LED 'uses up' a fixed voltage called the forward voltage (Vf). The rest of the supply voltage falls across the resistor.",
+            "points": [
+              "Red, yellow, green: Vf ≈ 1.8 to 2.2 V",
+              "Blue and white: Vf ≈ 3.0 to 3.3 V",
+              "Check the datasheet for the exact value",
+              "LEDs do NOT follow Ohm's law, the resistor does"
+            ],
+            "example_label": "Formula",
+            "example": "V_resistor = 5 V − 2 V = 3 V"
+          }
+        },
+        {
+          "title": "Choose a safe current",
+          "text": "Aim for 10–15 mA. Never more than 20 mA per pin.",
+          "detail": {
+            "definition": "Pick how much current you want. More current means a brighter LED, but too much can burn the LED or damage the Arduino pin.",
+            "points": [
+              "Most 5 mm LEDs are rated 20 mA maximum",
+              "Uno pin absolute max is 40 mA: stay well below",
+              "10–15 mA is already bright enough",
+              "Lower current also means longer battery life"
+            ],
+            "example_label": "Example",
+            "example": "Target: 15 mA = 0.015 A"
+          }
+        },
+        {
+          "title": "Calculate R",
+          "text": "R = (5 − 2) ÷ 0.015 = 200 Ω. Use a 220 Ω.",
+          "detail": {
+            "definition": "Use Ohm's law on the resistor alone: its voltage divided by the current you want. Then pick the next standard value up.",
+            "points": [
+              "R = (V_supply − Vf) ÷ I",
+              "(5 − 2) ÷ 0.015 = 200 Ω",
+              "Nearest standard value above: 220 Ω",
+              "220 Ω colour code: red, red, brown"
+            ],
+            "example_label": "Formula",
+            "example": "I = 3 V ÷ 220 Ω = 13.6 mA ✔ safe"
+          }
+        },
+        {
+          "title": "Check the power",
+          "text": "P = I² × R = 0.04 W. A ¼ W resistor is plenty.",
+          "detail": {
+            "definition": "Every resistor has a power rating. If it has to turn more power into heat than its rating, it gets hot and can burn.",
+            "points": [
+              "P = I² × R = 0.0136² × 220 ≈ 0.041 W",
+              "Common resistors are rated ¼ W (0.25 W)",
+              "Rule of thumb: stay below half the rating",
+              "0.041 W is far below 0.125 W ✔"
+            ],
+            "example_label": "Formula",
+            "example": "P = 0.0136² × 220 ≈ 0.041 W"
+          }
+        }
+      ],
+      "footer": "The most common first calculation in any lab.",
+      "cta": "SWIPE →",
+      "caption": "Stop burning LEDs! 🔴💥 Here's how to pick the right resistor in 5 steps.\n\n1️⃣ Supply: Arduino pin = 5 V\n2️⃣ LED voltage: red ≈ 2 V\n3️⃣ Safe current: 15 mA\n4️⃣ R = (5 − 2) ÷ 0.015 = 200 Ω → use 220 Ω (red-red-brown)\n5️⃣ Power: 0.0136² × 220 ≈ 0.04 W → a ¼ W resistor is fine\n\n❌ Beginner mistake: connecting an LED straight to 5 V with no resistor. The LED burns out and the pin can get damaged.\n\nTry it: what resistor would you use for a BLUE LED (Vf = 3.2 V) at 10 mA from 5 V? Comment below 👇\n\n📌 Save this for your next Arduino project.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#arduino #arduinoproject #ohmslaw #led #electronics #embeddedsystems #engineeringstudents #diyelectronics #ece #robotics #engineering #engineeringindia #mechatronicsengineering #fusionmecto",
+      "recap": {
+        "title": "LED resistor|[in 1 line]",
+        "points": [
+          "R = (V_supply − V_LED) ÷ I",
+          "5 V, red LED, 15 mA → 220 Ω",
+          "Keep each Arduino pin at 20 mA or less",
+          "Never connect an LED with no resistor"
+        ],
+        "question": "Blue LED (3.2 V) at 10 mA from 5 V: which resistor would you use?"
+      }
+    }
+  ],
+  "reel": {
+    "animation": "animations/day-002.html",
+    "caption": "Why don't birds get shocked on 11,000 V lines? ⚡🐦\n\nBoth feet sit on the SAME wire, just a few cm apart. The voltage between them is tiny:\n\n📐 V = I × R = 100 A × 0.000015 Ω ≈ 1.5 mV\n\nNo voltage difference → almost no current through the bird → safe.\n\nBut if a big bird's wing touches a SECOND wire, it bridges 11,000 V and a deadly current flows. That's why power companies fit bird guards and space the wires apart.\n\nViva question: 'Why is a bird on a live wire safe?' Now you can answer it 😉\n\n📌 Save this and share it with a friend who loves physics.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#ohmslaw #electricity #physics #electricalengineering #powerlines #electronics #engineeringstudents #eee #sciencefacts #engineering #stem #engineeringindia #fusionmecto"
+  },
+  "reel_format": "What happens if...?"
+}

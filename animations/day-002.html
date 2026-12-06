@@ -1,0 +1,159 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <!-- pole with insulators -->
+  <rect x="985" y="90" width="34" height="520" fill="#2A3A5E"/>
+  <rect x="955" y="150" width="70" height="14" fill="#3B4D75"/>
+  <rect x="955" y="380" width="70" height="14" fill="#3B4D75"/>
+  <g fill="#9FB2D3"><rect x="958" y="164" width="18" height="36" rx="5"/><rect x="958" y="394" width="18" height="36" rx="5"/></g>
+  <!-- wires -->
+  <line x1="0" y1="200" x2="967" y2="200" stroke="#5B6F99" stroke-width="10"/>
+  <line x1="0" y1="430" x2="967" y2="430" stroke="#5B6F99" stroke-width="10"/>
+  <text x="30" y="160" fill="#1EB4FF" font-size="27" font-family="Inter" font-weight="700">WIRE A · 11,000 V</text>
+  <text x="30" y="485" fill="#F97316" font-size="30" font-family="Inter" font-weight="700">WIRE B</text>
+  <text id="aclbl" x="940" y="540" fill="#6F82A8" font-size="24" font-family="Inter" text-anchor="end">AC current, slowed down</text>
+  <g id="dotsA"></g><g id="dotsB"></g>
+  <!-- current path through big bird -->
+  <g id="pathdots"></g>
+
+  <!-- small bird on wire A -->
+  <g id="birdA">
+    <line x1="-12" y1="-4" x2="-12" y2="0" stroke="#F59E0B" stroke-width="5"/>
+    <line x1="12" y1="-4" x2="12" y2="0" stroke="#F59E0B" stroke-width="5"/>
+    <line x1="-12" y1="-30" x2="-12" y2="-4" stroke="#F59E0B" stroke-width="4"/>
+    <line x1="12" y1="-30" x2="12" y2="-4" stroke="#F59E0B" stroke-width="4"/>
+    <path d="M-40 -55 L-70 -40 L-38 -38 Z" fill="#334155"/>
+    <ellipse cx="0" cy="-52" rx="40" ry="27" fill="#475569"/>
+    <circle cx="34" cy="-84" r="20" fill="#334155"/>
+    <circle cx="40" cy="-88" r="4" fill="#E8F1FF"/>
+    <path d="M52 -86 L72 -80 L52 -75 Z" fill="#F59E0B"/>
+    <path id="wingA" d="M-20 -60 Q0 -40 26 -58 Q4 -66 -20 -60 Z" fill="#64748B"/>
+  </g>
+  <!-- feet gap marker -->
+  <g id="feet" opacity="0" font-family="Inter">
+    <path id="feetbr" fill="none" stroke="#1EB4FF" stroke-width="4"/>
+    <text id="feett" fill="#E8F1FF" font-size="30" font-weight="700" text-anchor="middle">5 cm</text>
+    <text id="feetv" fill="#1EB4FF" font-size="30" font-weight="700" text-anchor="middle"></text>
+  </g>
+
+  <!-- big bird (stork) on wire B -->
+  <g id="birdB" transform="translate(690,430)">
+    <line x1="-14" y1="-50" x2="-14" y2="0" stroke="#F97316" stroke-width="6"/>
+    <line x1="14" y1="-50" x2="14" y2="0" stroke="#F97316" stroke-width="6"/>
+    <path d="M-60 -75 L-100 -62 L-58 -56 Z" fill="#CBD5E1"/>
+    <ellipse cx="0" cy="-78" rx="62" ry="34" fill="#E2E8F0"/>
+    <path d="M40 -92 Q60 -140 54 -165" stroke="#E2E8F0" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <circle cx="56" cy="-172" r="20" fill="#E2E8F0"/>
+    <circle cx="62" cy="-176" r="4" fill="#04091C"/>
+    <path d="M72 -176 L128 -166 L72 -162 Z" fill="#F97316"/>
+    <g id="wingB"><path d="M0 0 L200 -22 L195 8 L0 22 Z" fill="#94A3B8"/><path d="M150 -16 L200 -22 L195 8 L150 12 Z" fill="#1E293B"/></g>
+  </g>
+  <g id="spark" opacity="0">
+    <circle id="sparkc" r="40" fill="#FDE047" opacity="0.5"/>
+    <path id="sparkp" fill="none" stroke="#FDE047" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <g id="zap" opacity="0">
+    <rect x="740" y="20" width="270" height="90" rx="45" fill="#EF4444"/>
+    <text x="875" y="82" fill="#FFFFFF" font-size="50" font-family="Anton" text-anchor="middle">DANGER!</text>
+  </g>
+
+  <!-- live readout -->
+  <g font-family="Inter">
+    <rect x="70" y="600" width="940" height="390" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="l1" x="110" y="665" fill="#9FB2D3" font-size="34"></text>
+    <text id="v1" x="110" y="725" fill="#E8F1FF" font-size="54" font-weight="700"></text>
+    <text id="l2" x="560" y="665" fill="#9FB2D3" font-size="34"></text>
+    <text id="v2" x="560" y="725" fill="#1EB4FF" font-size="54" font-weight="700"></text>
+    <text id="calc1" x="110" y="800" fill="#C9D6EC" font-size="34" font-family="DejaVu Sans Mono"></text>
+    <text id="calc2" x="110" y="850" fill="#C9D6EC" font-size="34" font-family="DejaVu Sans Mono"></text>
+    <rect x="110" y="890" width="860" height="66" rx="33" fill="#1A2B52"/>
+    <rect id="status" x="110" y="890" width="860" height="66" rx="33" fill="#22C55E"/>
+    <text id="statust" x="540" y="935" fill="#04091C" font-size="36" font-weight="800" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 22;
+HOOK = "Why birds don't get|[shocked] on wires";
+CAPTIONS = [
+  {from: 0.3, to: 3.4, text: "This wire carries 11,000 volts..."},
+  {from: 3.4, to: 7.0, text: "...but both feet touch the SAME wire"},
+  {from: 7.0, to: 10.5, text: "Voltage between the feet = I × R ≈ 1.5 mV"},
+  {from: 10.5, to: 14.5, text: "What if a wing touches the 2nd wire?"},
+  {from: 14.5, to: 18.2, text: "11,000 V across the bird → 1.1 A. Deadly!"},
+  {from: 18.2, to: 22, text: "No voltage difference = no current = safe"}
+];
+var AX = 410, WA = 200, WB = 430, R_BIRD = 10000;       // bird ≈ 10 kΩ (assumed)
+var T_TOUCH = 12.0, T_FOLD = 17.6;
+SOUNDS.push({t:2.55, freq:3200, dur:0.06, vol:0.25}, {t:2.7, freq:3600, dur:0.06, vol:0.25});
+(function(){ for (var t=T_TOUCH; t<T_FOLD; t+=0.11) SOUNDS.push({t:t, freq: 140 + 60*((t*7)%1), dur:0.08, vol:0.4}); })();
+SOUNDS.push({t:T_TOUCH, freq:900, dur:0.25, vol:0.5});
+function ease(x){ return x<0?0:x>1?1:(1-Math.cos(Math.PI*x))/2; }
+function clamp(x){ return x<0?0:x>1?1:x; }
+function lineI(t){ return 100 + 15*Math.sin(t*1.3); }     // load current in the line, amperes
+function setT(id, s){ document.getElementById(id).textContent = s; }
+function dots(id, y, color, t, phase){
+  var off = 26*Math.sin(2*Math.PI*0.6*t + phase), out='';
+  for (var k=0;k<17;k++){ var x = 20 + k*58 + off; if (x>0 && x<960) out += '<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="7" fill="'+color+'"/>'; }
+  document.getElementById(id).innerHTML = out;
+}
+function wingAngle(t){                       // degrees (SVG: negative = upward)
+  var up = ease((t-10.6)/(T_TOUCH-10.6)), down = ease((t-T_FOLD)/0.9);
+  return -185 + 54*up - 54*down;   // wing points left (folded) then up-left (-131°) to reach wire A
+}
+function frame(t){
+  dots('dotsA', WA, '#1EB4FF', t, 0);
+  dots('dotsB', WB, '#F97316', t, 2.1);
+  // small bird flies in and lands
+  var f = ease((t-0.3)/2.2), bx = -120 + (AX+120)*f, by = 60 + (WA-60)*f;
+  document.getElementById('birdA').setAttribute('transform','translate('+bx.toFixed(1)+','+by.toFixed(1)+')');
+  var flap = t<2.5 ? Math.sin(t*22)*30 : 0;
+  document.getElementById('wingA').setAttribute('transform','rotate('+flap.toFixed(1)+' -20 -60)');
+  // feet marker
+  var fo = clamp((t-3.6)/0.5) * (1-clamp((t-10.2)/0.4)) + clamp((t-18.4)/0.5);
+  document.getElementById('feet').setAttribute('opacity', Math.min(1,fo).toFixed(2));
+  document.getElementById('feetbr').setAttribute('d','M'+(AX-12)+' 222 L'+(AX-12)+' 236 L'+(AX+12)+' 236 L'+(AX+12)+' 222');
+  var ft = document.getElementById('feett'); ft.setAttribute('x', AX); ft.setAttribute('y', 272);
+  var I = lineI(t), vmV = I*0.3/1000*0.05*1000;     // 0.3 Ω/km × 0.05 m → 1.5e-5 Ω ; in mV
+  var fv = document.getElementById('feetv'); fv.setAttribute('x', AX); fv.setAttribute('y', 310); fv.textContent = 'ΔV = '+vmV.toFixed(2)+' mV';
+  // big bird wing
+  var ang = wingAngle(t);
+  document.getElementById('wingB').setAttribute('transform','translate(-10,-80) rotate('+ang.toFixed(1)+')');
+  var touching = t>=T_TOUCH && t<T_FOLD;
+  var sp = document.getElementById('spark');
+  // wing tip position (wire A contact point)
+  var a = ang*Math.PI/180, tipX = 690-10+200*Math.cos(a), tipY = 430-80+200*Math.sin(a);
+  if (touching){
+    var flick = 0.6 + 0.4*Math.abs(Math.sin(t*37));
+    sp.setAttribute('opacity', flick.toFixed(2));
+    document.getElementById('sparkc').setAttribute('cx', tipX.toFixed(1)); document.getElementById('sparkc').setAttribute('cy', WA);
+    var p='M'+tipX.toFixed(0)+' '+WA; for (var k=0;k<6;k++){ var r=20+12*k, an=k*1.9+t*9; p+=' L'+(tipX+r*Math.cos(an)).toFixed(0)+' '+(WA+r*Math.sin(an)).toFixed(0); }
+    document.getElementById('sparkp').setAttribute('d', p);
+    // current dots running from wire A down the wing and body to wire B
+    var pts=[[tipX,WA],[680,350],[690,400],[690,WB]], out='';
+    for (var k=0;k<10;k++){
+      var s = ((t*1.6 + k/10)%1), seg = s*3, i=Math.floor(seg), u=seg-i, P=pts[i], Q=pts[i+1];
+      out += '<circle cx="'+(P[0]+(Q[0]-P[0])*u).toFixed(1)+'" cy="'+(P[1]+(Q[1]-P[1])*u).toFixed(1)+'" r="9" fill="#FDE047"/>';
+    }
+    document.getElementById('pathdots').innerHTML = out;
+  } else { sp.setAttribute('opacity', 0); document.getElementById('pathdots').innerHTML=''; }
+  document.getElementById('zap').setAttribute('opacity', touching ? (Math.sin(t*12)>0?1:0.55) : 0);
+  // readout
+  var st = document.getElementById('status'), stt = document.getElementById('statust');
+  if (t < 10.6 || t >= 18.4){
+    var iuA = vmV/1000/R_BIRD*1e6;
+    setT('l1','Line current'); setT('v1', I.toFixed(0)+' A');
+    setT('l2','Between the feet'); setT('v2', vmV.toFixed(2)+' mV');
+    if (t >= 18.4){ setT('calc1','I = ΔV ÷ R'); setT('calc2','ΔV ≈ 0  →  I ≈ 0  →  safe'); }
+    else { setT('calc1', I.toFixed(0)+' A × 0.000015 Ω = '+vmV.toFixed(2)+' mV');
+           setT('calc2', vmV.toFixed(2)+' mV ÷ 10 kΩ = '+iuA.toFixed(2)+' µA'); }
+    st.setAttribute('width', 860); st.setAttribute('fill', '#22C55E');
+    stt.textContent = t < 3.6 ? 'BIRD ON ONE WIRE' : 'SAFE: current through bird ≈ '+iuA.toFixed(2)+' µA';
+  } else {
+    var on = touching ? 1 : 0;
+    setT('l1','Voltage across bird'); setT('v1', on ? '11,000 V' : '0 V');
+    setT('l2','Current through bird'); setT('v2', on ? '1.1 A' : '0 A');
+    setT('calc1', on ? 'I = 11,000 V ÷ 10 kΩ' : 'Wing moving toward wire A...');
+    setT('calc2', on ? 'I = 1.1 A  →  deadly current' : '');
+    st.setAttribute('width', 860); st.setAttribute('fill', on ? '#EF4444' : '#F59E0B');
+    stt.textContent = on ? 'DANGER: TWO WIRES = CLOSED PATH' : 'TOUCHING TWO WIRES?';
+  }
+}
+</script>
