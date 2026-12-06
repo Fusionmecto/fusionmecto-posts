@@ -275,32 +275,7 @@
     }
   ],
   "reel": {
-    "hook": "The 1 field behind|[every robot]",
-    "sub": "Mechatronics explained in 20 seconds",
-    "scenes": [
-      {
-        "title": "Mechanical",
-        "text": "Gears, links and frames give the machine its body and its motion.",
-        "icon": "gear"
-      },
-      {
-        "title": "Electronics",
-        "text": "Sensors and circuits feel the world and power the motors.",
-        "icon": "bolt"
-      },
-      {
-        "title": "Computing",
-        "text": "A microcontroller runs code and makes the decisions.",
-        "icon": "chip"
-      },
-      {
-        "title": "Control",
-        "text": "Feedback compares the target with reality and fixes the error.",
-        "icon": "loop",
-        "formula": "error = target − measured"
-      }
-    ],
-    "end": "Daily AI, electronics, robotics and mechanical lessons",
-    "caption": "The 1 field behind every robot 🤖\n\nMechatronics = Mechanical ⚙️ + Electronics ⚡ + Computing 💻 + Control 🔁\n\nRobots, drones, 3D printers, washing machines, cars... all of them are mechatronic systems.\n\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons 📚\nSave this for your exams 📌\n\n#mechatronics #robotics #engineeringstudents #electronics #mechanicalengineering #ai #automation #engineering #stem #learnengineering #engineeringindia #fusionmecto"
+    "animation": "animations/day-001.html",
+    "caption": "How parking sensors measure distance 🚗🔊\n\nThe sensor sends a 40 kHz ultrasonic pulse, it bounces off the wall, and the echo time gives the distance:\n\n📐 distance = 343 m/s × echo time ÷ 2\n\nCloser wall → shorter echo → faster beeps. That's sensing + computing + control working together = mechatronics!\n\nSave this for your exams 📌 and share it with a friend who drives 😄\nFollow @fusionmecto for practical AI, electronics, robotics and mechanical lessons every day\n\n#ultrasonicsensor #parkingsensor #mechatronics #electronics #sensors #arduino #engineeringstudents #robotics #automotive #engineering #stem #engineeringindia #fusionmecto"
   }
 }

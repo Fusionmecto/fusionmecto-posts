@@ -1,0 +1,108 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="air"><rect x="0" y="0" width="980" height="1000"/></clipPath>
+  </defs>
+  <!-- ground and wall -->
+  <rect x="0" y="560" width="1080" height="6" fill="#1A2B52"/>
+  <rect x="980" y="150" width="60" height="416" fill="#2A3A5E"/>
+  <g stroke="#3B4D75" stroke-width="3">
+    <line x1="980" y1="210" x2="1040" y2="210"/><line x1="980" y1="290" x2="1040" y2="290"/>
+    <line x1="980" y1="370" x2="1040" y2="370"/><line x1="980" y1="450" x2="1040" y2="450"/><line x1="980" y1="530" x2="1040" y2="530"/>
+  </g>
+  <text x="1010" y="130" fill="#9FB2D3" font-size="30" font-family="Inter" text-anchor="middle">WALL</text>
+
+  <!-- sound pulses -->
+  <g id="waves" clip-path="url(#air)" fill="none" stroke-linecap="round"></g>
+
+  <!-- car (rear faces the wall) -->
+  <g id="car">
+    <path d="M0 470 L0 400 Q0 380 20 378 L110 372 L170 300 Q182 288 200 288 L330 288 Q350 288 362 302 L410 372 Q420 380 420 400 L420 470 Z" fill="#1E8CFF"/>
+    <path d="M128 372 L180 310 L262 310 L262 372 Z" fill="#0A1633"/>
+    <path d="M280 310 L330 310 Q342 310 350 322 L388 372 L280 372 Z" fill="#0A1633"/>
+    <rect x="404" y="420" width="22" height="34" rx="6" fill="#E8F1FF"/>
+    <circle id="sensor" cx="426" cy="437" r="9" fill="#1EB4FF"/>
+    <g id="w1" transform="translate(95,480)"><circle r="56" fill="#0A1633" stroke="#3B4D75" stroke-width="8"/>
+      <g class="spokes" stroke="#9FB2D3" stroke-width="6"><line x1="-40" y1="0" x2="40" y2="0"/><line x1="0" y1="-40" x2="0" y2="40"/></g></g>
+    <g id="w2" transform="translate(330,480)"><circle r="56" fill="#0A1633" stroke="#3B4D75" stroke-width="8"/>
+      <g class="spokes" stroke="#9FB2D3" stroke-width="6"><line x1="-40" y1="0" x2="40" y2="0"/><line x1="0" y1="-40" x2="0" y2="40"/></g></g>
+  </g>
+
+  <!-- distance arrow -->
+  <g id="gap">
+    <line id="gapl" y1="610" y2="610" stroke="#1EB4FF" stroke-width="4"/>
+    <text id="gapt" y="665" fill="#E8F1FF" font-size="44" font-family="Anton" text-anchor="middle"></text>
+  </g>
+
+  <!-- live readout -->
+  <g font-family="Inter">
+    <rect x="70" y="700" width="940" height="290" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="110" y="765" fill="#9FB2D3" font-size="34">Echo time</text>
+    <text id="echo" x="110" y="825" fill="#E8F1FF" font-size="56" font-weight="700"></text>
+    <text x="560" y="765" fill="#9FB2D3" font-size="34">Distance</text>
+    <text id="dist" x="560" y="825" fill="#1EB4FF" font-size="56" font-weight="700"></text>
+    <text id="calc" x="110" y="895" fill="#C9D6EC" font-size="38" font-family="DejaVu Sans Mono"></text>
+    <rect x="110" y="928" width="860" height="32" rx="16" fill="#1A2B52"/>
+    <rect id="meter" x="110" y="928" height="32" rx="16" fill="#22C55E"/>
+  </g>
+  <g id="beepg" opacity="0">
+    <rect x="770" y="20" width="230" height="90" rx="45" fill="#F97316"/>
+    <text x="885" y="82" fill="#04091C" font-size="50" font-family="Anton" text-anchor="middle">BEEP!</text>
+  </g>
+</svg>
+<script>
+DURATION = 21;
+HOOK = "How parking sensors|[measure distance]";
+CAPTIONS = [
+  {from: 0.3, to: 3.4, text: "The car reverses toward a wall..."},
+  {from: 3.4, to: 7.0, text: "The sensor sends a 40 kHz sound pulse"},
+  {from: 7.0, to: 10.5, text: "It bounces off the wall and echoes back"},
+  {from: 10.5, to: 14.5, text: "Distance = speed of sound × echo time ÷ 2"},
+  {from: 14.5, to: 18.2, text: "Closer wall → shorter echo → faster beeps"},
+  {from: 18.2, to: 21, text: "Stop! Ultrasonic sensing in action"}
+];
+var WALL = 980, PX_PER_M = 300, V_VIS = 750;  // pulses shown in slow motion
+var T0 = 1.0, T1 = 18.0, G0 = 2.0, G1 = 0.3;
+function ease(x){ return x<0?0:x>1?1:(1-Math.cos(Math.PI*x))/2; }
+function gapAt(t){ return G0 + (G1-G0)*ease((t-T0)/(T1-T0)); }      // metres
+function rearAt(t){ return WALL - gapAt(t)*PX_PER_M; }               // car rear x
+// pulse emission times: start at 3.4 s, interval shrinks as the gap shrinks
+var EMIT = []; (function(){ var t=3.4; while(t<19.5){ EMIT.push(t); t += 0.35 + 0.45*(gapAt(t)-G1)/(G0-G1); } })();
+// beeps: start after the first echoes, faster when closer, continuous tone at the end
+(function(){ var t=7.2; while(t<18.6){ SOUNDS.push({t:t, freq:2200, dur:0.07, vol:0.35}); t += 0.12 + 0.55*(gapAt(t)-G1)/(G0-G1); }
+  SOUNDS.push({t:18.6, freq:2200, dur:1.2, vol:0.3}); })();
+function arc(cx, cy, r, a0, a1){
+  var p0=[cx+r*Math.cos(a0), cy+r*Math.sin(a0)], p1=[cx+r*Math.cos(a1), cy+r*Math.sin(a1)];
+  return 'M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+' A'+r.toFixed(1)+' '+r.toFixed(1)+' 0 0 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1);
+}
+function frame(t){
+  var rear = rearAt(t), carX = rear - 426, sy = 437;
+  document.getElementById('car').setAttribute('transform', 'translate('+carX.toFixed(1)+',0)');
+  var rot = (carX/56)*180/Math.PI;
+  document.querySelectorAll('.spokes').forEach(function(s){ s.setAttribute('transform','rotate('+rot.toFixed(1)+')'); });
+  // waves
+  var g = document.getElementById('waves'), out = '';
+  EMIT.forEach(function(te){
+    var dt = t - te; if (dt < 0) return;
+    var xs = rearAt(te), d = WALL - xs;
+    for (var k=0;k<3;k++){
+      var r = V_VIS*dt - k*34; if (r <= 4) continue;
+      if (r < d) out += '<path d="'+arc(xs, sy, r, -0.6, 0.6)+'" stroke="#1EB4FF" stroke-width="7" opacity="'+(1-k*0.3)+'"/>';
+      else if (r < 2*d) out += '<path d="'+arc(2*WALL - xs, sy, r, Math.PI-0.6, Math.PI+0.6)+'" stroke="#F97316" stroke-width="7" opacity="'+(1-k*0.3)+'"/>';
+    }
+  });
+  g.innerHTML = out;
+  // gap arrow and numbers
+  var gap = gapAt(t);
+  var l = document.getElementById('gapl'); l.setAttribute('x1', rear+6); l.setAttribute('x2', WALL-6);
+  var gt = document.getElementById('gapt'); gt.setAttribute('x', (rear+WALL)/2); gt.textContent = gap.toFixed(2)+' m';
+  var echo = 2*gap/343*1000;
+  document.getElementById('echo').textContent = echo.toFixed(1)+' ms';
+  document.getElementById('dist').textContent = gap.toFixed(2)+' m';
+  document.getElementById('calc').textContent = '343 × '+(echo/1000).toFixed(4)+' ÷ 2 = '+gap.toFixed(2)+' m';
+  var frac = (gap-G1)/(G0-G1), m = document.getElementById('meter');
+  m.setAttribute('width', (60 + 800*frac).toFixed(0));
+  m.setAttribute('fill', frac>0.55 ? '#22C55E' : frac>0.2 ? '#F59E0B' : '#EF4444');
+  var on = 0; SOUNDS.forEach(function(s){ if (t>=s.t && t<s.t+Math.max(0.12,s.dur)) on = 1; });
+  document.getElementById('beepg').setAttribute('opacity', on);
+}
+</script>

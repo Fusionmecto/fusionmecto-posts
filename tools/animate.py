@@ -1,0 +1,123 @@
+"""Render a practical animated reel (1080x1920 MP4) from an animation scene file.
+
+Usage: python3 tools/animate.py animations/day-002.html   ->  videos/day-002-reel.mp4
+
+A scene file is an HTML fragment: one <svg id="scene" viewBox="0 0 1080 1000"> plus a <script> that defines
+  DURATION = 22;                                   // seconds (18-30)
+  HOOK = "How parking sensors|[measure distance]";  // [..] = blue accent, | = line break, max ~40 chars
+  CAPTIONS = [{from: 2.5, to: 6, text: "..."}];     // what is happening, max ~45 chars each
+  SOUNDS = [{t: 3.1, freq: 2000, dur: 0.08}];       // optional beeps/clicks synced to the animation
+  function frame(t) { ... }                         // set SVG attributes for time t (seconds). Must be
+                                                    // deterministic: no Date.now(), no requestAnimationFrame.
+The shell adds the FusionMecto header, the hook title, captions, a progress bar and an end card.
+Draw the machine actually working (moving parts, signals, live numbers), not slides of text.
+Music: original synth track from reel.py (no copyrighted audio), mixed with SOUNDS.
+"""
+import html as H, json, os, re, subprocess, sys, tempfile, wave
+from pathlib import Path
+import numpy as np
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render import ACCENT, LOGO  # noqa: E402
+from reel import music  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+W, HGT, FPS, END_S = 1080, 1920, 30, 2.5
+
+SHELL = """<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#04091C;overflow:hidden}
+#f{position:relative;width:1080px;height:1920px;background:radial-gradient(circle at 50% 45%,#0B1A3D 0%,#04091C 70%);color:#E8F1FF;font-family:Inter,sans-serif}
+.head{font-family:Anton,'Archivo Black',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+#brand{position:absolute;left:80px;top:70px;display:flex;align-items:center;gap:16px;font-size:38px}
+#hook{position:absolute;left:80px;right:80px;top:190px;margin:0;font-size:96px;line-height:1.04}
+#stage{position:absolute;left:0;top:470px;width:1080px;height:1000px}
+#cap{position:absolute;left:70px;right:70px;top:1510px;min-height:220px;padding:34px 40px;border-radius:30px;background:rgba(8,18,43,.92);
+ border:3px solid #1A2B52;font-size:54px;line-height:1.3;font-weight:600;display:flex;align-items:center}
+#bar{position:absolute;left:80px;right:80px;top:1810px;height:10px;border-radius:5px;background:#1A2B52;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:ACCENT}
+#end{position:absolute;inset:0;background:#04091C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;text-align:center;opacity:0}
+.a{color:ACCENT}
+</style></head><body><div id="f">
+<div id="brand"><img src="data:image/png;base64,LOGO" style="width:96px;height:88px;object-fit:contain"><span class="head">FUSION<span class="a">MECTO</span></span></div>
+<h1 id="hook" class="head"></h1>
+<div id="stage">@@SCENE@@</div>
+<div id="cap"><span id="capt"></span></div>
+<div id="bar"><i id="bari"></i></div>
+<div id="end"><img src="data:image/png;base64,LOGO" style="width:420px;height:386px;object-fit:contain">
+<h2 class="head" style="margin:0;font-size:104px">FOLLOW <span class="a">@FUSIONMECTO</span></h2>
+<p style="margin:0;font-size:52px;line-height:1.4;color:#DCE6F7;padding:0 90px">Practical AI, electronics, robotics and mechanical lessons every day</p></div>
+</div>
+<script>
+var SOUNDS=[];
+@@SCRIPT@@
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+document.getElementById('hook').innerHTML=esc(HOOK).replace(/\\[(.+?)\\]/g,'<span class="a">$1</span>').replace(/\\|/g,'<br>');
+window.__set=function(t){
+  var end=document.getElementById('end'), total=DURATION+@@ENDS@@;
+  end.style.opacity = t<DURATION ? 0 : Math.min(1,(t-DURATION)/0.4);
+  document.getElementById('bari').style.width=(100*Math.min(1,t/DURATION))+'%';
+  var c=null; for(var i=0;i<CAPTIONS.length;i++){if(t>=CAPTIONS[i].from&&t<CAPTIONS[i].to)c=CAPTIONS[i];}
+  var cap=document.getElementById('cap'), ct=document.getElementById('capt');
+  if(c){ct.textContent=c.text; cap.style.opacity=Math.min(1,(t-c.from)/0.25,(c.to-t)/0.25);} else cap.style.opacity=0;
+  frame(Math.min(t,DURATION));
+};
+</script></body></html>"""
+
+def build(scene_path):
+    src = Path(scene_path).read_text()
+    m = re.search(r"<script>(.*?)</script>", src, re.S)
+    if not m:
+        sys.exit("scene file needs one <script> block")
+    script = m.group(1)
+    scene = src[:m.start()] + src[m.end():]
+    page = (SHELL.replace("ACCENT", ACCENT).replace("LOGO", LOGO).replace("@@ENDS@@", str(END_S))
+            .replace("@@SCRIPT@@", script).replace("@@SCENE@@", scene))
+    return page
+
+def sounds_track(sounds, seconds, sr=44100):
+    out = np.zeros(int(seconds * sr))
+    for s in sounds:
+        n = int(s.get("dur", 0.08) * sr); st = int(s["t"] * sr)
+        if st >= len(out): continue
+        seg = np.arange(min(n, len(out) - st)) / sr
+        env = np.minimum(1, seg / 0.005) * np.minimum(1, (s.get("dur", 0.08) - seg) / 0.01)
+        out[st:st + len(seg)] += s.get("vol", 0.5) * env * np.sin(2 * np.pi * s.get("freq", 1800) * seg)
+    return out
+
+def main(scene_path):
+    stem = Path(scene_path).stem
+    out = ROOT / "videos" / f"{stem}-reel.mp4"; out.parent.mkdir(exist_ok=True)
+    tmp = Path(tempfile.mkdtemp())
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
+        pg = b.new_page(viewport={"width": W, "height": HGT})
+        pg.set_content(build(scene_path)); pg.wait_for_timeout(300)
+        dur = pg.evaluate("DURATION"); sounds = pg.evaluate("SOUNDS")
+        over = pg.evaluate("() => { const h=document.getElementById('hook'); return h.getBoundingClientRect().bottom - 460; }")
+        if over > 0: print(f"WARNING hook title too long: overlaps the stage by {over:.0f}px")
+        total = dur + END_S
+        n = int(total * FPS)
+        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-i", "-",
+                               "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+                               str(tmp / "v.mp4")], stdin=subprocess.PIPE)
+        for i in range(n):
+            pg.evaluate(f"window.__set({i / FPS})")
+            ff.stdin.write(pg.screenshot(type="jpeg", quality=88))
+        ff.stdin.close(); ff.wait()
+        b.close()
+    sr = 44100
+    wav = tmp / "m.wav"; music(wav, total)
+    with wave.open(str(wav)) as w:
+        base = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32767 * 0.45
+    fx = sounds_track(sounds, total)
+    mix = base[:len(fx)] + fx[:len(base)]
+    mix = np.int16(np.clip(mix / max(1, np.abs(mix).max()), -1, 1) * 32767)
+    with wave.open(str(tmp / "a.wav"), "w") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(mix.tobytes())
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "v.mp4"), "-i", str(tmp / "a.wav"),
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-shortest", str(out)], check=True)
+    print(out.relative_to(ROOT), f"{total:.1f}s")
+
+if __name__ == "__main__":
+    main(sys.argv[1])
