@@ -9,14 +9,84 @@
       "title": "What is|[Mechatronics?]",
       "subtitle": "Four fields of engineering working together as one smart system.",
       "items": [
-        {"title": "Mechanical", "text": "Gears, links and frames that create motion", "icon": "gear"},
-        {"title": "Electronics", "text": "Sensors, circuits and power that sense and drive", "icon": "bolt"},
-        {"title": "Computing", "text": "Microcontrollers and code that make decisions", "icon": "chip"},
-        {"title": "Control", "text": "Feedback loops that keep it on target", "icon": "loop"}
+        {
+          "title": "Mechanical",
+          "text": "Gears, links and frames that create motion",
+          "icon": "gear",
+          "detail": {
+            "definition": "The physical body of the system: parts that carry loads, transmit force and create motion.",
+            "points": [
+              "Frames and structures hold everything in place",
+              "Gears, belts and linkages transmit and change motion",
+              "Bearings reduce friction so parts move smoothly",
+              "Designed using statics, dynamics and materials science"
+            ],
+            "example_label": "Example",
+            "example": "In a robot arm: the links, joints and gearboxes that move the gripper."
+          }
+        },
+        {
+          "title": "Electronics",
+          "text": "Sensors, circuits and power that sense and drive",
+          "icon": "bolt",
+          "detail": {
+            "definition": "The nervous system: circuits that sense the world, carry signals and deliver power to the moving parts.",
+            "points": [
+              "Sensors turn physical quantities into electrical signals",
+              "Power electronics drive motors and valves",
+              "Signal circuits amplify and filter weak signals",
+              "Built from resistors, capacitors, transistors and ICs"
+            ],
+            "example_label": "Example",
+            "example": "A motor driver board lets a 5 V control signal run a 12 V motor."
+          }
+        },
+        {
+          "title": "Computing",
+          "text": "Microcontrollers and code that make decisions",
+          "icon": "chip",
+          "detail": {
+            "definition": "The brain: a microcontroller or computer reads sensor data, runs a program and decides what to do next.",
+            "points": [
+              "Microcontrollers like Arduino run programs in real time",
+              "An ADC converts analog sensor signals into numbers",
+              "Code decides the outputs from inputs and rules",
+              "Common languages: C, C++ and Python"
+            ],
+            "example_label": "Example",
+            "example": "A thermostat chip reads 28 °C, compares it with your 24 °C setting and switches cooling on."
+          }
+        },
+        {
+          "title": "Control",
+          "text": "Feedback loops that keep it on target",
+          "icon": "loop",
+          "detail": {
+            "definition": "The logic that keeps the system on target: it compares what it wants with what it measures and corrects the difference.",
+            "points": [
+              "Setpoint = the value you want",
+              "Feedback = the value the sensor measures",
+              "The controller works to bring the error to zero",
+              "Methods range from simple on/off to PID control"
+            ],
+            "example_label": "Formula",
+            "example": "error = setpoint − measured value"
+          }
+        }
       ],
       "footer": "Example: a washing machine senses, decides and spins.",
-      "cta": "SAVE IT",
-      "caption": "What is Mechatronics? 🤖⚙️\n\nMechatronics = Mechanical + Electronics + Computing + Control, all working together as ONE smart system.\n\n🔧 Mechanical – gears, links and frames that create motion\n⚡ Electronics – sensors and circuits that sense and drive\n💻 Computing – microcontrollers and code that make decisions\n🔁 Control – feedback loops that keep the system on target\n\nExample: your washing machine senses the load, decides the cycle and spins the drum. That's mechatronics!\n\nFollow @fusionmecto to learn mechatronics from basic to advanced, 3 posts every day 📚\n\n#mechatronics #mechatronicsengineering #engineeringstudents #robotics #automation #electronics #mechanicalengineering #embeddedsystems #engineering #learnengineering #stem #fusionmecto"
+      "cta": "SWIPE →",
+      "caption": "What is Mechatronics? 🤖⚙️\n\nMechatronics = Mechanical + Electronics + Computing + Control, all working together as ONE smart system.\n\n🔧 Mechanical – gears, links and frames that create motion\n⚡ Electronics – sensors and circuits that sense and drive\n💻 Computing – microcontrollers and code that make decisions\n🔁 Control – feedback loops that keep the system on target\n\nExample: your washing machine senses the load, decides the cycle and spins the drum. That's mechatronics!\n\nFollow @fusionmecto to learn mechatronics from basic to advanced, 3 posts every day 📚\n\n#mechatronics #mechatronicsengineering #engineeringstudents #robotics #automation #electronics #mechanicalengineering #embeddedsystems #engineering #learnengineering #stem #fusionmecto",
+      "recap": {
+        "title": "Mechatronics =|[4 fields in one]",
+        "points": [
+          "Mechanical makes it move",
+          "Electronics senses and powers it",
+          "Computing makes the decisions",
+          "Control keeps it accurate"
+        ],
+        "question": "Name one mechatronic product in your home. Comment below!"
+      }
     },
     {
       "slot": "midday",
@@ -25,15 +95,101 @@
       "title": "[Sensors] you use|every day",
       "subtitle": "The input side of every mechatronic system.",
       "items": [
-        {"title": "Phone touchscreen", "text": "Capacitive sensor feels your finger's tiny electric charge", "icon": "phone"},
-        {"title": "Automatic doors", "text": "Infrared or motion sensor detects a person walking up", "icon": "door"},
-        {"title": "Car parking sensors", "text": "Ultrasonic pulses bounce back to measure distance", "icon": "car"},
-        {"title": "Air conditioner", "text": "Temperature sensor keeps the room at your set point", "icon": "thermo"},
-        {"title": "Screen auto-rotate", "text": "Accelerometer senses which way gravity pulls", "icon": "rotate"}
+        {
+          "title": "Phone touchscreen",
+          "text": "Capacitive sensor feels your finger's tiny electric charge",
+          "icon": "phone",
+          "detail": {
+            "definition": "A grid of transparent electrodes under the glass holds a small electric field. Your conductive finger changes the capacitance at that spot.",
+            "points": [
+              "The controller scans the grid many times per second",
+              "The change in capacitance gives the X and Y position",
+              "Multi-touch lets it track pinch, zoom and swipe",
+              "Normal gloves don't work because fabric doesn't conduct"
+            ],
+            "example_label": "Example",
+            "example": "Phone stylus pens have a conductive tip so the screen can sense them."
+          }
+        },
+        {
+          "title": "Automatic doors",
+          "text": "Infrared or motion sensor detects a person walking up",
+          "icon": "door",
+          "detail": {
+            "definition": "Motion sensors watch the entrance: microwave sensors detect movement from reflected waves, and infrared sensors detect body heat or a blocked beam.",
+            "points": [
+              "PIR = Passive Infrared, senses changing heat patterns",
+              "Microwave sensors use the Doppler effect to see motion",
+              "Safety beams stop the door closing on someone",
+              "The sensor signal tells a controller to run the door motor"
+            ],
+            "example_label": "Example",
+            "example": "The same PIR sensor switches on corridor lights when you walk past."
+          }
+        },
+        {
+          "title": "Car parking sensors",
+          "text": "Ultrasonic pulses bounce back to measure distance",
+          "icon": "car",
+          "detail": {
+            "definition": "An ultrasonic sensor sends a sound pulse above human hearing (about 40 kHz) and times how long the echo takes to return.",
+            "points": [
+              "Sound travels about 343 m/s in air at 20 °C",
+              "The pulse goes there and back, so divide by 2",
+              "Beeps get faster as the gap gets smaller",
+              "Same idea as the HC-SR04 module used with Arduino"
+            ],
+            "example_label": "Formula",
+            "example": "distance = (343 m/s × time) ÷ 2"
+          }
+        },
+        {
+          "title": "Air conditioner",
+          "text": "Temperature sensor keeps the room at your set point",
+          "icon": "thermo",
+          "detail": {
+            "definition": "A thermistor is a resistor whose resistance changes with temperature. The AC's controller reads it to know the room temperature.",
+            "points": [
+              "NTC thermistor: resistance falls as temperature rises",
+              "The controller compares room temperature with your setpoint",
+              "Too warm: compressor runs. Target reached: it slows or stops",
+              "Inverter ACs vary compressor speed for smoother control"
+            ],
+            "example_label": "Example",
+            "example": "Set 24 °C with the room at 30 °C: the compressor works hard until the sensor reads about 24 °C."
+          }
+        },
+        {
+          "title": "Screen auto-rotate",
+          "text": "Accelerometer senses which way gravity pulls",
+          "icon": "rotate",
+          "detail": {
+            "definition": "A tiny MEMS chip holds a microscopic mass on springs. When the phone tilts, gravity moves the mass and changes the capacitance between tiny plates.",
+            "points": [
+              "MEMS = Micro-Electro-Mechanical System on a chip",
+              "It measures acceleration on 3 axes: X, Y and Z",
+              "Gravity (about 9.81 m/s²) shows which way is down",
+              "Also used for step counting and airbag triggering"
+            ],
+            "example_label": "Example",
+            "example": "Turn your phone sideways: the X-axis now feels gravity, so the screen rotates."
+          }
+        }
       ],
       "footer": "Which sensor did you use today?",
-      "cta": "SAVE FOR LATER",
-      "caption": "Sensors you use every day 📱🚗\n\nSensors are the \"eyes and ears\" of every mechatronic system. You use dozens of them before lunch:\n\n📱 Touchscreen – capacitive sensor\n🚪 Automatic doors – infrared / motion sensor\n🚗 Parking sensors – ultrasonic sensor\n❄️ Air conditioner – temperature sensor\n🔄 Auto-rotate – accelerometer\n\nComment: which sensor did you use today? 👇\n\n#sensors #mechatronics #engineeringstudents #electronics #iot #automation #robotics #embeddedsystems #engineering #learnengineering #stem #fusionmecto"
+      "cta": "SWIPE →",
+      "caption": "Sensors you use every day 📱🚗\n\nSensors are the \"eyes and ears\" of every mechatronic system. You use dozens of them before lunch:\n\n📱 Touchscreen – capacitive sensor\n🚪 Automatic doors – infrared / motion sensor\n🚗 Parking sensors – ultrasonic sensor\n❄️ Air conditioner – temperature sensor\n🔄 Auto-rotate – accelerometer\n\nComment: which sensor did you use today? 👇\n\n#sensors #mechatronics #engineeringstudents #electronics #iot #automation #robotics #embeddedsystems #engineering #learnengineering #stem #fusionmecto",
+      "recap": {
+        "title": "Sensors are|the [inputs]",
+        "points": [
+          "Capacitive sensor: touch",
+          "Infrared or microwave: motion",
+          "Ultrasonic: distance",
+          "Thermistor: temperature",
+          "Accelerometer: tilt and movement"
+        ],
+        "question": "Which sensor would you use to build a line-following robot?"
+      }
     },
     {
       "slot": "evening",
@@ -42,14 +198,80 @@
       "title": "How [ABS brakes]|stop a skid",
       "subtitle": "A complete mechatronic loop inside every modern car.",
       "items": [
-        {"title": "Sense", "text": "Wheel-speed sensors measure how fast each wheel turns."},
-        {"title": "Decide", "text": "The control unit spots a wheel slowing too fast, about to lock."},
-        {"title": "Act", "text": "Hydraulic valves release and reapply brake pressure many times a second."},
-        {"title": "Result", "text": "The wheels keep turning, so the driver can still steer."}
+        {
+          "title": "Sense",
+          "text": "Wheel-speed sensors measure how fast each wheel turns.",
+          "detail": {
+            "definition": "Each wheel has a speed sensor: a toothed ring turns past a magnetic sensor and creates pulses. More pulses per second means a faster wheel.",
+            "points": [
+              "Usually one sensor per wheel",
+              "Hall-effect or inductive sensor types are common",
+              "Pulse frequency is proportional to wheel speed",
+              "The ABS unit compares all four wheel speeds"
+            ],
+            "example_label": "Example",
+            "example": "Three wheels read 60 km/h and one reads 20 km/h: that wheel is about to lock."
+          }
+        },
+        {
+          "title": "Decide",
+          "text": "The control unit spots a wheel slowing too fast, about to lock.",
+          "detail": {
+            "definition": "The ABS control unit (ECU) watches for a wheel slowing much faster than the car. That means the tyre is losing grip and about to lock.",
+            "points": [
+              "It calculates wheel slip continuously",
+              "Best braking grip comes at small slip, not a locked wheel",
+              "Typical target is roughly 10 to 20 % slip",
+              "Decisions happen within milliseconds"
+            ],
+            "example_label": "Formula",
+            "example": "slip = (v_car − v_wheel) ÷ v_car"
+          }
+        },
+        {
+          "title": "Act",
+          "text": "Hydraulic valves release and reapply brake pressure many times a second.",
+          "detail": {
+            "definition": "A hydraulic unit with valves and a pump sits between the pedal and the brakes. The ECU uses it to hold, release and reapply pressure.",
+            "points": [
+              "Hold: stop the brake pressure rising",
+              "Release: let fluid out so the wheel spins up again",
+              "Reapply: the pump pushes pressure back in",
+              "Repeats many times a second, felt as pedal pulsing"
+            ],
+            "example_label": "Example",
+            "example": "The buzzing, pulsing pedal during hard braking is ABS working, not a fault."
+          }
+        },
+        {
+          "title": "Result",
+          "text": "The wheels keep turning, so the driver can still steer.",
+          "detail": {
+            "definition": "Because the wheels never fully lock, the tyres keep their rolling grip, so the driver can still steer while braking hard.",
+            "points": [
+              "A locked wheel slides and cannot steer the car",
+              "ABS keeps steering control in emergency stops",
+              "It helps the car stay stable and straight",
+              "It is the base for traction control and ESC"
+            ],
+            "example_label": "Example",
+            "example": "Brake hard on a wet road and still steer around a fallen branch."
+          }
+        }
       ],
       "footer": "Mechatronics is in the car you ride every day.",
-      "cta": "SAVE FOR LATER",
-      "caption": "How ABS brakes stop a skid 🚗💨\n\nABS (Anti-lock Braking System) is a perfect mechatronic loop:\n\n1️⃣ Sense – wheel-speed sensors measure each wheel\n2️⃣ Decide – the control unit detects a wheel about to lock\n3️⃣ Act – hydraulic valves release and reapply brake pressure many times a second\n4️⃣ Result – the wheels keep rolling, so you can still steer\n\nSense → Decide → Act. Remember this loop, you'll see it everywhere in mechatronics.\n\n#ABS #automotiveengineering #mechatronics #controlsystems #engineeringstudents #automotive #robotics #engineering #learnengineering #stem #fusionmecto"
+      "cta": "SWIPE →",
+      "caption": "How ABS brakes stop a skid 🚗💨\n\nABS (Anti-lock Braking System) is a perfect mechatronic loop:\n\n1️⃣ Sense – wheel-speed sensors measure each wheel\n2️⃣ Decide – the control unit detects a wheel about to lock\n3️⃣ Act – hydraulic valves release and reapply brake pressure many times a second\n4️⃣ Result – the wheels keep rolling, so you can still steer\n\nSense → Decide → Act. Remember this loop, you'll see it everywhere in mechatronics.\n\n#ABS #automotiveengineering #mechatronics #controlsystems #engineeringstudents #automotive #robotics #engineering #learnengineering #stem #fusionmecto",
+      "recap": {
+        "title": "ABS = sense,|[decide, act]",
+        "points": [
+          "Wheel-speed sensors watch every wheel",
+          "The ECU detects lock-up using slip",
+          "Valves pulse the brake pressure",
+          "The driver keeps steering control"
+        ],
+        "question": "Which other car system uses the sense, decide, act loop?"
+      }
     }
   ]
 }

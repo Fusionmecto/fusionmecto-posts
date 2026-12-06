@@ -120,6 +120,67 @@ def render_post(p):
  <div class="foot"><p>{html.escape(p.get("footer",""))}</p><span class="cta head">{html.escape(p.get("cta","SAVE FOR LATER"))}</span></div>
 </div></body></html>"""
 
+SLIDE_CSS = f"""
+.kicker{{font-size:28px;letter-spacing:3px;color:{ACCENT}}}
+.term{{display:flex;align-items:center;gap:24px;margin-top:10px}}
+.term h1{{font-size:84px;line-height:1.02}}
+.def{{margin:0;font-size:33px;line-height:1.45;color:#E8F1FF}}
+.pts{{padding:28px 32px;display:flex;flex-direction:column;gap:16px}}
+.pts h3{{margin:0 0 4px;font-size:26px;letter-spacing:2px;color:{ACCENT}}}
+.pt{{display:flex;gap:16px;font-size:27px;line-height:1.4;color:#C9D6EC}}
+.pt svg{{flex:none;margin-top:4px}}
+.ex{{border:2px solid {ACCENT};border-radius:20px;padding:24px 30px;background:#071A3A}}
+.ex h3{{margin:0 0 8px;font-size:26px;letter-spacing:2px;color:{ACCENT}}}
+.ex p{{margin:0;font-size:28px;line-height:1.45;color:#E8F1FF}}
+.ex.formula p{{font-family:'DejaVu Sans Mono',monospace;font-size:34px}}
+"""
+
+def shell(top_right, inner, footer, cta):
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS.replace('{H1}','92')}{SLIDE_CSS}</style></head><body>
+<div class="post">
+ <div class="top"><div class="brand"><img src="data:image/png;base64,{LOGO}" style="width:76px;height:70px;object-fit:contain">
+  <span class="head">FUSION<span style="color:{ACCENT}">MECTO</span></span></div>
+  <span class="pill head">{html.escape(top_right)}</span></div>
+ {inner}
+ <div class="foot"><p>{html.escape(footer)}</p><span class="cta head">{html.escape(cta)}</span></div>
+</div></body></html>"""
+
+def check(size=26):
+    return icon("check", size)
+
+def render_detail(p, item, n, total):
+    d = item["detail"]
+    pts = "".join(f'<div class="pt">{check()}<span>{html.escape(x)}</span></div>' for x in d["points"])
+    ex = ""
+    if d.get("example"):
+        cls = "ex formula" if d.get("example_label", "").upper() == "FORMULA" else "ex"
+        ex = (f'<div class="{cls}"><h3 class="head">{html.escape(d.get("example_label","Example"))}</h3>'
+              f'<p>{html.escape(d["example"])}</p></div>')
+    ic = icon(item["icon"], 84) if item.get("icon") else f'<span class="num head" style="font-size:84px;width:auto">{n-1:02d}</span>'
+    topic = re.sub(r"[\[\]]", "", p["title"]).replace("|", " ")
+    inner = (f'<div><div class="kicker head">{html.escape(topic)}</div>'
+             f'<div class="term">{ic}<h1 class="head">{html.escape(item["title"])}</h1></div></div>'
+             f'<p class="def">{html.escape(d["definition"])}</p>'
+             f'<div class="card pts"><h3 class="head">KEY POINTS</h3>{pts}</div>{ex}')
+    return shell(f"{n}/{total}", inner, d.get("footer", "Keep swiping to learn more."), "SWIPE →")
+
+def render_recap(p, n, total):
+    r = p["recap"]
+    pts = "".join(f'<div class="pt">{check(30)}<span style="font-size:31px">{html.escape(x)}</span></div>' for x in r["points"])
+    inner = (f'<div><div class="kicker head">QUICK RECAP</div><h1 class="head" style="margin-top:10px">{title_html(r["title"])}</h1></div>'
+             f'<div class="card pts" style="gap:22px">{pts}</div>'
+             f'<div class="ex"><h3 class="head">YOUR TURN</h3><p>{html.escape(r["question"])}</p></div>')
+    return shell(f"{n}/{total}", inner, "Save this post and share it with a classmate.", "FOLLOW FOR MORE")
+
+def slides_for(p):
+    """Cover, one deep-explanation slide per item, recap. Minimum 5 slides."""
+    total = 1 + len(p["items"]) + 1
+    out = [render_post(p)]
+    for k, it in enumerate(p["items"], 2):
+        out.append(render_detail(p, it, k, total))
+    out.append(render_recap(p, total, total))
+    return out
+
 def main(path):
     data = json.loads(Path(path).read_text())
     stem = Path(path).stem
@@ -130,14 +191,18 @@ def main(path):
         b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
         pg = b.new_page(viewport={"width": 1080, "height": 1350})
         for n, p in enumerate(data["posts"], 1):
-            pg.set_content(render_post(p))
-            pg.wait_for_timeout(200)
-            over = pg.evaluate("() => { const e=document.querySelector('.post'); return e.scrollHeight - e.clientHeight; }")
-            if over > 0:
-                print(f"WARNING post {n}: content overflows by {over}px - shorten text")
-            out = out_dir / f"{stem}-{n}.png"
-            pg.screenshot(path=str(out), clip={"x": 0, "y": 0, "width": 1080, "height": 1350})
-            outs.append(out)
+            slides = slides_for(p)
+            if len(slides) < 5:
+                print(f"WARNING post {n}: only {len(slides)} slides, needs at least 5 (add items)")
+            for s, page in enumerate(slides, 1):
+                pg.set_content(page)
+                pg.wait_for_timeout(150)
+                over = pg.evaluate("() => { const e=document.querySelector('.post'); return e.scrollHeight - e.clientHeight; }")
+                if over > 0:
+                    print(f"WARNING post {n} slide {s}: content overflows by {over}px - shorten text")
+                out = out_dir / f"{stem}-{n}-{s}.png"
+                pg.screenshot(path=str(out), clip={"x": 0, "y": 0, "width": 1080, "height": 1350})
+                outs.append(out)
         b.close()
     for o in outs:
         print(o.relative_to(ROOT))
