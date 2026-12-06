@@ -49,3 +49,19 @@ Keep the same pillar rotation with new topics, getting more advanced: kinematics
 Kalman filter, reinforcement learning, digital twins, electric vehicles, motor control (FOC), power electronics,
 machine design, FEA, robot grippers, LiDAR, large language models in robots, career and interview prep.
 Never repeat a topic already in `content/`.
+
+## Make every day feel different
+Never use the same reel format two days in a row. Rotate through these (record the one used in content/day-NNN.json as "reel_format"):
+
+1. **Inside view (X-ray):** open up the machine and show the hidden parts moving (motor windings, gearbox, hydraulic cylinder).
+2. **Live experiment:** change one input and watch the output react (raise voltage → current dots speed up; add load → motor slows).
+3. **Side-by-side comparison:** two systems running at once (open vs closed loop, servo vs stepper, Arduino vs ESP32).
+4. **What happens if...?:** show the failure first, then the fix (no ABS → skid; no feedback → overshoot).
+5. **Build it step by step:** parts appear and connect until the system works (line follower, robot arm, circuit).
+6. **Slow motion of something fast:** what happens in milliseconds (PWM pulses, spark, sensor echo, camera frame to AI decision).
+7. **Real-life scene:** a familiar scene (kitchen, road, factory, phone) with the engineering highlighted on top.
+8. **Formula comes alive:** each symbol of the formula is linked to a moving part or a changing number.
+
+Carousels also vary their angle day to day: concept explainer, "5 mistakes beginners make", "how it is made",
+"history in 5 slides", "cheat sheet", "real numbers from a real product", "interview questions on this topic".
+Keep the 3 daily layouts (grid / list / steps) but change the angle and examples, so no two days read the same.

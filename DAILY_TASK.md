@@ -28,6 +28,8 @@ Daily schedule (Asia/Kolkata):
    spinning, a robot arm moving, current flowing as moving dots, signals/waves travelling, a neural network lighting
    up), live numbers that change (speed, voltage, distance, angle) and the formula computed live. 18–25 s, hook from
    PLAN.md (punchy, max ~40 chars), 4–6 short captions saying what is happening, SOUNDS for clicks/beeps where natural.
+   Pick a reel format from "Make every day feel different" in PLAN.md that was NOT used yesterday
+   (check the previous content/day-*.json "reel_format") and vary the carousel angles the same way.
    Use `animations/day-001.html` (parking sensor) as the quality reference and keep the same colors
    (#04091C background, #1EB4FF accent, #F97316 for a second signal). Physics and numbers must be correct.
 3. Run `python3 tools/render.py content/day-NNN.json` and `python3 tools/animate.py animations/day-NNN.html`.
