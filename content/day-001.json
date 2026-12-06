@@ -1,0 +1,55 @@
+{
+  "day": 1,
+  "topic": "What is mechatronics + sensors",
+  "posts": [
+    {
+      "slot": "morning",
+      "label": "BASICS",
+      "layout": "grid",
+      "title": "What is|[Mechatronics?]",
+      "subtitle": "Four fields of engineering working together as one smart system.",
+      "items": [
+        {"title": "Mechanical", "text": "Gears, links and frames that create motion", "icon": "gear"},
+        {"title": "Electronics", "text": "Sensors, circuits and power that sense and drive", "icon": "bolt"},
+        {"title": "Computing", "text": "Microcontrollers and code that make decisions", "icon": "chip"},
+        {"title": "Control", "text": "Feedback loops that keep it on target", "icon": "loop"}
+      ],
+      "footer": "Example: a washing machine senses, decides and spins.",
+      "cta": "SAVE IT",
+      "caption": "What is Mechatronics? 🤖⚙️\n\nMechatronics = Mechanical + Electronics + Computing + Control, all working together as ONE smart system.\n\n🔧 Mechanical – gears, links and frames that create motion\n⚡ Electronics – sensors and circuits that sense and drive\n💻 Computing – microcontrollers and code that make decisions\n🔁 Control – feedback loops that keep the system on target\n\nExample: your washing machine senses the load, decides the cycle and spins the drum. That's mechatronics!\n\nFollow @fusionmecto to learn mechatronics from basic to advanced, 3 posts every day 📚\n\n#mechatronics #mechatronicsengineering #engineeringstudents #robotics #automation #electronics #mechanicalengineering #embeddedsystems #engineering #learnengineering #stem #fusionmecto"
+    },
+    {
+      "slot": "midday",
+      "label": "REAL LIFE",
+      "layout": "list",
+      "title": "[Sensors] you use|every day",
+      "subtitle": "The input side of every mechatronic system.",
+      "items": [
+        {"title": "Phone touchscreen", "text": "Capacitive sensor feels your finger's tiny electric charge", "icon": "phone"},
+        {"title": "Automatic doors", "text": "Infrared or motion sensor detects a person walking up", "icon": "door"},
+        {"title": "Car parking sensors", "text": "Ultrasonic pulses bounce back to measure distance", "icon": "car"},
+        {"title": "Air conditioner", "text": "Temperature sensor keeps the room at your set point", "icon": "thermo"},
+        {"title": "Screen auto-rotate", "text": "Accelerometer senses which way gravity pulls", "icon": "rotate"}
+      ],
+      "footer": "Which sensor did you use today?",
+      "cta": "SAVE FOR LATER",
+      "caption": "Sensors you use every day 📱🚗\n\nSensors are the \"eyes and ears\" of every mechatronic system. You use dozens of them before lunch:\n\n📱 Touchscreen – capacitive sensor\n🚪 Automatic doors – infrared / motion sensor\n🚗 Parking sensors – ultrasonic sensor\n❄️ Air conditioner – temperature sensor\n🔄 Auto-rotate – accelerometer\n\nComment: which sensor did you use today? 👇\n\n#sensors #mechatronics #engineeringstudents #electronics #iot #automation #robotics #embeddedsystems #engineering #learnengineering #stem #fusionmecto"
+    },
+    {
+      "slot": "evening",
+      "label": "REAL WORLD",
+      "layout": "steps",
+      "title": "How [ABS brakes]|stop a skid",
+      "subtitle": "A complete mechatronic loop inside every modern car.",
+      "items": [
+        {"title": "Sense", "text": "Wheel-speed sensors measure how fast each wheel turns."},
+        {"title": "Decide", "text": "The control unit spots a wheel slowing too fast, about to lock."},
+        {"title": "Act", "text": "Hydraulic valves release and reapply brake pressure many times a second."},
+        {"title": "Result", "text": "The wheels keep turning, so the driver can still steer."}
+      ],
+      "footer": "Mechatronics is in the car you ride every day.",
+      "cta": "SAVE FOR LATER",
+      "caption": "How ABS brakes stop a skid 🚗💨\n\nABS (Anti-lock Braking System) is a perfect mechatronic loop:\n\n1️⃣ Sense – wheel-speed sensors measure each wheel\n2️⃣ Decide – the control unit detects a wheel about to lock\n3️⃣ Act – hydraulic valves release and reapply brake pressure many times a second\n4️⃣ Result – the wheels keep rolling, so you can still steer\n\nSense → Decide → Act. Remember this loop, you'll see it everywhere in mechatronics.\n\n#ABS #automotiveengineering #mechatronics #controlsystems #engineeringstudents #automotive #robotics #engineering #learnengineering #stem #fusionmecto"
+    }
+  ]
+}
