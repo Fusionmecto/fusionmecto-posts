@@ -7,6 +7,17 @@ Goal: fast growth in reach and followers, so every post must teach something rea
 Daily schedule (Asia/Kolkata):
 - 08:00 carousel 1, 13:00 carousel 2, 19:00 carousel 3, 21:00 reel
 
+USEFULNESS RULE (most important): every carousel and reel must leave the student with something they can USE.
+Before scheduling, check each post against this list and include at least 3 of these:
+- a worked example with real numbers (e.g. "LED needs 20 mA from 5 V: R = (5 − 2) ÷ 0.02 = 150 Ω")
+- a practical tip for labs, projects or Arduino builds
+- a common beginner mistake and how to avoid it
+- where it comes up in exams, viva or job interviews (with a typical question)
+- real values from real parts or products (typical ratings, sizes, speeds)
+- a tiny "try this yourself" task they can do at home or in the lab
+Use the recap slide's "question" for a useful question students can answer in the comments, and make the
+caption's first lines say clearly what the student will learn. No filler, no vague motivation.
+
 1. Read `state.json` for `next_day`, and find that day's row in `PLAN.md` (pillar, topic, reel hook).
    After the table ends, pick a new topic as PLAN.md describes. Check `content/` so you never repeat a topic.
 2. Write `content/day-NNN.json` (NNN = next_day, zero-padded) in the shape documented at the top of
