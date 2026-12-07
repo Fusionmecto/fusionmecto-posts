@@ -1,0 +1,303 @@
+{
+  "day": 3,
+  "topic": "Gears and gear ratios",
+  "posts": [
+    {
+      "slot": "morning",
+      "label": "MECHANICAL",
+      "layout": "grid",
+      "title": "Gears: 4 viva|[questions]",
+      "subtitle": "Answer these and you understand every gearbox.",
+      "items": [
+        {
+          "title": "Gear ratio",
+          "text": "Q1: How do you find the ratio of two gears?",
+          "icon": "gear",
+          "detail": {
+            "definition": "The gear ratio compares the teeth on two meshing gears. It tells you how many times the driver must turn to rotate the driven gear once.",
+            "points": [
+              "Driver = gear on the motor. Driven = output gear",
+              "Ratio above 1: output is slower and stronger",
+              "Ratio below 1: output is faster but weaker",
+              "Output speed = input speed ÷ ratio"
+            ],
+            "example_label": "Formula",
+            "example": "i = driven ÷ driver = 40 ÷ 20 = 2, so 300 rpm → 150 rpm"
+          }
+        },
+        {
+          "title": "Speed vs torque",
+          "text": "Q2: Do gears create extra power?",
+          "icon": "bolt",
+          "detail": {
+            "definition": "Gears do not create power. They trade speed for torque. Power out is always a little less than power in, because some is lost as friction heat.",
+            "points": [
+              "Half the speed gives almost double the torque",
+              "A good spur gear pair is about 98% efficient",
+              "Worm gears can lose far more, often 30% or above",
+              "Classic wrong answer: 'gears increase power'"
+            ],
+            "example_label": "Formula",
+            "example": "T_out = T_in × i × η = 2 N·m × 3 × 0.98 ≈ 5.9 N·m"
+          }
+        },
+        {
+          "title": "Idler gear",
+          "text": "Q3: What does a middle gear change?",
+          "icon": "rotate",
+          "detail": {
+            "definition": "An idler is a gear placed between the driver and the driven gear. It changes the direction of rotation, but not the overall gear ratio.",
+            "points": [
+              "Two meshing gears turn in opposite directions",
+              "Add one idler: input and output turn the same way",
+              "Its tooth count cancels out of the ratio",
+              "Also used to fill a gap between two shafts"
+            ],
+            "example_label": "Formula",
+            "example": "20 → 30 → 40 teeth: (30÷20) × (40÷30) = 2"
+          }
+        },
+        {
+          "title": "Module",
+          "text": "Q4: When can two gears mesh?",
+          "icon": "wrench",
+          "detail": {
+            "definition": "Module is the size of a gear tooth: pitch diameter divided by number of teeth. Two standard gears mesh properly only if their modules match.",
+            "points": [
+              "Unit: mm. Common values: 0.5, 1, 1.5, 2, 3",
+              "Pressure angle must match too (usually 20°)",
+              "Mistake: buying gears by diameter alone",
+              "Centre distance = m × (z1 + z2) ÷ 2"
+            ],
+            "example_label": "Formula",
+            "example": "m = 2, teeth 20 and 40: 2 × 60 ÷ 2 = 60 mm apart"
+          }
+        }
+      ],
+      "recap": {
+        "title": "4 answers|[to remember]",
+        "points": [
+          "Ratio = driven teeth ÷ driver teeth",
+          "Gears trade speed for torque, never add power",
+          "An idler flips direction, not the ratio",
+          "Same module + same pressure angle = they mesh"
+        ],
+        "question": "A 12-tooth gear at 600 rpm drives a 48-tooth gear. What is the output rpm? Comment your answer!"
+      },
+      "footer": "Try to answer before you swipe.",
+      "cta": "SWIPE →",
+      "caption": "4 gear questions to practise before your next viva ⚙️ Can you answer all of them?\n\nYou'll learn how to calculate a gear ratio, output speed, output torque and centre distance, with real numbers.\n\n1️⃣ How do you find the gear ratio? → driven ÷ driver teeth\n2️⃣ Do gears create power? → No! They trade speed for torque\n3️⃣ What does an idler gear change? → Direction, not the ratio\n4️⃣ When can two gears mesh? → Same module, same pressure angle\n\n🛠 Project tip: need more torque for your robot? Put the SMALL gear on the motor and the BIG gear on the wheel.\n\n❓ 12 teeth at 600 rpm drives 48 teeth. Output rpm? Comment 👇\n\n📌 Save this for viva day and share it with your lab partner.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#gears #gearratio #mechanicalengineering #mechanicalengineer #machinedesign #theoryofmachines #engineeringstudents #viva #robotics #engineering #engineeringindia #mechatronicsengineering #fusionmecto"
+    },
+    {
+      "slot": "midday",
+      "label": "REAL LIFE",
+      "layout": "list",
+      "title": "[Gear ratios]|around you",
+      "subtitle": "Typical numbers from 5 things you already know.",
+      "items": [
+        {
+          "title": "Wall clock",
+          "text": "12:1 between the minute hand and the hour hand",
+          "icon": "loop",
+          "detail": {
+            "definition": "One tiny motor drives all three hands. Small plastic gears slow the motion down so each hand turns at exactly the right speed.",
+            "points": [
+              "Second hand to minute hand: 60:1",
+              "Minute hand to hour hand: 12:1",
+              "Second hand to hour hand: 60 × 12 = 720:1",
+              "Big ratios are split over several gear pairs"
+            ],
+            "example_label": "Formula",
+            "example": "60:1 in two stages: (64÷8) × (60÷8) = 8 × 7.5 = 60"
+          }
+        },
+        {
+          "title": "Geared bicycle",
+          "text": "From about 1:1 for hills to 4:1 for flat roads",
+          "icon": "rotate",
+          "detail": {
+            "definition": "The chain links a front chainring to a rear sprocket. Changing gear changes how many times the wheel turns for one pedal turn.",
+            "points": [
+              "48 front, 12 rear: 1 pedal turn = 4 wheel turns",
+              "32 front, 32 rear: 1 pedal turn = 1 wheel turn",
+              "Low gear: easy push, but more pedalling",
+              "Shift down BEFORE the hill, not halfway up"
+            ],
+            "example_label": "Formula",
+            "example": "wheel turns = front ÷ rear teeth = 48 ÷ 12 = 4"
+          }
+        },
+        {
+          "title": "Car gearbox",
+          "text": "1st gear about 3.5:1, 5th gear about 0.8:1",
+          "icon": "car",
+          "detail": {
+            "definition": "An engine makes useful torque only in a certain rpm range. The gearbox keeps it in that range from a standing start to highway speed.",
+            "points": [
+              "1st gear: high torque to get the car moving",
+              "5th gear: engine turns slower, saves fuel",
+              "A final drive adds about 4:1 more reduction",
+              "Exact ratios are in the car's spec sheet"
+            ],
+            "example_label": "Formula",
+            "example": "1st gear, 3000 rpm: 3000 ÷ (3.5 × 4) ≈ 214 wheel rpm"
+          }
+        },
+        {
+          "title": "Cordless drill",
+          "text": "Switch 1 is slow and strong, switch 2 is fast",
+          "icon": "wrench",
+          "detail": {
+            "definition": "The 1-2 switch on top of a drill changes the gear ratio. Inside is a compact planetary gearbox between the motor and the chuck.",
+            "points": [
+              "Gear 1: about 0–450 rpm, for driving screws",
+              "Gear 2: about 0–1500 rpm, for drilling small holes",
+              "Mistake: using gear 2 for big screws, motor stalls",
+              "Change gear only when the drill has stopped"
+            ],
+            "example_label": "Example",
+            "example": "1500 ÷ 450 ≈ 3.3, so gear 1 gives roughly 3 times the torque of gear 2."
+          }
+        },
+        {
+          "title": "Yellow BO motor",
+          "text": "1:48 gearbox in most Arduino robot cars",
+          "icon": "robot",
+          "detail": {
+            "definition": "The yellow motor in student robot kits is a tiny fast DC motor with a plastic gearbox. Without the gears it could not move the robot.",
+            "points": [
+              "Typical ratio 1:48, runs on 3–6 V",
+              "Output about 200 rpm at 6 V with no load",
+              "The motor inside spins at 200 × 48 = 9600 rpm",
+              "Do not force the wheel by hand, gears can strip"
+            ],
+            "example_label": "Formula",
+            "example": "65 mm wheel: π × 0.065 × 200 ÷ 60 ≈ 0.68 m/s"
+          }
+        }
+      ],
+      "recap": {
+        "title": "Real ratios|[to remember]",
+        "points": [
+          "Clock: 12:1 from minute hand to hour hand",
+          "Bicycle: about 1:1 for hills, 4:1 for speed",
+          "Car: 1st about 3.5:1, 5th about 0.8:1",
+          "Drill: gear 1 for screws, gear 2 for drilling",
+          "BO motor: 1:48, about 200 rpm at 6 V"
+        ],
+        "question": "Count the teeth on your bicycle's front and rear sprockets. What is your gear ratio?"
+      },
+      "footer": "Values are typical and vary by model.",
+      "cta": "SWIPE →",
+      "caption": "You used gears today without noticing ⚙️👀\n\nLearn the typical gear ratios inside 5 everyday things, and how to calculate with them:\n\n🕐 Wall clock – 12:1 from minute to hour hand\n🚲 Bicycle – about 1:1 for hills, 4:1 for flat roads\n🚗 Car – 1st gear about 3.5:1, 5th about 0.8:1\n🔩 Cordless drill – gear 1 for screws, gear 2 for drilling\n🤖 Yellow BO motor – 1:48, so the motor inside spins at about 9600 rpm!\n\n🔎 Try this: count the teeth on your cycle's front and rear sprockets, then divide front ÷ rear. Comment your ratio 👇\n\n📌 Save this for your next robot project.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#gears #gearratio #mechanicalengineering #bicycle #gearbox #arduinorobot #roboticsproject #engineeringstudents #howitworks #automobileengineering #engineering #robotics #engineeringindia #fusionmecto"
+    },
+    {
+      "slot": "evening",
+      "label": "REAL WORLD",
+      "layout": "steps",
+      "title": "Inside a [wind|turbine gearbox]",
+      "subtitle": "How 15 rpm blades drive a 1500 rpm generator.",
+      "items": [
+        {
+          "title": "Blades turn slowly",
+          "text": "A typical 2 MW rotor turns at only about 15 rpm.",
+          "detail": {
+            "definition": "Wind pushes the huge blades round slowly but with enormous torque. Spinning faster would make the blade tips too fast, noisy and stressed.",
+            "points": [
+              "Rotor diameter about 90 m, so radius 45 m",
+              "15 rpm = 1.57 rad/s",
+              "Tip speed = 1.57 × 45 ≈ 71 m/s (about 255 km/h)",
+              "Torque is more than 1 million N·m"
+            ],
+            "example_label": "Formula",
+            "example": "T = P ÷ ω = 2,000,000 ÷ 1.57 ≈ 1.27 million N·m"
+          }
+        },
+        {
+          "title": "Planetary stage",
+          "text": "Three planet gears share the huge load. 15 → 90 rpm.",
+          "detail": {
+            "definition": "The first stage is a planetary gear set: planets roll inside a fixed ring and spin a small sun gear in the centre. The load is shared.",
+            "points": [
+              "Input: planet carrier. Output: sun gear",
+              "The ring gear is fixed to the housing",
+              "3 planets share the torque, so it stays compact",
+              "Example teeth: ring 90, planets 36, sun 18"
+            ],
+            "example_label": "Formula",
+            "example": "ratio = 1 + ring ÷ sun = 1 + 90 ÷ 18 = 6"
+          }
+        },
+        {
+          "title": "Helical stages",
+          "text": "Two more gear pairs raise 90 rpm to 1500 rpm.",
+          "detail": {
+            "definition": "Next come two pairs of helical gears. Their teeth are cut at an angle, so they engage gradually and run smoother than straight teeth.",
+            "points": [
+              "Pair 1: 100 and 25 teeth = 4 times faster",
+              "Pair 2: 100 and 24 teeth = 4.17 times faster",
+              "Angled teeth are quieter but push sideways",
+              "So the bearings must also take axial (thrust) load"
+            ],
+            "example_label": "Formula",
+            "example": "6 × 4 × 4.17 ≈ 100, so 15 rpm → 1500 rpm"
+          }
+        },
+        {
+          "title": "Generator spins",
+          "text": "1500 rpm suits a 4-pole generator on a 50 Hz grid.",
+          "detail": {
+            "definition": "Now the shaft is fast enough for a compact generator. India's grid runs at 50 Hz, and a 4-pole machine matches that at 1500 rpm.",
+            "points": [
+              "Speed is 100 times higher than at the blades",
+              "Torque is about 100 times lower: 12.7 kN·m",
+              "Lower torque means a smaller, lighter generator",
+              "Some turbines skip gears: 'direct drive'"
+            ],
+            "example_label": "Formula",
+            "example": "N = 120 × f ÷ poles = 120 × 50 ÷ 4 = 1500"
+          }
+        },
+        {
+          "title": "Oil keeps it alive",
+          "text": "Even a 3% loss at 2 MW is 60 kW of heat.",
+          "detail": {
+            "definition": "No gearbox is perfect. The lost power becomes heat, so pumps send filtered oil over the teeth and bearings, then through a cooler.",
+            "points": [
+              "Oil separates the teeth, cools and cleans them",
+              "Sensors watch temperature and vibration",
+              "Rising vibration warns of a worn tooth or bearing",
+              "Predictive maintenance is a growing job area"
+            ],
+            "example_label": "Formula",
+            "example": "heat = 2,000 kW × 0.03 = 60 kW (about 30 kettles)"
+          }
+        }
+      ],
+      "recap": {
+        "title": "15 to 1500|[rpm]",
+        "points": [
+          "Blades: slow speed, enormous torque",
+          "Planetary stage: 6 times faster, load is shared",
+          "Helical stages: about 16.7 times faster, smooth",
+          "Generator: 1500 rpm matches 50 Hz with 4 poles",
+          "Oil and sensors protect the gears"
+        ],
+        "question": "A 6-pole generator on a 50 Hz grid: what speed in rpm does it need? Use N = 120 × f ÷ poles."
+      },
+      "footer": "Example numbers for a typical 2 MW turbine.",
+      "cta": "SWIPE →",
+      "caption": "The blades turn at 15 rpm. The generator needs 1500 rpm. How? 🌬️⚙️\n\nFollow the power through a typical 2 MW wind turbine gearbox and learn to calculate every stage:\n\n1️⃣ Blades – 15 rpm, about 1.27 million N·m of torque\n2️⃣ Planetary stage – 6 times faster (1 + 90 ÷ 18)\n3️⃣ Two helical stages – 4 × 4.17 times faster\n4️⃣ Generator – 1500 rpm = 120 × 50 ÷ 4\n5️⃣ Oil system – removes about 60 kW of heat\n\n💡 Interview question: 'Why use a planetary stage first?' → The torque is highest there, and several planets share the load in a small space.\n\n❓ What speed does a 6-pole generator need at 50 Hz? Comment 👇\n\n📌 Save this and share it with a friend who loves machines.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#windturbine #gearbox #planetarygear #mechanicalengineering #renewableenergy #windenergy #machinedesign #engineeringstudents #howitworks #electricalengineering #engineering #engineeringindia #mechatronicsengineering #fusionmecto"
+    }
+  ],
+  "reel": {
+    "animation": "animations/day-003.html",
+    "caption": "Same hill. Same speed. 4 times less push on the pedals 🚲⛰️\n\nTwo identical riders (80 kg with the bike) climb a 10% hill at 7.7 km/h:\n\n🔴 Hard gear 48:12 → about 625 N average push (like 64 kg!)\n🟢 Easy gear 32:32 → about 156 N average push (like 16 kg)\n\n📐 push = hill force × wheel radius × (front ÷ rear teeth) ÷ crank length\n\nThe price? The easy-gear rider pedals 4 times more turns. The power is the same: about 167 W. Gears never give free energy, they trade force for distance.\n\n(Simplified: air drag, rolling and chain friction are ignored.)\n\n💡 Riding tip: shift to the easy gear BEFORE the hill, while the chain is not under heavy load.\n\n❓ Which gear do you use on a flyover? Comment 👇\n\n📌 Save this and share it with your cycling buddy.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#gears #gearratio #bicycle #cycling #mechanicalengineering #physics #torque #engineeringstudents #howitworks #engineering #stem #engineeringindia #mechatronicsengineering #fusionmecto"
+  },
+  "reel_format": "Side-by-side comparison",
+  "carousel_angles": [
+    "interview questions on this topic",
+    "real numbers from real products",
+    "inside a real machine, stage by stage"
+  ]
+}

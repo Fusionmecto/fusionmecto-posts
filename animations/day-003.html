@@ -1,0 +1,128 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="view"><rect x="30" y="3" width="385" height="399" rx="24"/></clipPath>
+  </defs>
+  <g id="pA"></g>
+  <g id="pB" transform="translate(0,418)"></g>
+  <g font-family="Inter">
+    <rect x="30" y="838" width="1020" height="158" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="64" y="896" fill="#9FB2D3" font-size="34">Hill <tspan id="hill" fill="#E8F1FF" font-weight="700"></tspan></text>
+    <text x="290" y="896" fill="#9FB2D3" font-size="34">Speed <tspan fill="#E8F1FF" font-weight="700">7.7 km/h</tspan></text>
+    <text x="640" y="896" fill="#9FB2D3" font-size="34">Power <tspan id="pow" fill="#E8F1FF" font-weight="700"></tspan></text>
+    <text id="calc" x="64" y="962" font-size="31" font-family="DejaVu Sans Mono" fill="#1EB4FF"></text>
+  </g>
+</svg>
+<script>
+DURATION = 22;
+HOOK = "How bicycle gears|[make hills easy]";
+CAPTIONS = [
+  {from: 0.2, to: 4.0, text: "Same rider, same hill, same speed. Only the gear is different"},
+  {from: 4.0, to: 7.6, text: "Hard gear 48:12. One pedal turn = 4 wheel turns"},
+  {from: 7.6, to: 11.2, text: "Easy gear 32:32. One pedal turn = 1 wheel turn"},
+  {from: 11.2, to: 15.2, text: "On a 10% hill, the easy gear needs 4× less push!"},
+  {from: 15.2, to: 18.8, text: "The price: your feet make 4× more turns"},
+  {from: 18.8, to: 22, text: "Same power. Gears trade force for distance"}
+];
+// physics: 80 kg rider + bike, wheel radius 0.34 m, crank 0.17 m, wheel 60 rpm (real time), no drag
+var MASS=80, G=9.81, RW=0.34, RC=0.17, WREV=1.0, V=2*Math.PI*RW*WREV;
+var BIKES=[{id:'pA',f:48,r:12,name:'HARD GEAR',col:'#F97316',far:'#8A4312'},{id:'pB',f:32,r:32,name:'EASY GEAR',col:'#1EB4FF',far:'#13597F'}];
+function ease(x){return x<0?0:x>1?1:(1-Math.cos(Math.PI*x))/2;}
+function grade(t){return 0.02+0.08*ease((t-0.8)/3.2);}
+function hillForce(t){return MASS*G*Math.sin(Math.atan(grade(t)));}
+function push(b,t){return hillForce(t)*RW*(b.f/b.r)/RC;}
+// a click for each full pedal turn
+for(var i=1;i<22;i++) SOUNDS.push({t:i,freq:1500,dur:0.03,vol:0.12});
+for(var i=4;i<22;i+=4) SOUNDS.push({t:i,freq:520,dur:0.12,vol:0.3});
+function n(x){return x.toFixed(1);}
+function L(a,b,w,c){return '<line x1="'+n(a[0])+'" y1="'+n(a[1])+'" x2="'+n(b[0])+'" y2="'+n(b[1])+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';}
+function C(p,r,fill,st,w){return '<circle cx="'+n(p[0])+'" cy="'+n(p[1])+'" r="'+n(r)+'" fill="'+fill+'" stroke="'+(st||'none')+'" stroke-width="'+(w||0)+'"/>';}
+function T(x,y,s,size,c,extra){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" '+(extra||'')+'>'+s+'</text>';}
+// chain loop around two sprockets: rear (xr,y,r) and front (xf,y,R); both straight runs are external tangents
+function chain(pr,r,pf,R){
+  var dx=pf[0]-pr[0], dy=pf[1]-pr[1], D=Math.hypot(dx,dy), a0=Math.atan2(dy,dx), k=Math.acos((r-R)/D);
+  function P(c,rad,a){return [c[0]+rad*Math.cos(a),c[1]+rad*Math.sin(a)];}
+  var rt=P(pr,r,a0-k), ft=P(pf,R,a0-k), fb=P(pf,R,a0+k), rb=P(pr,r,a0+k);
+  var lenS=Math.sqrt(D*D-(R-r)*(R-r));
+  var d='M'+n(rt[0])+' '+n(rt[1])+' L'+n(ft[0])+' '+n(ft[1])+' A'+R+' '+R+' 0 '+(2*k>Math.PI?1:0)+' 1 '+n(fb[0])+' '+n(fb[1])+
+        ' L'+n(rb[0])+' '+n(rb[1])+' A'+r+' '+r+' 0 '+((2*Math.PI-2*k)>Math.PI?1:0)+' 1 '+n(rt[0])+' '+n(rt[1]);
+  return {d:d,len:2*lenS+2*k*R+(2*Math.PI-2*k)*r};
+}
+function sprocket(c,N,p,ang,col,holes){
+  var R=N*p/(2*Math.PI), s='', h=p*0.55, i, j, A=[[0.0,-h],[0.28,h],[0.5,h],[0.78,-h]];
+  for(i=0;i<N;i++) for(j=0;j<4;j++){var a=ang+(i+A[j][0]-0.39)*2*Math.PI/N, q=R+A[j][1]; s+=(s?'L':'M')+n(c[0]+q*Math.cos(a))+' '+n(c[1]+q*Math.sin(a));}
+  var o='<path d="'+s+'Z" fill="'+col+'"/>';
+  if(holes) for(i=0;i<5;i++){var a=ang+(i+0.5)*2*Math.PI/5; o+=C([c[0]+R*0.58*Math.cos(a),c[1]+R*0.58*Math.sin(a)],R*0.2,'#08122B');}
+  return o;
+}
+function knee(h,f,a,b){
+  var dx=f[0]-h[0],dy=f[1]-h[1],d=Math.min(Math.hypot(dx,dy),a+b-0.5),x=(a*a-b*b+d*d)/(2*d),y=Math.sqrt(Math.max(0,a*a-x*x)),u=[dx/Math.hypot(dx,dy),dy/Math.hypot(dx,dy)];
+  return [h[0]+u[0]*x+u[1]*y, h[1]+u[1]*x-u[0]*y];
+}
+function bikeSvg(b,t){
+  var wa=2*Math.PI*WREV*t, ca=wa*b.r/b.f-0.9, s='', i;
+  var rh=[-130,-100], fh=[150,-100], bb=[-5,-84], seat=[-52,-280], head=[104,-262], bar=[132,-300];
+  function ped(a){return [bb[0]+50*Math.cos(a),bb[1]+50*Math.sin(a)];}
+  var hip=[-50,-300], p1=ped(ca), p2=ped(ca+Math.PI);
+  function leg(p,c,shoe){var an=[p[0]-12,p[1]-20],k=knee(hip,an,134,134);return L(hip,k,32,c)+L(k,an,24,c)+L(an,[p[0]+16,p[1]-8],16,shoe);}
+  s+=leg(p2,b.far,'#5B6C92')+L(bb,p2,9,'#5B6C92');
+  [rh,fh].forEach(function(h){
+    s+=C(h,93,'none','#9FB2D3',11);
+    for(i=0;i<8;i++){var a=wa+i*Math.PI/4; s+=L(h,[h[0]+88*Math.cos(a),h[1]+88*Math.sin(a)],i?2.5:8,i?'#5B6C92':'#FACC15');}
+    s+=C(h,9,'#9FB2D3');
+  });
+  var fr='#DCE6F7';
+  s+=L(rh,bb,9,fr)+L(rh,[-47,-250],7,fr)+L(bb,seat,11,fr)+L([-45,-245],head,11,fr)+L(bb,[110,-240],12,fr)+L([100,-275],fh,10,fr)+L(head,[98,-296],10,fr)+L([98,-296],bar,9,fr)+L([-82,-283],[-22,-283],14,'#5B6C92');
+  var p=5, ch=chain(rh,b.r*p/6.283,bb,b.f*p/6.283);
+  s+=C(bb,b.f*p/6.283,'#2A3A5E',b.col,5)+C(rh,b.r*p/6.283,'#2A3A5E',b.col,4)+'<path d="'+ch.d+'" fill="none" stroke="'+b.col+'" stroke-width="5"/>';
+  s+=L(bb,p1,11,'#E8F1FF')+L([p1[0]-16,p1[1]],[p1[0]+16,p1[1]],9,'#E8F1FF');
+  // rider
+  var sh=[38,-424];
+  s+=leg(p1,b.col,'#E8F1FF');
+  s+=L([-46,-312],sh,46,'#E8F1FF')+L(sh,[78,-352],18,'#C58B62')+L([78,-352],bar,16,'#C58B62');
+  s+=C([78,-470],30,'#C58B62')+'<path d="M44 -474 A36 36 0 0 1 114 -474 Z" fill="'+b.col+'"/>';
+  var f=push(b,t);
+  if(f>400) for(i=0;i<3;i++){var q=((t*1.2+i/3)%1); s+='<ellipse cx="'+n(40-q*70)+'" cy="'+n(-485+i*14+q*q*60)+'" rx="5" ry="8" fill="#7DD3FC" opacity="'+n(1-q)+'"/>';}
+  return s;
+}
+function panel(b,t,dim){
+  var s='', f=push(b,t), wa=2*Math.PI*WREV*t, turns=WREV*t*b.r/b.f, i;
+  s+='<rect x="30" y="3" width="1020" height="399" rx="24" fill="#08122B" stroke="'+(dim===2?b.col:'#1A2B52')+'" stroke-width="'+(dim===2?6:3)+'"/>';
+  // scrolling hill
+  var sc=0.70, ppm=100*sc/RW, ang=Math.atan(grade(t))*180/Math.PI, off=(V*t*ppm);
+  s+='<g clip-path="url(#view)"><g transform="translate(212,368) rotate('+(-ang).toFixed(2)+')">';
+  for(i=0;i<4;i++){var x=((i*230-off*0.5)%920+920)%920-400; s+='<g transform="translate('+n(x)+',0)" opacity="0.6"><rect x="-5" y="-70" width="10" height="70" fill="#24406E"/><circle cy="-95" r="38" fill="#17335F"/></g>';}
+  s+='<rect x="-400" y="0" width="800" height="120" fill="#16264A"/><rect x="-400" y="0" width="800" height="5" fill="#3B4D75"/>';
+  for(i=0;i<9;i++){var x=((i*100-off)%900+900)%900-450; s+='<rect x="'+n(x)+'" y="14" width="46" height="6" rx="3" fill="#5B6C92"/>';}
+  s+='<g transform="scale('+sc+')">'+bikeSvg(b,t)+'</g></g></g>';
+  // gear close-up
+  var P=10, Rf=b.f*P/6.2832, Rr=b.r*P/6.2832, cr=[484,200], cf=[618,200], ca=wa*b.r/b.f, ch=chain(cr,Rr,cf,Rf);
+  s+=sprocket(cr,b.r,P,wa,'#9FB2D3',b.r>20)+sprocket(cf,b.f,P,ca,'#9FB2D3',true);
+  s+=L(cr,[cr[0]+Rr*0.75*Math.cos(wa),cr[1]+Rr*0.75*Math.sin(wa)],6,'#FACC15')+C(cr,6,'#04091C');
+  var m=Math.round(ch.len/(8*P)), dash=ch.len/m, mv=WREV*b.r*P*t;
+  s+='<path d="'+ch.d+'" fill="none" stroke="'+b.col+'" stroke-width="7" opacity="0.6"/>';
+  s+='<path d="'+ch.d+'" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-dasharray="12 '+n(dash-12)+'" stroke-dashoffset="'+n(-(mv%dash))+'"/>';
+  var pe=[cf[0]+92*Math.cos(ca-0.9),cf[1]+92*Math.sin(ca-0.9)];
+  s+=L(cf,pe,13,'#E8F1FF')+C(cf,11,'#E8F1FF')+L([pe[0]-17,pe[1]],[pe[0]+17,pe[1]],12,'#FACC15');
+  s+='<g font-family="Inter" font-weight="700" text-anchor="middle">'+T(cr[0],345,b.r+' teeth',28,'#E8F1FF')+T(cf[0],345,b.f+' teeth',28,'#E8F1FF')+'</g>';
+  s+='<g font-family="Inter" text-anchor="middle">'+T(cr[0],378,'rear',26,'#9FB2D3')+T(cf[0],378,'front',26,'#9FB2D3')+'</g>';
+  // numbers
+  s+=T(748,66,b.name+' '+b.f+':'+b.r,42,b.col,'font-family="Anton"');
+  s+='<g font-family="Inter">'+T(748,118,'Average pedal push',28,'#9FB2D3')+T(748,178,Math.round(f)+' N',50,'#E8F1FF','font-weight="700"')+T(1020,178,'≈ '+Math.round(f/G)+' kg',28,'#C9D6EC','text-anchor="end"');
+  s+='<rect x="748" y="198" width="272" height="28" rx="14" fill="#1A2B52"/><rect x="748" y="198" width="'+n(Math.max(28,272*f/650))+'" height="28" rx="14" fill="'+(f>400?'#EF4444':f>200?'#F59E0B':'#22C55E')+'"/>';
+  s+=T(748,282,'Pedal turns',28,'#9FB2D3')+T(1020,284,turns.toFixed(1),48,'#E8F1FF','font-weight="700" text-anchor="end"');
+  s+=T(748,348,'Wheel turns',28,'#9FB2D3')+T(1020,350,(WREV*t).toFixed(1),48,'#FACC15','font-weight="700" text-anchor="end"')+'</g>';
+  return s;
+}
+function frame(t){
+  var foc = t>=4&&t<7.6 ? 0 : t>=7.6&&t<11.2 ? 1 : -1;
+  BIKES.forEach(function(b,i){
+    var g=document.getElementById(b.id); g.innerHTML=panel(b,t,foc===i?2:0);
+    g.setAttribute('opacity', foc>=0&&foc!==i ? 0.4 : 1);
+  });
+  document.getElementById('hill').textContent=(grade(t)*100).toFixed(0)+'%';
+  document.getElementById('pow').textContent=Math.round(hillForce(t)*V)+' W each';
+  var b = t<7.6 ? BIKES[0] : t<11.2 ? BIKES[1] : t<13.2 ? BIKES[0] : BIKES[1], c=document.getElementById('calc');
+  c.setAttribute('fill',b.col);
+  c.textContent='push = '+hillForce(t).toFixed(1)+' N × 0.34 × ('+b.f+'÷'+b.r+') ÷ 0.17 = '+Math.round(push(b,t))+' N';
+}
+</script>
