@@ -1,0 +1,147 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="arena"><rect x="40" y="20" width="1000" height="540" rx="10"/></clipPath></defs>
+  <!-- arena seen from above, 6 px = 1 cm -->
+  <rect x="32" y="12" width="1016" height="556" rx="16" fill="#071230" stroke="#3B4D75" stroke-width="14"/>
+  <g id="gridl" stroke="#12224A" stroke-width="2"></g>
+  <path id="trail" fill="none" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round" opacity=".8"/>
+  <g id="waves" clip-path="url(#arena)" fill="none" stroke-linecap="round"></g>
+  <g id="ray"><line id="rayl" stroke="#1EB4FF" stroke-width="3" stroke-dasharray="10 10"/></g>
+  <!-- box -->
+  <g id="box"><rect x="-60" y="-75" width="120" height="150" rx="8" fill="#B7793A" stroke="#E0A868" stroke-width="5"/>
+    <rect x="-12" y="-75" width="24" height="150" fill="#E0A868" opacity=".7"/>
+    <text y="12" font-family="Anton" font-size="36" fill="#3A2208" text-anchor="middle">BOX</text></g>
+  <!-- vehicle, heading +x -->
+  <g id="veh">
+    <g id="wheels"></g>
+    <rect id="body" x="-64" y="-36" width="122" height="72" rx="14"/>
+    <g id="toy"><rect x="-30" y="-28" width="52" height="56" rx="10" fill="#0A1633"/><rect x="-58" y="-6" width="24" height="12" fill="#FFD7B5"/><rect x="26" y="-6" width="30" height="12" fill="#FFD7B5"/></g>
+    <g id="bot"><rect x="-50" y="-26" width="62" height="52" rx="5" fill="#0B6E78"/><rect x="-36" y="-12" width="34" height="24" fill="#04091C"/>
+      <circle id="led" cx="3" cy="-17" r="6"/>
+      <rect x="40" y="-32" width="20" height="64" rx="4" fill="#0A1633"/><rect x="54" y="-26" width="14" height="20" rx="5" fill="#DCE6F7"/><rect x="54" y="6" width="14" height="20" rx="5" fill="#DCE6F7"/></g>
+  </g>
+  <g id="dust" fill="#9FB2D3"></g>
+  <g id="dl"><rect x="-78" y="-34" width="156" height="54" rx="27" fill="#04091C" stroke="#1EB4FF" stroke-width="3"/><text id="dlt" y="7" font-family="Inter" font-weight="700" font-size="36" fill="#E8F1FF" text-anchor="middle"></text></g>
+  <!-- test timer -->
+  <g id="timer"><rect x="64" y="478" width="330" height="64" rx="32" fill="#04091C" stroke="#3B4D75" stroke-width="3"/><text id="timt" x="229" y="523" font-family="Inter" font-weight="700" font-size="34" fill="#E8F1FF" text-anchor="middle"></text></g>
+  <g id="stamp"><rect id="str" x="-300" y="-62" width="600" height="124" rx="20" fill="#04091C" stroke-width="8"/><text id="stt" y="29" font-family="Anton" font-size="78" text-anchor="middle"></text></g>
+
+  <!-- sense / think / act -->
+  <g id="panel"></g>
+  <path d="M900 892 L900 940 L180 940 L180 900" fill="none" stroke="#1A2B52" stroke-width="8" stroke-linejoin="round"/>
+  <path id="lh" d="M162 914 L180 890 L198 914 Z" fill="#1A2B52"/>
+  <g id="dots"></g>
+  <rect x="270" y="912" width="540" height="56" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+  <text id="loopt" x="540" y="951" font-family="Inter" font-size="32" fill="#9FB2D3" text-anchor="middle"></text>
+</svg>
+<script>
+DURATION = 22;
+HOOK = "Robot or machine?|[3-second test]";
+CAPTIONS = [
+  {from: 0.1, to: 3.0, text: "The test: drop a box in its path"},
+  {from: 3.0, to: 6.2, text: "Toy car: no sensor, so it just keeps pushing"},
+  {from: 6.3, to: 8.1, text: "Now the same test with an Arduino robot car"},
+  {from: 8.1, to: 9.8, text: "SENSE: its echo suddenly comes back sooner"},
+  {from: 9.8, to: 11.4, text: "THINK: 24 cm is under the 25 cm limit"},
+  {from: 11.4, to: 14.0, text: "ACT: the wheels spin opposite ways to turn"},
+  {from: 14.0, to: 18.6, text: "Then it repeats. Walls? Same 3 steps"},
+  {from: 18.6, to: 22, text: "Senses, thinks and acts by itself = robot"}
+];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x=cl(x); return (1-Math.cos(Math.PI*x))/2; }
+var L=40,R=1040,T=20,B=560, CM=6, NOSE=68, LIM=24*CM, BX=800, BY=150, SPLIT=6.3;
+var DROP_A=1.1, HIT=3.0, DROP_B=7.7;
+(function(){ var s='',x,y; for(x=100;x<R;x+=60)s+='<line x1="'+x+'" y1="20" x2="'+x+'" y2="560"/>'; for(y=80;y<B;y+=60)s+='<line x1="40" y1="'+y+'" x2="1040" y2="'+y+'"/>'; $('gridl').innerHTML=s;
+  var names=['SENSE','THINK','ACT'], p='';
+  for(var i=0;i<3;i++){ var X=40+i*350; p+='<g id="pn'+i+'"><rect id="pr'+i+'" x="'+X+'" y="606" width="300" height="286" rx="24" fill="#08122B" stroke-width="5"/>'
+    +'<text x="'+(X+150)+'" y="668" font-family="Anton" font-size="48" letter-spacing="2" text-anchor="middle" id="ph'+i+'">'+names[i]+'</text>'
+    +'<text x="'+(X+150)+'" y="765" font-family="Inter" font-weight="800" font-size="56" text-anchor="middle" fill="#E8F1FF" id="pa'+i+'"></text>'
+    +'<text x="'+(X+150)+'" y="822" font-family="Inter" font-size="32" text-anchor="middle" fill="#C9D6EC" id="pb'+i+'"></text>'
+    +'<text x="'+(X+150)+'" y="866" font-family="Inter" font-size="32" text-anchor="middle" fill="#C9D6EC" id="pc'+i+'"></text></g>';
+    if(i<2)p+='<path id="ar'+i+'" d="M'+(X+308)+' 735 L'+(X+342)+' 750 L'+(X+308)+' 765 Z"/>'; }
+  $('panel').innerHTML=p; })();
+// robot plan: straight runs until the nose is 24 cm from an obstacle, decide, turn right 90 degrees
+var V=135, SEG=[];
+(function(){
+  var x=150,y=150,h=0,t=SPLIT+0.5, dx=[1,0,-1,0], dy=[0,1,0,-1], wait=[1.8,0.45,0.45,0.45], i=0;
+  while(t<DURATION){
+    var lim = h==0?BX-60 : h==1?B : h==2?L : T, len = h==0?lim-x : h==1?lim-y : h==2?x-lim : y-lim;
+    len = Math.max(0, len-NOSE-LIM);
+    SEG.push({k:'go',t0:t,t1:t+len/V,x:x,y:y,h:h}); t+=len/V; x+=dx[h]*len; y+=dy[h]*len;
+    var w=wait[Math.min(i,3)]; SEG.push({k:'think',t0:t,t1:t+w,x:x,y:y,h:h}); SOUNDS.push({t:t,freq:1500,dur:0.09,vol:0.35}); t+=w;
+    SEG.push({k:'turn',t0:t,t1:t+0.9,x:x,y:y,h:h}); SOUNDS.push({t:t,freq:700,dur:0.12,vol:0.25}); t+=0.9; h=(h+1)%4; i++;
+  }
+})();
+var REACT=SEG[1].t0;
+SOUNDS.push({t:DROP_A+0.35,freq:110,dur:0.16,vol:0.8},{t:HIT,freq:85,dur:0.22,vol:0.9},{t:4.15,freq:240,dur:0.4,vol:0.35},{t:DROP_B+0.35,freq:110,dur:0.16,vol:0.8},{t:18.8,freq:880,dur:0.14,vol:0.3},{t:18.96,freq:1320,dur:0.25,vol:0.3});
+function pose(t){
+  var s=SEG[0]; for(var i=0;i<SEG.length;i++) if(t>=SEG[i].t0) s=SEG[i];
+  var a=s.h*90, x=s.x, y=s.y, dd=Math.max(0,t-s.t0), dx=[1,0,-1,0][s.h], dy=[0,1,0,-1][s.h];
+  if(s.k=='go'){ x+=dx*V*dd; y+=dy*V*dd; }
+  if(s.k=='turn') a+=90*ease(dd/(s.t1-s.t0));
+  return {x:x,y:y,a:a,k:t<SEG[0].t0?'wait':s.k,s:s,dd:dd};
+}
+function cast(x,y,a,box){ // distance from sensor nose to the nearest wall or box face along the heading
+  var c=Math.cos(a*Math.PI/180), s=Math.sin(a*Math.PI/180), m=1e9; x+=c*NOSE; y+=s*NOSE;
+  if(c>1e-6)m=Math.min(m,(R-x)/c); if(c<-1e-6)m=Math.min(m,(L-x)/c); if(s>1e-6)m=Math.min(m,(B-y)/s); if(s<-1e-6)m=Math.min(m,(T-y)/s);
+  if(box && c>1e-6){ var k=(BX-60-x)/c, yy=y+k*s; if(k>0&&Math.abs(yy-BY)<75)m=Math.min(m,k); }
+  return {d:m,x:x,y:y,c:c,s:s};
+}
+function wheels(l,r){ var o=''; [[-40,-54,l],[14,-54,l],[-40,34,r],[14,34,r]].forEach(function(w){
+  o+='<rect x="'+w[0]+'" y="'+w[1]+'" width="40" height="20" rx="5" fill="#1B2440" stroke="#9FB2D3" stroke-width="3"/>';
+  for(var k=0;k<3;k++){ var p=((w[2]+k*12)%36+36)%36; o+='<line x1="'+(w[0]+2+p)+'" x2="'+(w[0]+2+p)+'" y1="'+(w[1]+3)+'" y2="'+(w[1]+17)+'" stroke="#9FB2D3" stroke-width="3"/>'; } }); $('wheels').innerHTML=o; }
+function pan(i,on,col,a,b,c){ $('pr'+i).setAttribute('stroke',on?col:'#1A2B52'); $('pr'+i).setAttribute('fill',on?'#0B2148':'#08122B'); $('ph'+i).setAttribute('fill',on?col:'#9FB2D3');
+  $('pa'+i).textContent=a; $('pa'+i).setAttribute('font-size',a.length>8?40:a.length>6?46:56); $('pb'+i).textContent=b; $('pc'+i).textContent=c; }
+function stamp(t0,t,txt,col,x,y,w){ var k=cl((t-t0)/0.22), g=$('stamp'); if(t<t0){g.setAttribute('opacity',0);return;}
+  g.setAttribute('opacity',k); g.setAttribute('transform','translate('+x+','+y+') rotate(-5) scale('+(1.7-0.7*k)+')'); $('str').setAttribute('stroke',col); $('str').setAttribute('x',-w/2); $('str').setAttribute('width',w); $('stt').setAttribute('fill',col); $('stt').textContent=txt; }
+function frame(t){
+  var A=t<SPLIT, drop=A?DROP_A:DROP_B, k=cl((t-drop)/0.35), landed=t>=drop+0.35;
+  var bx=$('box'); bx.setAttribute('opacity',t<drop?0:cl(k*2)); bx.setAttribute('transform','translate('+BX+','+BY+') scale('+(1.9-0.9*k*k).toFixed(3)+')');
+  $('toy').setAttribute('opacity',A?1:0); $('bot').setAttribute('opacity',A?0:1); $('body').setAttribute('fill',A?'#F97316':'#1E8CFF');
+  $('ray').setAttribute('opacity',A?0:.55); $('dl').setAttribute('opacity',A?0:1); $('lh').setAttribute('fill',A?'#1A2B52':'#1EB4FF');
+  [0,1].forEach(function(i){ $('ar'+i).setAttribute('fill',A?'#1A2B52':'#1EB4FF'); });
+  // 3-second test timer
+  var el=t-(drop+0.35), tm=$('timer'); tm.setAttribute('opacity',landed&&(A||t<REACT+2.6)?1:0);
+  $('timt').textContent = A ? (el<3?'Test: '+Math.min(3,el).toFixed(1)+' s':'3.0 s: no reaction') : (t<REACT?'Test: '+el.toFixed(1)+' s':'Reacted in '+(REACT-drop-0.35).toFixed(1)+' s');
+  if(A){
+    var x0=150,x1=BX-60-58, x=x0+(x1-x0)*cl((t-0.3)/(HIT-0.3)), sp=(x1-x0)/(HIT-0.3), hit=t>=HIT, j=hit?2.5*Math.sin(t*70):0;
+    $('veh').setAttribute('transform','translate('+(x+j-(hit?2.5:0)).toFixed(1)+','+BY+') rotate('+(hit?1.2*Math.sin(t*47):0).toFixed(2)+')');
+    var r=sp*Math.max(0,t-0.3); wheels(r,r);
+    $('trail').setAttribute('stroke','#F97316'); $('trail').setAttribute('d','M150 150 L'+(x-70)+' 150'); $('waves').innerHTML='';
+    var du=''; if(hit) for(var i=0;i<10;i++){ var p=((t-HIT)*1.6+i/10)%1; if((t-HIT)*1.6<p) continue; du+='<circle cx="'+(x-50-p*90)+'" cy="'+(BY+(i%2?44:-44)+Math.sin(i*2.4)*18*p)+'" r="'+(5+9*p)+'" opacity="'+(0.5*(1-p))+'"/>'; } $('dust').innerHTML=du;
+    pan(0,0,'','NONE','no sensor',''); pan(1,0,'','NONE','no controller',''); pan(2,1,'#F97316','FORWARD',hit?'blocked, but still':'motor always on',hit?'pushing':'');
+    $('dots').innerHTML=''; $('loopt').textContent='No loop: it never checks';
+    stamp(4.5,t,'JUST A MACHINE','#F97316',540,370,620); return;
+  }
+  $('dust').innerHTML='';
+  var P=pose(t), C=cast(P.x,P.y,P.a,landed), cm=C.d/CM, near=P.k=='think';
+  if(near) cm=24; // stopped exactly 24 cm away
+  $('veh').setAttribute('transform','translate('+P.x.toFixed(1)+','+P.y.toFixed(1)+') rotate('+P.a.toFixed(1)+')');
+  // wheel travel, left and right
+  var wl=0,wr=0; SEG.forEach(function(s){ var d=Math.min(Math.max(0,t-s.t0),s.t1-s.t0); if(s.k=='go'){wl+=V*d;wr+=V*d;} if(s.k=='turn'){var q=ease(d/(s.t1-s.t0))*69; wl+=q; wr-=q;} }); wheels(wl,wr);
+  var tr='M150 150'; SEG.forEach(function(s){ if(s.k=='think'&&t>=s.t0)tr+=' L'+s.x+' '+s.y; }); tr+=' L'+P.x+' '+P.y; $('trail').setAttribute('d',tr); $('trail').setAttribute('stroke','#1EB4FF');
+  var ex=C.x+C.c*C.d, ey=C.y+C.s*C.d, rl=$('rayl'); rl.setAttribute('x1',C.x);rl.setAttribute('y1',C.y);rl.setAttribute('x2',ex);rl.setAttribute('y2',ey); rl.setAttribute('stroke',near?'#F97316':'#1EB4FF');
+  // sound pulses out (blue) and echo back (orange), slowed down
+  var o=''; if(P.k!='turn'){ var ph=(t*1.5)%1, D=C.d, r=ph*2*D, deg=P.a;
+    for(var i=0;i<3;i++){ var q=r-i*16; if(q<6)continue; var out=q<D, u=out?q:2*D-q, w=Math.min(60,14+(out?q:D*0.6)*0.2), b=out?16:-16; if(u<4)continue;
+      o+='<path transform="translate('+C.x+','+C.y+') rotate('+deg+')" d="M'+(u-b*w/60)+' '+(-w)+' Q'+(u+b*w/60)+' 0 '+(u-b*w/60)+' '+w+'" stroke="'+(out?'#1EB4FF':'#F97316')+'" stroke-width="6" opacity="'+(1-i*.28)+'"/>'; } }
+  $('waves').innerHTML=o;
+  // distance label sits beside the beam
+  var mx=C.x+C.c*Math.min(C.d/2,200), my=C.y+C.s*Math.min(C.d/2,200), hor=Math.abs(C.c); 
+  var lx=Math.max(130,Math.min(950,mx+(1-hor)*130)), ly=Math.max(64,Math.min(530,my+hor*92)); $('dl').setAttribute('transform','translate('+lx.toFixed(1)+','+ly.toFixed(1)+')'); $('dlt').textContent=Math.round(cm)+' cm';
+  $('led').setAttribute('fill',near?'#F97316':'#22C55E');
+  var ms=(2*cm/100/343*1000).toFixed(2), turn=P.k=='turn', first=P.s===SEG[1];
+  var st = turn?2 : near?((first&&P.dd<0.5)?0:1) : P.k=='wait'?0 : -1;
+  var chk = near;
+  pan(0,st==0||st==-1,'#1EB4FF',Math.round(cm)+' cm','343 × echo ÷ 2','echo = '+ms+' ms');
+  if(turn) pan(1,0,'','TURN 90°','then check','again');
+  else pan(1,st==1||st==-1,chk?'#F97316':'#1EB4FF',chk?'YES':'NO','Is distance','below 25 cm?');
+  if(turn) pan(2,1,'#22C55E','TURN RIGHT','left wheels  +','right wheels  −');
+  else if(near) pan(2,0,'','STOP','left wheels  0','right wheels  0');
+  else if(P.k=='wait') pan(2,0,'','READY','left wheels  0','right wheels  0');
+  else pan(2,1,'#22C55E','FORWARD','left wheels  +','right wheels  +');
+  var d=''; for(var i=0;i<9;i++){ var z=((t*0.35+i/9)%1)*816, X,Y; if(z<48){X=900;Y=892+z;}else if(z<768){X=900-(z-48);Y=940;}else{X=180;Y=940-(z-768);} d+='<circle cx="'+X+'" cy="'+Y+'" r="8" fill="#1EB4FF"/>'; } $('dots').innerHTML=d;
+  $('loopt').textContent='Repeats about 16 times a second';
+  stamp(18.8,t,'ROBOT!','#22C55E',760,400,340);
+}
+</script>

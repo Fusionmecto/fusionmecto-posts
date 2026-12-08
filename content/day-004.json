@@ -1,0 +1,304 @@
+{
+  "day": 4,
+  "topic": "What makes a robot: sense, think, act",
+  "posts": [
+    {
+      "slot": "morning",
+      "label": "ROBOTICS",
+      "layout": "grid",
+      "title": "What makes|[a robot?]",
+      "subtitle": "4 building blocks, and the beginner mistake in each.",
+      "items": [
+        {
+          "title": "Sense",
+          "text": "Mistake: trusting one single sensor reading",
+          "icon": "sensor",
+          "detail": {
+            "definition": "Sensors turn the real world into numbers: distance, light, tilt, speed. Without them, a machine cannot notice that anything has changed.",
+            "points": [
+              "HC-SR04 ultrasonic sensor: range about 2 to 400 cm",
+              "IR sensor: sees a black line or a nearby object",
+              "Mistake: one noisy reading makes the robot jump",
+              "Fix: take 5 readings and use the middle one (median)"
+            ],
+            "example_label": "Formula",
+            "example": "d = 343 × echo ÷ 2 = 343 × 0.00175 ÷ 2 = 0.30 m"
+          }
+        },
+        {
+          "title": "Think",
+          "text": "Mistake: long delay() calls in your code",
+          "icon": "chip",
+          "detail": {
+            "definition": "A controller reads the sensor numbers and chooses the next action. It can be one simple if-statement or a large AI model.",
+            "points": [
+              "Arduino Uno: 16 MHz clock, 2 KB RAM, enough to start",
+              "Simplest brain: if (d < 25) turn(); else forward();",
+              "Mistake: during delay() a simple loop checks nothing",
+              "Fix: use millis() timing so the robot keeps sensing"
+            ],
+            "example_label": "Formula",
+            "example": "blind distance = speed × delay = 0.5 m/s × 1 s = 0.5 m"
+          }
+        },
+        {
+          "title": "Act",
+          "text": "Mistake: motor wired straight to an Arduino pin",
+          "icon": "motor",
+          "detail": {
+            "definition": "Actuators turn the decision into movement: motors, servos, grippers, pumps. This is what separates a robot from plain software.",
+            "points": [
+              "An Arduino Uno pin is meant for about 20 mA",
+              "A small BO gear motor needs 150 mA or more",
+              "Mistake: motor on a pin can damage the board",
+              "Fix: use a driver such as L298N or TB6612FNG"
+            ],
+            "example_label": "Formula",
+            "example": "L298N loses about 2 V: 7.4 V − 2 V ≈ 5.4 V at the motor"
+          }
+        },
+        {
+          "title": "Repeat",
+          "text": "Mistake: sensing once, then moving blindly",
+          "icon": "loop",
+          "detail": {
+            "definition": "A robot runs sense, think, act again and again. Each action changes the world, so it must look again before the next decision.",
+            "points": [
+              "HC-SR04 datasheets suggest 60 ms or more per reading",
+              "That gives about 16 checks every second",
+              "Mistake: reading the sensor only in setup()",
+              "Fix: read, decide and move inside loop()"
+            ],
+            "example_label": "Formula",
+            "example": "travel per check = 0.5 m/s × 0.06 s = 0.03 m = 3 cm"
+          }
+        }
+      ],
+      "recap": {
+        "title": "Sense, think,|[act, repeat]",
+        "points": [
+          "Sense: use the median of 5 readings",
+          "Think: avoid long delay() calls, use millis()",
+          "Act: always put a driver between pin and motor",
+          "Repeat: read the sensor inside loop(), every time",
+          "Viva answer: a robot senses, decides and moves itself"
+        ],
+        "question": "A robot moves at 0.4 m/s and checks its sensor every 0.1 s. How many cm does it travel between checks?"
+      },
+      "footer": "Which mistake have you made?",
+      "cta": "SWIPE →",
+      "caption": "Your first robot will probably fail because of one of these 4 mistakes 🤖\n\nLearn the 4 building blocks of every robot, and how to avoid the classic beginner mistake in each one:\n\n👁 Sense – don't trust one reading, take the median of 5\n🧠 Think – long delay() calls make your robot blind\n⚙️ Act – never connect a motor straight to an Arduino pin\n🔁 Repeat – read the sensor inside loop(), not once in setup()\n\n🎓 Viva question: 'What is the difference between a machine and a robot?' → A robot senses its surroundings, decides, and acts on its own.\n\n❓ A robot moves at 0.4 m/s and checks its sensor every 0.1 s. How many cm does it travel between checks? Comment 👇\n\n📌 Save this before your next Arduino project and send it to your project partner.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#robotics #robot #arduino #arduinoproject #roboticsengineering #ultrasonicsensor #embeddedsystems #engineeringstudents #roboticsindia #stem #engineering #engineeringindia #mechatronicsengineering #fusionmecto"
+    },
+    {
+      "slot": "midday",
+      "label": "REAL LIFE",
+      "layout": "list",
+      "title": "Robot or [not?]|Take the quiz",
+      "subtitle": "Guess all 5 first. Then swipe for the answers.",
+      "items": [
+        {
+          "title": "Remote-control car",
+          "text": "It moves fast, but who is deciding?",
+          "icon": "car",
+          "detail": {
+            "definition": "Verdict: NOT a robot. It has motors, but you are its eyes and its brain. Let go of the remote and it cannot decide anything.",
+            "points": [
+              "Sense: no sensors for the world around it",
+              "Think: your brain does this part",
+              "Act: yes, a drive motor and steering",
+              "Upgrade it: add an Arduino and a distance sensor"
+            ],
+            "example_label": "Example",
+            "example": "Try it: add an HC-SR04, an Arduino and a motor driver to an old RC car so it stops before walls."
+          }
+        },
+        {
+          "title": "Washing machine",
+          "text": "It senses water level and runs a program",
+          "icon": "drop",
+          "detail": {
+            "definition": "Verdict: usually NOT called a robot. It senses and controls itself well, but it only runs a fixed washing job inside a box. It is automation.",
+            "points": [
+              "Sense: water level, and often temperature",
+              "Think: a microcontroller runs the program",
+              "Act: motor, water valve, drain pump",
+              "Best name for it: a mechatronic system"
+            ],
+            "example_label": "Example",
+            "example": "Viva tip: every robot uses automation, but not every automatic machine is a robot."
+          }
+        },
+        {
+          "title": "Robot vacuum",
+          "text": "It finds its own way around your sofa",
+          "icon": "robot",
+          "detail": {
+            "definition": "Verdict: ROBOT. It senses the room, chooses its own path and drives itself. Move a chair and it changes its route without your help.",
+            "points": [
+              "Sense: bumper, cliff sensors, often LiDAR or camera",
+              "Think: builds a map and plans the cleaning path",
+              "Act: two drive wheels, brushes and a suction fan",
+              "Typical speed: about 0.3 m/s"
+            ],
+            "example_label": "Formula",
+            "example": "LiDAR at 5 turns/s, 0.3 m/s: 0.3 ÷ 5 = 6 cm per scan"
+          }
+        },
+        {
+          "title": "Camera drone",
+          "text": "It holds its position even in wind",
+          "icon": "plane",
+          "detail": {
+            "definition": "Verdict: ROBOT when it flies itself. In hover or return-to-home mode it senses, decides and corrects without your hands.",
+            "points": [
+              "Sense: gyro, accelerometer, barometer, GPS",
+              "Think: flight controller runs hundreds of loops a second",
+              "Act: 4 motors change speed to tilt and lift",
+              "In full manual mode, the pilot does most deciding"
+            ],
+            "example_label": "Formula",
+            "example": "1 kg drone hover: 9.81 N ÷ 4 motors ≈ 2.45 N each"
+          }
+        },
+        {
+          "title": "AI chatbot",
+          "text": "It seems smart, but can it move a cup?",
+          "icon": "code",
+          "detail": {
+            "definition": "Verdict: NOT a robot. It is software. It can process information, but it has no body and no actuators to move things in the real world.",
+            "points": [
+              "Sense: only text, images or sound you give it",
+              "Think: yes, a large neural network",
+              "Act: no motors, so no physical action",
+              "Put AI inside a robot arm and you get a robot"
+            ],
+            "example_label": "Example",
+            "example": "Common mistake: 'AI' and 'robot' are not the same. AI can be the brain, a robot also needs a body."
+          }
+        }
+      ],
+      "recap": {
+        "title": "Quiz [answers]",
+        "points": [
+          "Remote-control car: no, you are the brain",
+          "Washing machine: no, it is automation",
+          "Robot vacuum: yes, it senses, plans and drives",
+          "Camera drone: yes, when it flies itself",
+          "AI chatbot: no, it is software without a body"
+        ],
+        "question": "Is an automatic sliding door a robot? Comment YES or NO, and give your reason."
+      },
+      "footer": "How many out of 5 can you get?",
+      "cta": "SWIPE →",
+      "caption": "Robot or not? Most people get the washing machine wrong 🤔\n\nGuess all 5 before you swipe, and learn the test that engineers use: does it sense, decide AND move by itself?\n\n🚗 Remote-control car\n🧺 Washing machine\n🤖 Robot vacuum\n🚁 Camera drone\n💬 AI chatbot\n\n📘 Useful for viva: the international standard ISO 8373 describes a robot as a programmed, actuated mechanism with a degree of autonomy that moves itself, handles objects or positions things. The border is not always sharp, so your reason matters more than yes or no.\n\n🛠 Try this: pick one machine at home and write down its sensor, its brain and its actuator.\n\n❓ Is an automatic sliding door a robot? Comment YES or NO with your reason 👇\n\n📌 Share this with a friend and compare scores.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#robotics #robot #quiz #engineeringquiz #automation #robotvacuum #drone #artificialintelligence #ai #engineeringstudents #engineering #engineeringindia #mechatronicsengineering #fusionmecto"
+    },
+    {
+      "slot": "evening",
+      "label": "REAL WORLD",
+      "layout": "steps",
+      "title": "One trip with a|[warehouse robot]",
+      "subtitle": "How it brings a 500 kg shelf to a worker.",
+      "items": [
+        {
+          "title": "Get the job",
+          "text": "An order arrives. Software picks a robot for it.",
+          "detail": {
+            "definition": "You order a book online. The warehouse software finds its shelf and sends the job over Wi-Fi to a suitable free robot, often one close by.",
+            "points": [
+              "Software that runs many robots: fleet manager",
+              "It checks distance, battery level and traffic",
+              "The worker stays in one place, the shelf travels",
+              "Job skill to learn: Python, networking, ROS 2"
+            ],
+            "example_label": "Formula",
+            "example": "60 m to the shelf at 1.5 m/s: 60 ÷ 1.5 = 40 s"
+          }
+        },
+        {
+          "title": "Sense: read the floor",
+          "text": "A camera below reads codes stuck on the floor.",
+          "detail": {
+            "definition": "Many warehouse robots look down at square codes on the floor. Each code says exactly where the robot is. Wheel encoders fill the gaps.",
+            "points": [
+              "Floor code: exact position, but only at that point",
+              "Encoder: counts wheel rotation between two codes",
+              "Wheel slip adds error, the next code corrects it",
+              "Using two sensors together is called sensor fusion"
+            ],
+            "example_label": "Formula",
+            "example": "20 cm wheel, 1000 counts: π × 200 ÷ 1000 ≈ 0.63 mm"
+          }
+        },
+        {
+          "title": "Think: plan the path",
+          "text": "It finds a short route and avoids other robots.",
+          "detail": {
+            "definition": "The floor is treated like a chess board. A path planning algorithm searches for a short free route, square by square.",
+            "points": [
+              "Popular algorithms: Dijkstra and A* (A-star)",
+              "Squares are reserved so two robots never collide",
+              "If a path is blocked, a new route is planned",
+              "Common interview question: how is A* different?"
+            ],
+            "example_label": "Formula",
+            "example": "A*: f = g + h = cost so far + estimated cost to goal"
+          }
+        },
+        {
+          "title": "Act: drive and lift",
+          "text": "Two wheels steer it. A lift raises the shelf.",
+          "detail": {
+            "definition": "The robot drives under the shelf and lifts it a few centimetres. Two separately driven wheels let it turn on the spot.",
+            "points": [
+              "Same wheel speeds: it drives straight",
+              "Opposite wheel speeds: it turns on the spot",
+              "Your 2-wheel Arduino robot steers the same way",
+              "Energy to lift 500 kg by 5 cm: about 245 J"
+            ],
+            "example_label": "Formula",
+            "example": "1.5 m/s, 20 cm wheel: 1.5 ÷ (π × 0.2) × 60 ≈ 143 rpm"
+          }
+        },
+        {
+          "title": "Repeat: stay safe",
+          "text": "It keeps checking, and brakes for obstacles.",
+          "detail": {
+            "definition": "Sensors at the front watch the path all the time. If something is in the way, the robot must see it early enough to stop.",
+            "points": [
+              "Sensors: laser scanner, infrared, contact bumper",
+              "Heavy load needs gentle braking, about 1 m/s²",
+              "Twice the speed needs 4 times the braking distance",
+              "Reaction time adds extra distance before braking"
+            ],
+            "example_label": "Formula",
+            "example": "s = v² ÷ (2a) = 1.5² ÷ (2 × 1) ≈ 1.13 m"
+          }
+        }
+      ],
+      "recap": {
+        "title": "One trip,|[one loop]",
+        "points": [
+          "Job: the fleet manager picks a robot",
+          "Sense: floor codes plus wheel encoders",
+          "Think: A* finds a short free route",
+          "Act: two driven wheels and a lift",
+          "Repeat: 1.13 m to brake from 1.5 m/s"
+        ],
+        "question": "The robot slows to 1 m/s and brakes at 1 m/s². What is its braking distance? Use s = v² ÷ (2a)."
+      },
+      "footer": "Example numbers. Real robots vary by model.",
+      "cta": "SWIPE →",
+      "caption": "This flat little robot carries a 500 kg shelf to a worker 📦🤖 Here is how\n\nFollow one trip through a modern warehouse and learn to calculate wheel speed, encoder resolution and braking distance:\n\n1️⃣ Get the job – software picks a suitable free robot\n2️⃣ Sense – a camera reads codes on the floor\n3️⃣ Think – A* finds a short free route (f = g + h)\n4️⃣ Act – two driven wheels at about 143 rpm, plus a lift\n5️⃣ Repeat – it needs about 1.13 m to brake from 1.5 m/s\n\n💼 Interview question: 'How is A* different from Dijkstra?' → A* adds an estimate of the remaining distance, so it usually searches fewer squares.\n\n🛠 Try this: draw a 5 × 5 grid, block 4 squares, and find the shortest path by hand.\n\n❓ Braking distance from 1 m/s at 1 m/s²? Comment 👇\n\n📌 Save this for interviews and share it with a robotics friend.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#warehouserobot #robotics #amr #automation #pathplanning #astar #ros2 #logistics #mobilerobots #engineeringstudents #engineering #engineeringindia #mechatronicsengineering #fusionmecto"
+    }
+  ],
+  "reel": {
+    "animation": "animations/day-004.html",
+    "caption": "Robot or just a machine? Do this 3-second test 📦🤖\n\nDrop a box in its path and watch:\n\n🟠 Toy car → keeps pushing. No sensor, no decision. Just a machine.\n🔵 Robot car → measures 24 cm, decides, turns away. A robot!\n\nWhat happens inside, about 16 times every second:\n👁 SENSE: distance = 343 × echo time ÷ 2 (1.40 ms → 24 cm)\n🧠 THINK: is the distance below 25 cm?\n⚙️ ACT: left motor forward, right motor backward = turn right\n\n🛠 Build it: Arduino Uno + HC-SR04 + L298N motor driver + 2 BO motors + battery pack.\n\n⚠️ Beginner mistake: setting the limit too small. The robot needs space to stop and turn.\n\n❓ Which machine in your home passes the test? Comment 👇\n\n📌 Save this for your first robot project and share it with a classmate.\nFollow @fusionmecto for daily AI, electronics, robotics and mechanical lessons\n\n#robotics #robot #arduino #arduinoproject #obstacleavoidingrobot #ultrasonicsensor #howitworks #engineeringstudents #roboticsproject #stem #engineering #engineeringindia #mechatronicsengineering #fusionmecto"
+  },
+  "reel_format": "Live experiment",
+  "carousel_angles": [
+    "mistakes beginners make",
+    "robot or not quiz",
+    "one mission of a real machine, with numbers"
+  ]
+}
