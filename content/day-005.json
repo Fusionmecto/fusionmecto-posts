@@ -12,7 +12,9 @@
       "hook": "Same 2 bulbs. Why is one side 4x brighter?",
       "animation": "animations/day-005-1.html",
       "video": "videos/day-005-1.mp4",
-      "caption": "Series vs parallel circuits ⚡ Why one side is 4x brighter\n\nIn series, two 60 W bulbs share 230 V, so each gets only 115 V.\nP = V² ÷ R = 115² ÷ 882 Ω = 15 W per bulb. In parallel each bulb gets the full 230 V = 60 W.\nViva tip: half the voltage means a quarter of the power, because P depends on V².\n(Real filaments have lower resistance when cooler, so in practice series bulbs are a bit brighter than 15 W.)\n\nEngineering in 15 seconds · Part #1. Follow for part #2 🔁\n👇 Comment: 3 bulbs in series on 230 V. How many watts does each give?\n\n#seriesandparallel #electronics #engineeringstudents #engineeringin15seconds #fusionmecto"
+      "caption": "Series vs parallel circuits ⚡ Why one side is 4x brighter\n\nIn series, two 60 W bulbs share 230 V, so each gets only 115 V.\nP = V² ÷ R = 115² ÷ 882 Ω = 15 W per bulb. In parallel each bulb gets the full 230 V = 60 W.\nViva tip: half the voltage means a quarter of the power, because P depends on V².\n(Real filaments have lower resistance when cooler, so in practice series bulbs are a bit brighter than 15 W.)\n\nEngineering in 15 seconds · Part #1. Follow for part #2 🔁\n👇 Comment: 3 bulbs in series on 230 V. How many watts does each give?\n\n#seriesandparallel #electronics #engineeringstudents #engineeringin15seconds #fusionmecto",
+      "buffer_post_id": "6b19c03a0fc1e806a4791770",
+      "due_at_berlin": "2026-12-10T03:30:00+01:00"
     },
     {
       "slot": "13:00",
@@ -23,7 +25,9 @@
       "hook": "Lift 100 kg with only 20 kg of push?",
       "animation": "animations/day-005-2.html",
       "video": "videos/day-005-2.mp4",
-      "caption": "Lever and moment explained 🔧 Lift 100 kg with 20 kg of push\n\nMoment = Force × distance from the pivot.\nBox: 981 N × 0.5 m = 491 N·m. You at 2.5 m: 196 N × 2.5 m = 491 N·m. Balanced.\nThe catch: your hand moves 5x farther than the box (61 cm vs 12 cm). Work stays the same.\nLab tip: always take moments about the pivot, then the pivot force drops out of the equation.\n\nEngineering in 15 seconds · Part #2. Follow for part #3 🔁\n👇 Comment: where is the pivot in a pair of scissors?\n\n#lever #mechanicalengineering #engineeringstudents #engineeringin15seconds #fusionmecto"
+      "caption": "Lever and moment explained 🔧 Lift 100 kg with 20 kg of push\n\nMoment = Force × distance from the pivot.\nBox: 981 N × 0.5 m = 491 N·m. You at 2.5 m: 196 N × 2.5 m = 491 N·m. Balanced.\nThe catch: your hand moves 5x farther than the box (61 cm vs 12 cm). Work stays the same.\nLab tip: always take moments about the pivot, then the pivot force drops out of the equation.\n\nEngineering in 15 seconds · Part #2. Follow for part #3 🔁\n👇 Comment: where is the pivot in a pair of scissors?\n\n#lever #mechanicalengineering #engineeringstudents #engineeringin15seconds #fusionmecto",
+      "buffer_post_id": "6b19c03a0fc1e806a4791771",
+      "due_at_berlin": "2026-12-10T08:30:00+01:00"
     },
     {
       "slot": "18:00",
@@ -34,7 +38,9 @@
       "hook": "How does a robot follow a black line?",
       "animation": "animations/day-005-3.html",
       "video": "videos/day-005-3.mp4",
-      "caption": "Line follower robot explained 🤖 How it stays on the black line\n\nTwo IR sensors look at the floor. White reflects most of the IR (~85%), black tape very little (~8%).\nLeft sensor sees black → slow the left wheel → robot turns left. Right sensor sees black → turn right. Both white → straight.\nProject tip: keep the sensors 5–10 mm above the floor and the line wider than the gap between the sensors.\n\nEngineering in 15 seconds · Part #3. Follow for part #4 🔁\n👇 Comment: what should the robot do when BOTH sensors see black?\n\n#linefollower #arduino #robotics #engineeringin15seconds #fusionmecto"
+      "caption": "Line follower robot explained 🤖 How it stays on the black line\n\nTwo IR sensors look at the floor. White reflects most of the IR (~85%), black tape very little (~8%).\nLeft sensor sees black → slow the left wheel → robot turns left. Right sensor sees black → turn right. Both white → straight.\nProject tip: keep the sensors 5–10 mm above the floor and the line wider than the gap between the sensors.\n\nEngineering in 15 seconds · Part #3. Follow for part #4 🔁\n👇 Comment: what should the robot do when BOTH sensors see black?\n\n#linefollower #arduino #robotics #engineeringin15seconds #fusionmecto",
+      "buffer_post_id": "6b19c03bb612582ec321437f",
+      "due_at_berlin": "2026-12-10T13:30:00+01:00"
     },
     {
       "slot": "21:00",
@@ -45,7 +51,9 @@
       "hook": "AI vs ML vs DL: what's the difference?",
       "animation": "animations/day-005-4.html",
       "video": "videos/day-005-4.mp4",
-      "caption": "AI vs ML vs Deep Learning 🧠 The difference in 15 seconds\n\nAI = any machine that acts smart, even with hand-written rules.\nML = the machine learns the rule from data. In our motor example a human rule (alarm > 90 °C) was right 15/20 times; ML tried every limit and found 77.5 °C → 19/20 = 95%.\nDL = ML with many layers of neurons that learn from raw signals like vibration or images.\nInterview tip: every DL model is ML, every ML model is AI, but not the other way round.\n\nEngineering in 15 seconds · Part #4. Follow for part #5 🔁\n👇 Comment: is a calculator AI? Yes or no?\n\n#artificialintelligence #machinelearning #deeplearning #engineeringin15seconds #fusionmecto"
+      "caption": "AI vs ML vs Deep Learning 🧠 The difference in 15 seconds\n\nAI = any machine that acts smart, even with hand-written rules.\nML = the machine learns the rule from data. In our motor example a human rule (alarm > 90 °C) was right 15/20 times; ML tried every limit and found 77.5 °C → 19/20 = 95%.\nDL = ML with many layers of neurons that learn from raw signals like vibration or images.\nInterview tip: every DL model is ML, every ML model is AI, but not the other way round.\n\nEngineering in 15 seconds · Part #4. Follow for part #5 🔁\n👇 Comment: is a calculator AI? Yes or no?\n\n#artificialintelligence #machinelearning #deeplearning #engineeringin15seconds #fusionmecto",
+      "buffer_post_id": "6b19c03ba7edc30928c47779",
+      "due_at_berlin": "2026-12-10T16:30:00+01:00"
     }
   ]
 }
