@@ -1,0 +1,101 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <!-- nested circles -->
+  <g font-family="Anton" text-anchor="middle" letter-spacing="1">
+    <circle id="cAI" cx="290" cy="270" r="0" fill="#0B1A3D" stroke="#9FB2D3" stroke-width="5"/>
+    <circle id="cML" cx="290" cy="320" r="0" fill="#0E2752" stroke="#1EB4FF" stroke-width="5"/>
+    <circle id="cDL" cx="290" cy="360" r="0" fill="#3A1F10" stroke="#F97316" stroke-width="5"/>
+    <text id="lAI" x="290" y="110" font-size="50" fill="#E8F1FF" opacity="0">AI</text>
+    <text id="lML" x="290" y="225" font-size="50" fill="#1EB4FF" opacity="0">ML</text>
+    <text id="lDL" x="290" y="378" font-size="50" fill="#F97316" opacity="0">DL</text>
+  </g>
+  <!-- right side: what each one means -->
+  <g font-family="Inter">
+    <g id="dAI" opacity="0"><text x="580" y="105" font-size="36" font-weight="800" fill="#E8F1FF">AI = any machine that</text>
+      <text x="580" y="148" font-size="36" font-weight="800" fill="#E8F1FF">acts smart (even rules)</text></g>
+    <g id="dML" opacity="0"><text x="580" y="225" font-size="36" font-weight="800" fill="#1EB4FF">ML = learns the rule</text>
+      <text x="580" y="268" font-size="36" font-weight="800" fill="#1EB4FF">from data by itself</text></g>
+    <g id="dDL" opacity="0"><text x="580" y="345" font-size="36" font-weight="800" fill="#F97316">DL = ML with many</text>
+      <text x="580" y="388" font-size="36" font-weight="800" fill="#F97316">layers of neurons</text></g>
+    <g id="net" opacity="0"></g>
+  </g>
+
+  <!-- example: will this motor fail? -->
+  <g font-family="Inter">
+    <rect x="40" y="540" width="1000" height="450" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="80" y="595" font-size="32" fill="#9FB2D3">Example: 20 motors, temperature vs failure</text>
+    <line x1="90" y1="730" x2="990" y2="730" stroke="#3B4D75" stroke-width="4"/>
+    <g id="ticks" font-size="24" fill="#6F82A8" text-anchor="middle"></g>
+    <g id="pts"></g>
+    <g id="thr"><line id="thl" y1="606" y2="745" stroke="#E8F1FF" stroke-width="4" stroke-dasharray="10 8"/>
+      <text id="tht" y="628" font-size="28" font-weight="700" fill="#E8F1FF"></text></g>
+    <circle cx="105" cy="805" r="12" fill="#1EB4FF"/><text x="128" y="814" font-size="28" fill="#C9D6EC">kept running</text>
+    <circle cx="345" cy="805" r="12" fill="#F97316"/><text x="368" y="814" font-size="28" fill="#C9D6EC">failed</text>
+    <text id="who" x="80" y="880" font-size="38" font-weight="800" fill="#E8F1FF"></text>
+    <text id="acc" x="80" y="940" font-size="34" fill="#C9D6EC" font-family="DejaVu Sans Mono"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "AI vs ML vs DL:|[what's the difference?]";
+CAPTIONS = [
+  {from: 0.0, to: 2.8, text: "DL is inside ML. ML is inside AI."},
+  {from: 2.8, to: 5.4, text: "AI with rules: a human writes \"alarm > 90 °C\""},
+  {from: 5.4, to: 9.0, text: "ML: the machine tries every limit, keeps the best"},
+  {from: 9.0, to: 13, text: "DL: deep neural nets learn from raw signals"}
+];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x=cl(x); return (1-Math.cos(Math.PI*x))/2; }
+function pop(x){ x=cl(x); return 1 + 0.12*Math.sin(Math.PI*x)*(1-x); }
+var OK = [45,50,52,55,58,60,62,64,67,70,72,74], FAIL = [73,78,82,85,88,92,96,101];
+function X(temp){ return 90 + (temp-40)*900/70; }       // 40..110 °C -> 90..990 px
+function accuracy(T){ var c=0; OK.forEach(function(v){ if (v<=T) c++; }); FAIL.forEach(function(v){ if (v>T) c++; }); return c; }
+// ML: sweep the limit from 90 °C down, remember the best
+var BEST = 90, BESTC = accuracy(90); (function(){ for (var T=90; T>=60; T-=0.5){ var c=accuracy(T); if (c>BESTC){ BESTC=c; BEST=T; } } })();
+(function(){ var s='', p='';
+  for (var v=40; v<=110; v+=10) s+='<line x1="'+X(v)+'" y1="724" x2="'+X(v)+'" y2="736" stroke="#3B4D75" stroke-width="3"/><text x="'+X(v)+'" y="768">'+v+' °C</text>';
+  $('ticks').innerHTML=s;
+  OK.forEach(function(v,i){ p+='<circle id="o'+i+'" cx="'+X(v)+'" cy="'+(710-(i%3)*26)+'" r="12" fill="#1EB4FF"/>'; });
+  FAIL.forEach(function(v,i){ p+='<circle id="f'+i+'" cx="'+X(v)+'" cy="'+(710-(i%3)*26)+'" r="12" fill="#F97316"/>'; });
+  $('pts').innerHTML=p;
+  // small neural network (3-4-4-2)
+  var L=[[3,610],[4,730],[4,850],[2,970]], n='', e='';
+  var pos=[]; L.forEach(function(l){ var col=[]; for (var k=0;k<l[0];k++) col.push([l[1], 300+ (k-(l[0]-1)/2)*58]); pos.push(col); });
+  for (var a=0;a<pos.length-1;a++) pos[a].forEach(function(p1,i){ pos[a+1].forEach(function(p2,j){ e+='<line class="ed" data-k="'+(a*16+i*4+j)+'" x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" stroke="#F97316" stroke-width="3"/>'; }); });
+  pos.forEach(function(col){ col.forEach(function(p1){ n+='<circle cx="'+p1[0]+'" cy="'+p1[1]+'" r="17" fill="#04091C" stroke="#F97316" stroke-width="4"/>'; }); });
+  $('net').innerHTML = e + n + '<text x="790" y="470" font-size="28" fill="#C9D6EC" text-anchor="middle">raw signal → many layers → answer</text>';
+})();
+function frame(t){
+  // 0-2.8 s: circles grow in, all three labels visible by ~2 s
+  $('cAI').setAttribute('r', (210*ease(t/0.9)*pop(t/0.9)).toFixed(1));
+  $('cML').setAttribute('r', (150*ease((t-0.5)/0.9)*pop((t-0.5)/0.9)).toFixed(1));
+  $('cDL').setAttribute('r', (85*ease((t-1.0)/0.9)*pop((t-1.0)/0.9)).toFixed(1));
+  $('lAI').setAttribute('opacity', cl((t-0.4)/0.3)); $('lML').setAttribute('opacity', cl((t-0.9)/0.3)); $('lDL').setAttribute('opacity', cl((t-1.4)/0.3));
+  // highlight one circle per stage
+  var st = t<2.8 ? 0 : t<5.4 ? 1 : t<9.0 ? 2 : 3;
+  $('cAI').setAttribute('stroke-width', st==1?10:5); $('cML').setAttribute('stroke-width', st==2?10:5); $('cDL').setAttribute('stroke-width', st==3?10:5);
+  $('dAI').setAttribute('opacity', st==0 ? cl((t-0.5)/0.3) : st==1 ? 1 : 0.35);
+  $('dML').setAttribute('opacity', st==0 ? cl((t-1.0)/0.3) : st==2 ? 1 : st==3 ? 0 : 0.35);
+  $('dDL').setAttribute('opacity', st==0 ? cl((t-1.5)/0.3) : st==3 ? 0 : 0.35);
+  $('net').setAttribute('opacity', cl((t-9.0)/0.4));
+  if (st==3){ document.querySelectorAll('.ed').forEach(function(el){ var k=+el.getAttribute('data-k'); var ph=(t*1.6 - (k%16)/16 - Math.floor(k/16)*0.33)%1; if (ph<0) ph+=1;
+      el.setAttribute('opacity', (0.15 + 0.85*Math.max(0, 1-Math.abs(ph-0.5)*4)).toFixed(2)); }); }
+  // threshold on the data
+  var T;
+  if (t < 2.8) T = 90;
+  else if (t < 5.4) T = 90;
+  else if (t < 8.0) T = 90 - (90-BEST)*ease((t-5.6)/2.2) + 6*Math.sin(Math.PI*cl((t-5.6)/2.2))*Math.sin(9*cl((t-5.6)/2.2));
+  else T = BEST;
+  T = Math.round(T*2)/2;
+  $('thl').setAttribute('x1', X(T)); $('thl').setAttribute('x2', X(T));
+  $('tht').setAttribute('x', X(T)+12); $('tht').textContent = 'alarm if > '+T.toFixed(1)+' °C';
+  $('thr').setAttribute('opacity', cl((t-0.3)/0.3));
+  // dots: wrong ones blink
+  OK.forEach(function(v,i){ $('o'+i).setAttribute('stroke', v>T ? '#EF4444' : 'none'); $('o'+i).setAttribute('stroke-width', 6); });
+  FAIL.forEach(function(v,i){ $('f'+i).setAttribute('stroke', v<=T ? '#EF4444' : 'none'); $('f'+i).setAttribute('stroke-width', 6); });
+  var c = accuracy(T);
+  $('who').textContent = st<2 ? 'Rule written by a human' : st==2 ? (t<8.0 ? 'ML is testing limits...' : 'ML learned the limit from data') : 'DL: no hand-made rule at all';
+  $('who').setAttribute('fill', st<2 ? '#E8F1FF' : st==2 ? '#1EB4FF' : '#F97316');
+  $('acc').textContent = 'Correct: '+c+'/20 = '+(c*5)+'%  (red ring = wrong)';
+}
+</script>

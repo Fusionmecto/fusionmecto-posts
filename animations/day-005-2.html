@@ -1,0 +1,96 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <!-- ground -->
+  <rect x="0" y="520" width="1080" height="6" fill="#1A2B52"/>
+  <!-- distance scale (fixed, along the un-tilted beam line) -->
+  
+  <!-- beam group rotates about the fulcrum -->
+  <g id="beam">
+    <rect x="-176" y="-14" width="770" height="28" rx="8" fill="#9FB2D3"/>
+    <!-- 100 kg box at 0.5 m -->
+    <g transform="translate(-110,-14)">
+      <rect x="-62" y="-118" width="124" height="118" rx="8" fill="#B7793A" stroke="#E0A868" stroke-width="5"/>
+      <text y="-66" font-family="Anton" font-size="44" fill="#3A2208" text-anchor="middle">100</text>
+      <text y="-28" font-family="Anton" font-size="34" fill="#3A2208" text-anchor="middle">KG</text>
+    </g>
+    <!-- load arm bracket -->
+    <g id="armL" opacity="0">
+      <line x1="-110" y1="40" x2="0" y2="40" stroke="#F97316" stroke-width="4"/>
+      <line x1="-110" y1="28" x2="-110" y2="52" stroke="#F97316" stroke-width="4"/>
+      <text x="-55" y="80" font-family="Inter" font-weight="700" font-size="28" fill="#F97316" text-anchor="middle">0.5 m</text>
+    </g>
+    <!-- hand / effort point -->
+    <g id="hand">
+      <path id="arrow" fill="#1EB4FF"/>
+      <circle r="16" fill="#1EB4FF" stroke="#E8F1FF" stroke-width="4"/>
+      <text id="ft" y="-40" font-family="Anton" font-size="46" fill="#1EB4FF" text-anchor="middle"></text>
+    </g>
+    <g id="armE">
+      <line id="armEl" x1="0" y1="40" y2="40" stroke="#1EB4FF" stroke-width="4"/>
+      <text id="armEt" y="80" font-family="Inter" font-weight="700" font-size="28" fill="#1EB4FF" text-anchor="middle"></text>
+    </g>
+  </g>
+  <!-- fulcrum -->
+  <path d="M300 336 L334 520 L266 520 Z" fill="#F97316"/>
+  <text x="300" y="565" font-family="Inter" font-size="26" fill="#9FB2D3" text-anchor="middle">pivot</text>
+
+  <!-- readout -->
+  <g font-family="Inter">
+    <rect x="40" y="600" width="1000" height="390" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="80" y="655" font-size="32" fill="#9FB2D3">Moment = Force × distance</text>
+    <text x="80" y="720" font-size="34" fill="#F97316" font-weight="700">Box</text>
+    <text id="mL" x="220" y="720" font-size="34" fill="#E8F1FF" font-family="DejaVu Sans Mono"></text>
+    <rect x="220" y="738" width="760" height="20" rx="10" fill="#1A2B52"/>
+    <rect id="barL" x="220" y="738" height="20" rx="10" fill="#F97316"/>
+    <text x="80" y="810" font-size="34" fill="#1EB4FF" font-weight="700">You</text>
+    <text id="mE" x="220" y="810" font-size="34" fill="#E8F1FF" font-family="DejaVu Sans Mono"></text>
+    <rect x="220" y="828" width="760" height="20" rx="10" fill="#1A2B52"/>
+    <rect id="barE" x="220" y="828" height="20" rx="10" fill="#1EB4FF"/>
+    <text id="res" x="540" y="925" font-size="40" font-weight="800" fill="#E8F1FF" text-anchor="middle"></text>
+    <text id="res2" x="540" y="970" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Lift 100 kg with|only [20 kg of push?]";
+CAPTIONS = [
+  {from: 0.0, to: 2.8, text: "Slide your hand away from the pivot"},
+  {from: 2.8, to: 5.6, text: "At 2.5 m you need only 196 N (≈20 kg)"},
+  {from: 5.6, to: 8.4, text: "Both moments = 491 N·m → you can lift it"},
+  {from: 8.4, to: 11.2, text: "The catch: your hand moves 5× farther"},
+  {from: 11.2, to: 13, text: "Crowbar, spanner, see-saw: same rule"}
+];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x=cl(x); return (1-Math.cos(Math.PI*x))/2; }
+var FX=300, FY=330, PX=220, W=100*9.81, A=0.5;   // 220 px = 1 m
+function dAt(t){ return 0.5 + 2.0*ease((t-0.1)/2.5); }
+function angAt(t){ // degrees; + = box side down
+  return 7 - 14*ease((t-3.0)/2.4) + 14*ease((t-5.8)/1.8) - 14*ease((t-8.4)/2.6); }
+function frame(t){
+  var d = dAt(t), F = W*A/d, ang = angAt(t);
+  // rests box-side down, lifts at 3 s, lowers, lifts again slowly from 8.4 s with live distances
+  $('beam').setAttribute('transform','translate('+FX+','+FY+') rotate('+(-ang).toFixed(2)+')');
+  var hx = d*PX;
+  $('hand').setAttribute('transform','translate('+hx.toFixed(1)+',-14)');
+  var L = 40 + 140*F/(W*A/0.5);   // arrow length proportional to force
+  $('arrow').setAttribute('d','M-12 '+(-L-14)+' L12 '+(-L-14)+' L12 -38 L26 -38 L0 -14 L-26 -38 L-12 -38 Z');
+  $('ft').setAttribute('y', (-L-30).toFixed(0));
+  $('ft').textContent = F.toFixed(0)+' N';
+  $('armEl').setAttribute('x2', hx.toFixed(1));
+  $('armEt').setAttribute('x', (hx/2).toFixed(1)); $('armEt').textContent = d.toFixed(2)+' m';
+  $('armL').setAttribute('opacity', 1);
+  var mL = W*A, mE = F*d;
+  $('mL').textContent = '981 N × 0.50 m = '+mL.toFixed(0)+' N·m';
+  $('mE').textContent = F.toFixed(0).padStart(3,' ')+' N × '+d.toFixed(2)+' m = '+mE.toFixed(0)+' N·m';
+  $('barL').setAttribute('width', (760*mL/600).toFixed(1));
+  $('barE').setAttribute('width', (760*mE/600).toFixed(1));
+  if (t < 8.4){
+    $('res').textContent = 'Force = 981 × 0.5 ÷ '+d.toFixed(2)+' = '+F.toFixed(0)+' N';
+    $('res2').textContent = '≈ '+(F/9.81).toFixed(1)+' kg of push instead of 100 kg';
+  } else {
+    var s7 = Math.sin(7*Math.PI/180), sa = Math.sin(ang*Math.PI/180);
+    $('res').textContent = 'Box rises '+(A*(s7-sa)*100).toFixed(1)+' cm · your hand moves '+(d*(s7-sa)*100).toFixed(0)+' cm';
+    $('res2').textContent = 'Less force, more distance: work stays the same';
+  }
+}
+</script>

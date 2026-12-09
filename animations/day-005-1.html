@@ -1,0 +1,113 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="glow"><stop offset="0" stop-color="#FFE27A" stop-opacity="1"/><stop offset=".45" stop-color="#FFC531" stop-opacity=".55"/><stop offset="1" stop-color="#FFC531" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- panel titles -->
+  <text x="280" y="62" font-family="Anton" font-size="56" fill="#F97316" text-anchor="middle" letter-spacing="2">SERIES</text>
+  <text x="800" y="62" font-family="Anton" font-size="56" fill="#1EB4FF" text-anchor="middle" letter-spacing="2">PARALLEL</text>
+  <line x1="540" y1="20" x2="540" y2="560" stroke="#1A2B52" stroke-width="4" stroke-dasharray="10 12"/>
+
+  <!-- wires -->
+  <g fill="none" stroke="#5B6F99" stroke-width="8" stroke-linejoin="round">
+    <path id="pS" d="M280 480 L90 480 L90 170 L470 170 L470 480 Z"/>
+    <path id="pP1" d="M800 480 L620 480 L620 170 L980 170 L980 480 Z"/>
+    <path id="pP2" d="M800 480 L620 480 L620 340 L980 340 L980 480 Z"/>
+  </g>
+  <g id="dots"></g>
+
+  <!-- glows -->
+  <circle id="g1" cx="185" cy="170" r="120" fill="url(#glow)"/>
+  <circle id="g2" cx="375" cy="170" r="120" fill="url(#glow)"/>
+  <circle id="g3" cx="800" cy="170" r="120" fill="url(#glow)"/>
+  <circle id="g4" cx="800" cy="340" r="120" fill="url(#glow)"/>
+  <!-- bulbs -->
+  <g id="bulbs"></g>
+
+  <!-- sources -->
+  <g font-family="Inter" font-weight="700">
+    <circle cx="280" cy="480" r="44" fill="#08122B" stroke="#E8F1FF" stroke-width="5"/>
+    <path d="M254 480 Q267 455 280 480 T306 480" fill="none" stroke="#E8F1FF" stroke-width="5"/>
+    <circle cx="800" cy="480" r="44" fill="#08122B" stroke="#E8F1FF" stroke-width="5"/>
+    <path d="M774 480 Q787 455 800 480 T826 480" fill="none" stroke="#E8F1FF" stroke-width="5"/>
+    <text id="vs1" x="280" y="552" font-size="34" fill="#C9D6EC" text-anchor="middle"></text>
+    <text id="vs2" x="800" y="552" font-size="34" fill="#C9D6EC" text-anchor="middle"></text>
+  </g>
+  <!-- per-bulb voltage tags -->
+  <g font-family="Inter" font-weight="700" font-size="30" text-anchor="middle">
+    <text id="t1" x="185" y="250" fill="#F97316"></text><text id="t2" x="375" y="250" fill="#F97316"></text>
+    <text id="t3" x="800" y="250" fill="#1EB4FF"></text><text id="t4" x="800" y="420" fill="#1EB4FF"></text>
+  </g>
+
+  <!-- readout -->
+  <g font-family="Inter">
+    <rect x="40" y="590" width="470" height="270" rx="26" fill="#08122B" stroke="#F97316" stroke-width="3"/>
+    <rect x="570" y="590" width="470" height="270" rx="26" fill="#08122B" stroke="#1EB4FF" stroke-width="3"/>
+    <text x="275" y="640" font-size="30" fill="#9FB2D3" text-anchor="middle">Power per bulb</text>
+    <text x="805" y="640" font-size="30" fill="#9FB2D3" text-anchor="middle">Power per bulb</text>
+    <text id="pw1" x="275" y="735" font-family="Anton" font-size="96" fill="#F97316" text-anchor="middle"></text>
+    <text id="pw2" x="805" y="735" font-family="Anton" font-size="96" fill="#1EB4FF" text-anchor="middle"></text>
+    <text id="f1" x="275" y="800" font-size="32" fill="#C9D6EC" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="f2" x="805" y="800" font-size="32" fill="#C9D6EC" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="i1" x="275" y="842" font-size="28" fill="#9FB2D3" text-anchor="middle"></text>
+    <text id="i2" x="805" y="842" font-size="28" fill="#9FB2D3" text-anchor="middle"></text>
+    <text x="540" y="915" font-size="30" fill="#9FB2D3" text-anchor="middle">Same 60 W bulbs: R = 230² ÷ 60 = 882 Ω each</text>
+  </g>
+  <g id="badge" opacity="0">
+    <rect x="300" y="940" width="480" height="58" rx="29" fill="#1EB4FF"/>
+    <text x="540" y="982" font-family="Anton" font-size="40" fill="#04091C" text-anchor="middle" letter-spacing="1">PARALLEL = 4X THE POWER</text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Same 2 bulbs. Why is|one side [4x brighter?]";
+CAPTIONS = [
+  {from: 0.0, to: 2.6, text: "Turning both up to 230 V"},
+  {from: 2.6, to: 5.4, text: "Series: the 2 bulbs SHARE 230 V → 115 V each"},
+  {from: 5.4, to: 8.2, text: "P = V² ÷ R → half the voltage = ¼ the power"},
+  {from: 8.2, to: 10.8, text: "Parallel: each bulb gets the full 230 V → 60 W"},
+  {from: 10.8, to: 13, text: "That's why your home is wired in parallel"}
+];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x=cl(x); return (1-Math.cos(Math.PI*x))/2; }
+var R = 230*230/60;  // 881.7 ohm
+function Vs(t){ return 230*ease((t-0.15)/2.1); }
+(function(){
+  var s='', B=[[185,170,'#F97316'],[375,170,'#F97316'],[800,170,'#1EB4FF'],[800,340,'#1EB4FF']];
+  B.forEach(function(b){
+    s+='<g transform="translate('+b[0]+','+b[1]+')"><rect x="-22" y="-8" width="44" height="16" fill="#04091C"/>'
+      +'<circle r="40" fill="#0A1633" fill-opacity=".55" stroke="#DCE6F7" stroke-width="4"/>'
+      +'<path d="M-24 8 L-14 -12 L-6 8 L2 -12 L10 8 L18 -12 L24 8" fill="none" stroke="#FFE27A" stroke-width="4"/></g>';
+  });
+  $('bulbs').innerHTML = s;
+  [400,1400,2400,3400,4400].forEach(function(f){});
+})();
+var LEN = {}, PATHS = ['pS','pP1','pP2'];
+var phase = {pS:0, pP1:0, pP2:0};
+// precompute dot phases: integral of speed over time (deterministic)
+var PH = []; (function(){ var a=0,b=0, dt=1/120; for(var k=0;k<=DURATION*120+2;k++){ var t=k*dt, v=Vs(t);
+  PH.push([a,b]); a += dt*90*(v/(2*R))/0.26; b += dt*90*(v/R)/0.26; } })();
+function frame(t){
+  var v = Vs(t), vb1 = v/2, vb2 = v;
+  var p1 = vb1*vb1/R, p2 = vb2*vb2/R;
+  $('vs1').textContent = v.toFixed(0)+' V'; $('vs2').textContent = v.toFixed(0)+' V';
+  $('t1').textContent = vb1.toFixed(0)+' V'; $('t2').textContent = vb1.toFixed(0)+' V';
+  $('t3').textContent = vb2.toFixed(0)+' V'; $('t4').textContent = vb2.toFixed(0)+' V';
+  ['g1','g2'].forEach(function(g){ $(g).setAttribute('opacity', (0.05+0.95*p1/60).toFixed(3)); $(g).setAttribute('r', (60+80*Math.sqrt(p1/60)).toFixed(1)); });
+  ['g3','g4'].forEach(function(g){ $(g).setAttribute('opacity', (0.05+0.95*p2/60).toFixed(3)); $(g).setAttribute('r', (60+80*Math.sqrt(p2/60)).toFixed(1)); });
+  $('pw1').textContent = p1.toFixed(1)+' W'; $('pw2').textContent = p2.toFixed(1)+' W';
+  $('f1').textContent = vb1.toFixed(0)+'² ÷ 882 = '+p1.toFixed(1)+' W';
+  $('f2').textContent = vb2.toFixed(0)+'² ÷ 882 = '+p2.toFixed(1)+' W';
+  $('i1').textContent = 'Current I = '+(v/(2*R)).toFixed(2)+' A';
+  $('i2').textContent = 'Current I = '+(v/R).toFixed(2)+' A per bulb';
+  $('badge').setAttribute('opacity', cl((t-2.4)/0.3));
+  // flowing current dots (speed proportional to current)
+  var k = Math.min(PH.length-1, Math.round(t*120)), ph = PH[k], out='';
+  [['pS',ph[0],'#F97316'],['pP1',ph[1],'#1EB4FF'],['pP2',ph[1],'#1EB4FF']].forEach(function(q){
+    var el = $(q[0]), L = el.getTotalLength();
+    for (var d=0; d<L; d+=70){ var s=(d+q[1])%L, p=el.getPointAtLength(s);
+      out += '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="7" fill="'+q[2]+'" opacity="'+(v>2?0.9:0)+'"/>'; }
+  });
+  $('dots').innerHTML = out;
+}
+</script>
