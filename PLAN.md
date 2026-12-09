@@ -1,67 +1,73 @@
-# FusionMecto 30-day growth plan (Dec 7, 2026 – Jan 5, 2027)
+# FusionMecto growth strategy (from Dec 10, 2026)
 
-Goal: grow reach fast among engineering students in India. Four pillars, rotating every day:
-**Electronics · Mechanical · Robotics · AI**, plus Mechatronics/control, Projects/Careers and a "Mixed / viral" day.
+## Why this plan
+Data from the first 4 days: reels reached 112–312 people each, carousels reached 0–2 (new account, few
+followers). Viewers watched reels for about 6–10 seconds. So: **4 short reels a day, no carousels**, all in one
+series called **"Engineering in 15 seconds"** (numbered parts, so people follow for the next one).
 
-Every day = 3 carousels (5+ slides, deep explanation) + 1 reel.
-- 08:00 IST carousel 1: the concept (grid layout)
-- 13:00 IST carousel 2: real-life uses (list layout)
-- 19:00 IST carousel 3: how a real machine does it (steps layout)
-- 21:00 IST reel: 20–30 s, hook in the first 2 seconds, one surprising idea from the day
+## Daily output: 4 reels, one per pillar
+| Slot (IST) | Pillar |
+|---|---|
+| 08:00 | 1st pillar of the day |
+| 13:00 | 2nd pillar |
+| 18:00 | 3rd pillar |
+| 21:00 | 4th pillar |
 
-Day 1 (Dec 6) is done: What is mechatronics, sensors, ABS brakes.
+Pillars: **Electronics & Arduino · Mechanical & machines · Robotics · AI & machine learning**.
+Rotate the order every day so each pillar gets the prime evening slots in turn:
+day A = Electronics, Mechanical, Robotics, AI; day B = Mechanical, Robotics, AI, Electronics; and so on.
 
-| Day | Date | Pillar | Topic for the 3 carousels | Reel hook |
-|---|---|---|---|---|
-| 2 | Dec 7 | Electronics | Voltage, current, resistance and Ohm's law | Why birds don't get shocked sitting on power lines |
-| 3 | Dec 8 | Mechanical | Gears and gear ratios | How bicycle gears make hills easy |
-| 4 | Dec 9 | Robotics | What makes a robot: sense, think, act | Robot or just a machine? 3-second test |
-| 5 | Dec 10 | AI | AI vs machine learning vs deep learning | AI, ML and DL explained in 20 seconds |
-| 6 | Dec 11 | Mechatronics | Sensors vs actuators | Every smart machine needs just these 2 things |
-| 7 | Dec 12 | Projects | 5 beginner Arduino projects | 5 projects you can build this weekend |
-| 8 | Dec 13 | Mixed | Arduino vs Raspberry Pi vs ESP32 | Which board should you buy first? |
-| 9 | Dec 14 | Electronics | Resistors, capacitors, inductors | A capacitor is just a water tank |
-| 10 | Dec 15 | Mechanical | Force, torque and levers | Why the door handle is far from the hinge |
-| 11 | Dec 16 | Robotics | DC, servo and stepper motors | Which motor does your robot need? |
-| 12 | Dec 17 | AI | How a neural network learns | One artificial neuron in 15 seconds |
-| 13 | Dec 18 | Mechatronics | Open-loop vs closed-loop control | Toaster vs AC: the difference that matters |
-| 14 | Dec 19 | Careers | Mechatronics careers and skills | Skills recruiters look for in 2027 |
-| 15 | Dec 20 | Mixed | Engineering myths busted | 3 things engineering students believe that are wrong |
-| 16 | Dec 21 | Electronics | Diodes, LEDs and transistors as switches | A transistor is a tap for electricity |
-| 17 | Dec 22 | Mechanical | Friction, bearings and lubrication | Why ball bearings are in everything |
-| 18 | Dec 23 | Robotics | Robot arms: joints and degrees of freedom | Your own arm has 7 degrees of freedom |
-| 19 | Dec 24 | AI | Computer vision | How a self-driving car sees the road |
-| 20 | Dec 25 | Mechatronics | PID control | PID explained with a shower tap |
-| 21 | Dec 26 | Projects | Line-follower robot, step by step | Build a line follower: the whole idea in 25 s |
-| 22 | Dec 27 | Mixed | How drones fly | Why a drone has 2 motors spinning the other way |
-| 23 | Dec 28 | Electronics | Microcontrollers and PWM | How PWM dims an LED |
-| 24 | Dec 29 | Mechanical | Pneumatics and hydraulics | How an excavator lifts tonnes with oil |
-| 25 | Dec 30 | Robotics | Mobile robots, mapping and SLAM | How a robot vacuum maps your home |
-| 26 | Dec 31 | AI | Edge AI and TinyML on microcontrollers | AI running on a chip smaller than a coin |
-| 27 | Jan 1 | Mixed | 2027: technologies to learn this year | 5 skills to learn in 2027 |
-| 28 | Jan 2 | Mechatronics | PLCs and ladder logic | The computer that runs every factory |
-| 29 | Jan 3 | Electronics | UART, I2C and SPI communication | How chips talk to each other |
-| 30 | Jan 4 | Mechanical | CNC machines and 3D printers | Subtractive vs additive manufacturing |
-| 31 | Jan 5 | Robotics + AI | Humanoid robots and Industry 4.0 | How humanoid robots keep their balance |
+## What every reel must do
+1. **Second 0–1:** something already moving + a question or surprising claim as the hook (max ~40 chars).
+2. **By second 3:** show the answer or the key number. Assume most people leave around second 6–10.
+3. **11–14 s of animation** (plus a 1.2 s end card), about 15 s in total.
+4. **One idea only**, with a real number or formula computed live on screen.
+5. **End:** a reason to replay or comment (a question, a "try this", a surprising last number).
+6. Practical and correct: show the real machine or circuit working, never text slides.
 
-## After day 31
-Keep the same pillar rotation with new topics, getting more advanced: kinematics, ROS, sensor fusion,
-Kalman filter, reinforcement learning, digital twins, electric vehicles, motor control (FOC), power electronics,
-machine design, FEA, robot grippers, LiDAR, large language models in robots, career and interview prep.
-Never repeat a topic already in `content/`.
+## Captions
+- First line = keywords people search, then the hook: "Ohm's law explained ⚡ Why birds don't get shocked".
+- 2–4 short lines: the answer, one real number, one practical tip or exam/viva use.
+- A call to action: "Follow for part #N+1" + one question to comment on.
+- **4–5 focused hashtags only**, e.g. #ohmslaw #electronics #engineeringstudents #engineeringin15seconds #fusionmecto.
 
-## Make every day feel different
-Never use the same reel format two days in a row. Rotate through these (record the one used in content/day-NNN.json as "reel_format"):
+## Reel formats (never the same format twice in a row within a pillar)
+Inside view (X-ray) · Live experiment · Side by side · What happens if…? · Build it step by step ·
+Slow motion · Real-life scene · Formula comes alive · Myth vs fact · "Guess the number" (answer shown at the end).
 
-1. **Inside view (X-ray):** open up the machine and show the hidden parts moving (motor windings, gearbox, hydraulic cylinder).
-2. **Live experiment:** change one input and watch the output react (raise voltage → current dots speed up; add load → motor slows).
-3. **Side-by-side comparison:** two systems running at once (open vs closed loop, servo vs stepper, Arduino vs ESP32).
-4. **What happens if...?:** show the failure first, then the fix (no ABS → skid; no feedback → overshoot).
-5. **Build it step by step:** parts appear and connect until the system works (line follower, robot arm, circuit).
-6. **Slow motion of something fast:** what happens in milliseconds (PWM pulses, spark, sensor echo, camera frame to AI decision).
-7. **Real-life scene:** a familiar scene (kitchen, road, factory, phone) with the engineering highlighted on top.
-8. **Formula comes alive:** each symbol of the formula is linked to a moving part or a changing number.
+## Topic backlog (go top to bottom in each pillar, basic → advanced; skip anything already in content/)
 
-Carousels also vary their angle day to day: concept explainer, "5 mistakes beginners make", "how it is made",
-"history in 5 slides", "cheat sheet", "real numbers from a real product", "interview questions on this topic".
-Keep the 3 daily layouts (grid / list / steps) but change the angle and examples, so no two days read the same.
+### Electronics & Arduino
+Ohm's law with an LED · Series vs parallel bulbs · Why a fuse blows · Capacitor charging (RC time) · How a diode blocks current ·
+Transistor as a switch · Relay clicking a lamp on · PWM dimming an LED · Potentiometer as a voltage divider · How a multimeter measures current ·
+Pull-up resistor and a button · Debouncing a button · Analog read (ADC) of a sensor · H-bridge reversing a motor · Servo pulse widths ·
+Stepper motor step sequence · Ultrasonic sensor with Arduino · IR line sensor · I2C: two chips talking · UART bits on a wire ·
+Battery mAh: how long will it last? · Buck converter idea · Why 3.3 V vs 5 V matters · Short circuit: what really happens · Earthing and why the third pin exists ·
+How a phone charger negotiates fast charging · Op-amp as an amplifier · 555 timer blinking · Interrupts vs polling · ESP32 sending data over Wi-Fi
+
+### Mechanical & machines
+Lever and moment · Pulley system lifting a load · Why bearings reduce friction · Belt vs chain drive · Four-stroke engine cycle ·
+Crank–slider turning motion into rotation · Cam and follower · Hydraulic press (Pascal's law) · Pneumatic cylinder · Spring stiffness (Hooke's law) ·
+Stress and strain: why beams bend · Centre of gravity and tipping · Flywheel storing energy · Differential in a car turning a corner · Clutch engaging ·
+Brake disc and pads · Screw jack lifting a car · Torque wrench · Heat expansion in railway tracks · CNC cutting path ·
+3D printer layer by layer · Welding heat zone · Fatigue failure (why paper clips break) · Planetary gearbox · Turbine blades and pressure ·
+Refrigerator cycle · Car suspension and damping · Bicycle stability · Vibration and resonance · Gear ratio and torque (done on day 3: only a new angle)
+
+### Robotics
+Sense–think–act loop (done on day 4: only a new angle) · Line follower robot · Obstacle-avoiding robot · Differential drive turning · Wheel encoders counting distance ·
+Robot arm joints and degrees of freedom · Gripper types · Forward kinematics of a 2-link arm · Inverse kinematics: reaching a point · Servo vs stepper vs DC for robots ·
+PID keeping a robot on the line · Balancing robot (inverted pendulum) · Robot vacuum mapping a room · SLAM in simple words · LiDAR scanning ·
+Drone motor directions and yaw · How a quadcopter hovers · Legged robot gait · Humanoid balance (centre of mass) · Industrial robot pick-and-place cycle time ·
+Conveyor + sensor sorting by colour · Collaborative robots and safety stop · Path planning around obstacles (A*) · Odometry drift · ROS nodes and topics ·
+Mars rover rocker-bogie · Soft robots · Swarm robots · Exoskeletons · Warehouse robots
+
+### AI & machine learning
+AI vs ML vs DL really means · One artificial neuron deciding · How a neural network learns (gradient descent) · Training vs testing data · Overfitting shown with dots ·
+Linear regression line fitting · Classification boundary · K-means clustering points · Decision tree splitting · Confusion matrix in 15 s ·
+How a CNN sees edges · Face detection boxes · Object detection on a road · How a chatbot predicts the next word · Tokens and context window ·
+Recommendation systems (why YouTube knows you) · Reinforcement learning: robot learns by reward · AI on a microcontroller (TinyML) · Predictive maintenance from vibration data · Anomaly detection in sensor data ·
+Speech to text waveform · Self-driving perception stack · Sensor fusion (camera + radar) · Bias in AI data · Prompt vs fine-tune ·
+Digital twin of a machine · AI in agriculture (crop disease) · AI quality inspection in a factory · Edge vs cloud AI · Skills for AI + hardware engineers
+
+When a pillar's list is finished, add new topics at the same or higher level (never repeat).
+Read LEARNINGS.md (written by the weekly review) and do more of what performs best.

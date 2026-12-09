@@ -1,9 +1,10 @@
 """Render a practical animated reel (1080x1920 MP4) from an animation scene file.
 
-Usage: python3 tools/animate.py animations/day-002.html   ->  videos/day-002-reel.mp4
+Usage: python3 tools/animate.py animations/day-005-2.html --part 7   ->  videos/day-005-2.mp4
+       (--part N adds the "Engineering in 15s #N" series badge and "Follow for #N+1" on the end card)
 
 A scene file is an HTML fragment: one <svg id="scene" viewBox="0 0 1080 1000"> plus a <script> that defines
-  DURATION = 22;                                   // seconds (18-30)
+  DURATION = 13;                                   // seconds (11-14). Viewers watch ~6-10 s: show the answer by second 3
   HOOK = "How parking sensors|[measure distance]";  // [..] = blue accent, | = line break, max ~40 chars
   CAPTIONS = [{from: 2.5, to: 6, text: "..."}];     // what is happening, max ~45 chars each
   SOUNDS = [{t: 3.1, freq: 2000, dur: 0.08}];       // optional beeps/clicks synced to the animation
@@ -23,7 +24,7 @@ from render import ACCENT, LOGO  # noqa: E402
 from reel import music  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-W, HGT, FPS, END_S = 1080, 1920, 30, 2.5
+W, HGT, FPS, END_S = 1080, 1920, 30, 1.2
 
 SHELL = """<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box}body{margin:0;background:#04091C;overflow:hidden}
@@ -34,6 +35,7 @@ SHELL = """<!doctype html><html><head><meta charset="utf-8"><style>
 #stage{position:absolute;left:0;top:470px;width:1080px;height:1000px}
 #cap{position:absolute;left:70px;right:70px;top:1510px;min-height:220px;padding:34px 40px;border-radius:30px;background:rgba(8,18,43,.92);
  border:3px solid #1A2B52;font-size:54px;line-height:1.3;font-weight:600;display:flex;align-items:center}
+#series{position:absolute;right:80px;top:78px;font-size:34px;letter-spacing:1px;color:#04091C;background:ACCENT;padding:8px 22px;border-radius:999px}
 #bar{position:absolute;left:80px;right:80px;top:1810px;height:10px;border-radius:5px;background:#1A2B52;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:ACCENT}
 #end{position:absolute;inset:0;background:#04091C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;text-align:center;opacity:0}
@@ -41,12 +43,13 @@ SHELL = """<!doctype html><html><head><meta charset="utf-8"><style>
 </style></head><body><div id="f">
 <div id="brand"><img src="data:image/png;base64,LOGO" style="width:96px;height:88px;object-fit:contain"><span class="head">FUSION<span class="a">MECTO</span></span></div>
 <h1 id="hook" class="head"></h1>
+@@SERIES@@
 <div id="stage">@@SCENE@@</div>
 <div id="cap"><span id="capt"></span></div>
 <div id="bar"><i id="bari"></i></div>
 <div id="end"><img src="data:image/png;base64,LOGO" style="width:420px;height:386px;object-fit:contain">
 <h2 class="head" style="margin:0;font-size:104px">FOLLOW <span class="a">@FUSIONMECTO</span></h2>
-<p style="margin:0;font-size:52px;line-height:1.4;color:#DCE6F7;padding:0 90px">Practical AI, electronics, robotics and mechanical lessons every day</p></div>
+<p style="margin:0;font-size:52px;line-height:1.4;color:#DCE6F7;padding:0 90px">@@ENDLINE@@</p></div>
 </div>
 <script>
 var SOUNDS=[];
@@ -55,7 +58,7 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 document.getElementById('hook').innerHTML=esc(HOOK).replace(/\\[(.+?)\\]/g,'<span class="a">$1</span>').replace(/\\|/g,'<br>');
 window.__set=function(t){
   var end=document.getElementById('end'), total=DURATION+@@ENDS@@;
-  end.style.opacity = t<DURATION ? 0 : Math.min(1,(t-DURATION)/0.4);
+  end.style.opacity = t<DURATION ? 0 : Math.min(1,(t-DURATION)/0.25);
   document.getElementById('bari').style.width=(100*Math.min(1,t/DURATION))+'%';
   var c=null; for(var i=0;i<CAPTIONS.length;i++){if(t>=CAPTIONS[i].from&&t<CAPTIONS[i].to)c=CAPTIONS[i];}
   var cap=document.getElementById('cap'), ct=document.getElementById('capt');
@@ -64,14 +67,18 @@ window.__set=function(t){
 };
 </script></body></html>"""
 
-def build(scene_path):
+def build(scene_path, part=None):
     src = Path(scene_path).read_text()
     m = re.search(r"<script>(.*?)</script>", src, re.S)
     if not m:
         sys.exit("scene file needs one <script> block")
     script = m.group(1)
     scene = src[:m.start()] + src[m.end():]
+    series = f'<div id="series" class="head">ENGINEERING IN 15s · #{part}</div>' if part else ""
+    endline = (f"Follow for part #{part + 1} of Engineering in 15 seconds" if part
+               else "Practical AI, electronics, robotics and mechanical lessons every day")
     page = (SHELL.replace("ACCENT", ACCENT).replace("LOGO", LOGO).replace("@@ENDS@@", str(END_S))
+            .replace("@@SERIES@@", series).replace("@@ENDLINE@@", endline)
             .replace("@@SCRIPT@@", script).replace("@@SCENE@@", scene))
     return page
 
@@ -85,17 +92,18 @@ def sounds_track(sounds, seconds, sr=44100):
         out[st:st + len(seg)] += s.get("vol", 0.5) * env * np.sin(2 * np.pi * s.get("freq", 1800) * seg)
     return out
 
-def main(scene_path):
+def main(scene_path, part=None):
     stem = Path(scene_path).stem
-    out = ROOT / "videos" / f"{stem}-reel.mp4"; out.parent.mkdir(exist_ok=True)
+    out = ROOT / "videos" / f"{stem}.mp4"; out.parent.mkdir(exist_ok=True)
     tmp = Path(tempfile.mkdtemp())
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
         pg = b.new_page(viewport={"width": W, "height": HGT})
-        pg.set_content(build(scene_path)); pg.wait_for_timeout(300)
+        pg.set_content(build(scene_path, part)); pg.wait_for_timeout(300)
         dur = pg.evaluate("DURATION"); sounds = pg.evaluate("SOUNDS")
         over = pg.evaluate("() => { const h=document.getElementById('hook'); return h.getBoundingClientRect().bottom - 460; }")
         if over > 0: print(f"WARNING hook title too long: overlaps the stage by {over:.0f}px")
+        if dur > 14: print(f"WARNING DURATION is {dur}s: keep it 11-14 s so the reel is about 15 s")
         total = dur + END_S
         n = int(total * FPS)
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-i", "-",
@@ -120,4 +128,6 @@ def main(scene_path):
     print(out.relative_to(ROOT), f"{total:.1f}s")
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    import argparse
+    ap = argparse.ArgumentParser(); ap.add_argument("scene"); ap.add_argument("--part", type=int)
+    a = ap.parse_args(); main(a.scene, a.part)
