@@ -1,0 +1,129 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="bot">
+      <rect x="-92" y="-56" width="34" height="16" rx="5" fill="#1F2937"/>
+      <rect x="-92" y="40" width="34" height="16" rx="5" fill="#1F2937"/>
+      <rect x="-100" y="-44" width="100" height="88" rx="16" fill="#0B6E78" stroke="#04091C" stroke-width="4"/>
+      <rect x="-14" y="-30" width="14" height="60" rx="4" fill="#9FB2D3"/>
+      <circle cx="-4" cy="-16" r="9" fill="#C9D6EC" stroke="#04091C" stroke-width="3"/>
+      <circle cx="-4" cy="16" r="9" fill="#C9D6EC" stroke="#04091C" stroke-width="3"/>
+      <rect x="-76" y="-22" width="40" height="44" rx="6" fill="#04091C"/>
+    </g>
+  </defs>
+  <!-- lanes (top view) -->
+  <g font-family="Inter" font-weight="700">
+    <rect x="30" y="40" width="960" height="230" rx="18" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect x="30" y="300" width="960" height="230" rx="18" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect id="wall1" x="990" y="40" width="40" height="230" rx="6" fill="#9FB2D3"/>
+    <rect id="wall2" x="990" y="300" width="40" height="230" rx="6" fill="#9FB2D3"/>
+    <line id="th1" y1="60" y2="250" stroke="#F97316" stroke-width="4" stroke-dasharray="10 10"/>
+    <line id="th2" y1="320" y2="510" stroke="#F97316" stroke-width="4" stroke-dasharray="10 10"/>
+    <text id="th1t" y="258" font-size="24" fill="#F97316" text-anchor="end">brake at 20 cm</text>
+    <text id="th2t" y="518" font-size="24" fill="#F97316" text-anchor="end"></text>
+    <text id="l1" x="54" y="256" font-size="32" fill="#E8F1FF"></text>
+    <text id="l2" x="54" y="516" font-size="32" fill="#E8F1FF"></text>
+    <path id="cone1" fill="#1EB4FF" opacity=".25"/>
+    <path id="cone2" fill="#1EB4FF" opacity=".25"/>
+    <use id="r1" href="#bot"/>
+    <use id="r2" href="#bot"/>
+    <text id="d1" font-size="30" fill="#E8F1FF" text-anchor="middle"></text>
+    <text id="d2" font-size="30" fill="#E8F1FF" text-anchor="middle"></text>
+    <rect id="flash" x="900" y="300" width="130" height="230" rx="18" fill="#F97316" opacity="0"/>
+    <text id="crash" x="420" y="430" font-family="Anton" font-size="46" fill="#F97316" text-anchor="middle" opacity="0">CRASH AT 0.66 M/S</text>
+    <text x="960" y="30" font-size="24" fill="#9FB2D3" text-anchor="end">slow motion 0.5×</text>
+  </g>
+
+  <!-- readout -->
+  <g font-family="Inter">
+    <rect x="30" y="560" width="1020" height="430" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="540" y="620" font-size="38" font-weight="800" fill="#E8F1FF" text-anchor="middle">Stop distance = v·t + v² ÷ 2a</text>
+    <text x="540" y="662" font-size="26" fill="#9FB2D3" text-anchor="middle">t = 0.06 s sensor + code delay · a = 2 m/s² braking</text>
+    <text x="70" y="735" font-size="34" font-weight="700" fill="#1EB4FF">0.5 m/s</text>
+    <text id="c1" x="230" y="735" font-size="34" fill="#E8F1FF" font-family="DejaVu Sans Mono"></text>
+    <text id="v1" x="1010" y="735" font-size="34" font-weight="800" text-anchor="end"></text>
+    <text x="70" y="805" font-size="34" font-weight="700" fill="#1EB4FF">1.0 m/s</text>
+    <text id="c2" x="230" y="805" font-size="34" fill="#E8F1FF" font-family="DejaVu Sans Mono"></text>
+    <text id="v2" x="1010" y="805" font-size="34" font-weight="800" text-anchor="end"></text>
+    <rect x="70" y="840" width="940" height="2" fill="#1A2B52"/>
+    <text id="res" x="540" y="905" font-size="38" font-weight="800" fill="#E8F1FF" text-anchor="middle"></text>
+    <text id="res2" x="540" y="955" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does a fast robot|[still crash?]";
+CAPTIONS = [
+  {from: 0.0, to: 2.8, text: "Both robots brake when the wall is 20 cm away"},
+  {from: 2.8, to: 5.6, text: "At 1 m/s it needs 31 cm to stop → crash"},
+  {from: 5.6, to: 8.6, text: "Fix: start braking at 40 cm instead"},
+  {from: 8.6, to: 11.2, text: "2× speed = 3.4× stopping distance (v²)"},
+  {from: 11.2, to: 13, text: "Stopped in time? Now it turns away"}
+];
+SOUNDS = [{t: 3.06, freq: 160, dur: 0.25, vol: 0.9}, {t: 3.22, freq: 1800, dur: 0.08}, {t: 8.92, freq: 1800, dur: 0.08}];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x=cl(x); return (1-Math.cos(Math.PI*x))/2; }
+var PX = 600, WALL = 990, TD = 0.06, A = 2.0;   // 600 px = 1 m
+// exact kinematics: cruise until d = threshold, react for TD, then brake at A
+function sim(v0, d0, th, ts){
+  if (ts <= 0) return {d: d0, v: v0, br: false, crash: false};
+  var t1 = (d0 - th)/v0;
+  if (ts < t1) return {d: d0 - v0*ts, v: v0, br: false, crash: false};
+  var dr = th - v0*Math.min(ts - t1, TD);
+  if (ts < t1 + TD) return {d: dr, v: v0, br: true, crash: false};
+  var tb = ts - t1 - TD, tstop = v0/A, dstop = v0*v0/(2*A);
+  if (dstop >= dr){ // crash: solve dr = v0 tc - A tc²/2
+    var tc = (v0 - Math.sqrt(v0*v0 - 2*A*dr))/A;
+    if (tb >= tc) return {d: 0, v: 0, br: true, crash: true, vi: v0 - A*tc, tcr: t1 + TD + tc};
+    return {d: dr - (v0*tb - A*tb*tb/2), v: v0 - A*tb, br: true, crash: false};
+  }
+  var tt = Math.min(tb, tstop);
+  return {d: dr - (v0*tt - A*tt*tt/2), v: v0 - A*tt, br: true, crash: false, stopped: tb >= tstop};
+}
+function place(id, cone, lab, cy, s, ang){
+  var x = WALL - s.d*PX;
+  $(id).setAttribute('transform','translate('+(x-50).toFixed(1)+','+cy+') rotate('+ang.toFixed(1)+') translate(50,0)');
+  if (ang === 0){
+    var col = s.br ? '#F97316' : '#1EB4FF';
+    $(cone).setAttribute('d','M'+x.toFixed(1)+' '+(cy-14)+' L'+WALL+' '+(cy-70)+' L'+WALL+' '+(cy+70)+' L'+x.toFixed(1)+' '+(cy+14)+' Z');
+    $(cone).setAttribute('fill', col); $(cone).setAttribute('opacity', s.d > 0.005 ? .25 : 0);
+    $(lab).setAttribute('x', (x-50).toFixed(1)); $(lab).setAttribute('y', cy-62);
+    $(lab).textContent = (s.d*100).toFixed(0)+' cm'; $(lab).setAttribute('fill', col);
+  } else { $(cone).setAttribute('opacity', 0); $(lab).textContent = ''; }
+}
+function frame(t){
+  // lane 1: 0.5 m/s, starts 0.8 m away, brakes at 20 cm, then turns left
+  var s1 = sim(0.5, 0.8, 0.20, (t-0.2)*0.5);
+  var a1 = -90*ease((t-3.8)/0.8);
+  place('r1','cone1','d1',155, s1, a1);
+  $('l1').textContent = 'A · '+s1.v.toFixed(2)+' m/s';
+  $('th1').setAttribute('x1', WALL-0.2*PX); $('th1').setAttribute('x2', WALL-0.2*PX); $('th1t').setAttribute('x', WALL-0.2*PX-10);
+  // lane 2: 1.0 m/s, starts 1.4 m away. Run 1 brakes at 20 cm (crash), run 2 brakes at 40 cm
+  var run2 = t >= 5.8, th = run2 ? 0.40 : 0.20;
+  var s2 = run2 ? sim(1.0, 1.4, 0.40, (t-5.8)*0.5) : sim(1.0, 1.4, 0.20, (t-0.2)*0.5);
+  var a2 = run2 ? -90*ease((t-9.3)/0.8) : 0;
+  place('r2','cone2','d2',415, s2, a2);
+  var op = run2 ? cl((t-5.8)/0.3) : 1 - cl((t-5.3)/0.4);
+  $('r2').setAttribute('opacity', op.toFixed(2));
+  if (s2.crash){ $('r2').setAttribute('transform', $('r2').getAttribute('transform')+' translate('+(6*Math.sin(t*60)*Math.max(0,1-(t-3.06)*3)).toFixed(1)+',0)'); }
+  $('l2').textContent = 'B · '+s2.v.toFixed(2)+' m/s';
+  var thx = WALL - th*PX;
+  $('th2').setAttribute('x1', thx); $('th2').setAttribute('x2', thx); $('th2t').setAttribute('x', thx-10);
+  $('th2t').textContent = 'brake at '+(th*100).toFixed(0)+' cm';
+  var cr = (!run2 && s2.crash) ? 1 : 0;
+  $('flash').setAttribute('opacity', (cr*Math.max(0, 0.7 - (t-3.06)*1.2)).toFixed(2));
+  $('crash').setAttribute('opacity', (!run2 && s2.crash) ? 1 - cl((t-5.3)/0.4) : 0);
+  $('wall2').setAttribute('fill', cr && t < 5.3 ? '#F97316' : '#9FB2D3');
+  // readout: computed live
+  function sd(v){ return [v*TD*100, v*v/(2*A)*100]; }
+  var a = sd(0.5), b = sd(1.0);
+  $('c1').textContent = a[0].toFixed(0)+' + '+a[1].toFixed(0)+' = '+(a[0]+a[1]).toFixed(0)+' cm < 20';
+  $('c2').textContent = b[0].toFixed(0)+' + '+b[1].toFixed(0)+' = '+(b[0]+b[1]).toFixed(0)+' cm '+(run2 ? '< 40' : '> 20');
+  $('v1').textContent = s1.stopped ? '✓ STOPS' : ''; $('v1').setAttribute('fill', '#22C55E');
+  if (!run2){ $('v2').textContent = s2.crash ? '✗ CRASH' : ''; $('v2').setAttribute('fill', '#F97316'); }
+  else { $('v2').textContent = s2.stopped ? '✓ STOPS' : ''; $('v2').setAttribute('fill', '#22C55E'); }
+  if (t < 3.1){ $('res').textContent = 'Same code, same 20 cm limit…'; $('res2').textContent = '…but B is twice as fast'; }
+  else if (t < 8.6){ $('res').textContent = 'B needs 31 cm but only had 20 cm'; $('res2').textContent = 'Hits the wall at '+(s2.vi||0.66).toFixed(2)+' m/s'; }
+  else { $('res').textContent = '2× speed → '+((b[0]+b[1])/(a[0]+a[1])).toFixed(1)+'× stopping distance'; $('res2').textContent = 'Set the limit above v·t + v²/2a, plus a margin'; }
+}
+</script>

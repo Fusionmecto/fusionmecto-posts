@@ -1,0 +1,120 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter" font-weight="700">
+    <!-- wires -->
+    <path d="M110 300 L110 120 L330 120 M750 120 L980 120 L980 230 M860 120 L860 160 M860 230 L860 160 M980 410 L980 520 L110 520 L110 360 M860 410 L860 520" fill="none" stroke="#9FB2D3" stroke-width="7" stroke-linejoin="round"/>
+    <!-- switch for heater 2 -->
+    <circle cx="980" cy="160" r="7" fill="#E8F1FF"/><circle cx="980" cy="205" r="7" fill="#E8F1FF"/>
+    <line id="sw" x1="980" y1="205" stroke="#E8F1FF" stroke-width="7" stroke-linecap="round"/>
+    <!-- moving charges -->
+    <g id="dots" fill="#1EB4FF"></g>
+    <!-- source -->
+    <circle cx="110" cy="330" r="44" fill="#0B1A3D" stroke="#1EB4FF" stroke-width="5"/>
+    <path d="M86 330 q12 -22 24 0 q12 22 24 0" fill="none" stroke="#1EB4FF" stroke-width="5"/>
+    <text x="110" y="408" font-size="28" fill="#E8F1FF" text-anchor="middle">230 V</text>
+    <!-- heaters -->
+    <rect id="h1" x="830" y="230" width="60" height="180" rx="10" stroke="#04091C" stroke-width="4"/>
+    <rect id="h2" x="950" y="230" width="60" height="180" rx="10" stroke="#04091C" stroke-width="4"/>
+    <text x="700" y="330" font-size="24" fill="#9FB2D3" text-anchor="end">920 W</text>
+    <text x="700" y="360" font-size="24" fill="#9FB2D3" text-anchor="end">heaters →</text>
+    <!-- fuse zoom: glass tube -->
+    <rect x="330" y="70" width="420" height="100" rx="50" fill="#0E2147" stroke="#7FA6D9" stroke-width="4" opacity=".95"/>
+    <rect x="330" y="70" width="60" height="100" rx="12" fill="#9FB2D3"/>
+    <rect x="690" y="70" width="60" height="100" rx="12" fill="#9FB2D3"/>
+    <path id="glow" d="M390 120 L690 120" stroke="#F97316" stroke-width="40" stroke-linecap="round" opacity="0"/>
+    <path id="fw1" fill="none" stroke-width="7" stroke-linecap="round"/>
+    <path id="fw2" fill="none" stroke-width="7" stroke-linecap="round"/>
+    <circle id="arc" cx="540" cy="120" r="10" fill="#FFF3C4" opacity="0"/>
+    <text x="540" y="210" font-size="28" fill="#E8F1FF" text-anchor="middle">5 A fuse (zoomed in)</text>
+    <text id="slow" x="540" y="250" font-size="24" fill="#F97316" text-anchor="middle"></text>
+    <!-- short circuit bar -->
+    <g id="short" opacity="0">
+      <line x1="790" y1="112" x2="810" y2="528" stroke="#F97316" stroke-width="16" stroke-linecap="round"/>
+      <text x="770" y="460" font-size="28" fill="#F97316" text-anchor="end">SHORT!</text>
+      <circle id="sp1" cx="810" cy="520" fill="#FFF3C4"/>
+    </g>
+    <!-- current meter -->
+    <rect x="200" y="290" width="330" height="140" rx="20" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="225" y="330" font-size="24" fill="#9FB2D3">CURRENT</text>
+    <text id="amps" x="505" y="405" font-family="Anton" font-size="72" fill="#1EB4FF" text-anchor="end"></text>
+  </g>
+
+  <!-- readout -->
+  <g font-family="Inter">
+    <rect x="30" y="590" width="1020" height="400" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="70" y="645" font-size="32" fill="#9FB2D3">Heat in fuse wire = I² × R  (R = 0.02 Ω)</text>
+    <text id="il" x="70" y="705" font-size="33" fill="#E8F1FF" font-family="DejaVu Sans Mono"></text>
+    <text id="pl" x="70" y="760" font-size="38" fill="#F97316" font-weight="800" font-family="DejaVu Sans Mono"></text>
+    <rect x="70" y="790" width="940" height="28" rx="14" fill="#1A2B52"/>
+    <rect id="bar" x="70" y="790" height="28" rx="14" fill="#F97316"/>
+    <g font-size="20" fill="#9FB2D3" text-anchor="middle">
+      <text x="70" y="845">0.1 W</text><text x="258" y="845">1</text><text x="446" y="845">10</text>
+      <text x="634" y="845">100</text><text x="822" y="845">1000</text><text x="1000" y="845">10 kW</text>
+    </g>
+    <text id="res" x="540" y="910" font-size="36" font-weight="800" fill="#E8F1FF" text-anchor="middle"></text>
+    <text id="res2" x="540" y="958" font-size="28" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "What really happens|[when a fuse blows?]";
+CAPTIONS = [
+  {from: 0.0, to: 2.8, text: "Fuse wire heats up as I² × R"},
+  {from: 2.8, to: 6.0, text: "2× current (8 A) = 4× heat: 1.28 W"},
+  {from: 6.0, to: 8.6, text: "Short circuit: 460 A → 4,232 W in a thin wire"},
+  {from: 8.6, to: 11.2, text: "It melts in milliseconds and opens the circuit"},
+  {from: 11.2, to: 13, text: "Fuse rating must be below your cable's rating"}
+];
+SOUNDS = [{t: 2.8, freq: 700, dur: 0.05}, {t: 6.2, freq: 2400, dur: 0.05}, {t: 6.9, freq: 120, dur: 0.3, vol: 0.9}];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x=cl(x); return (1-Math.cos(Math.PI*x))/2; }
+var R = 0.02, V = 230, RH = V*V/920;   // one 920 W heater = 57.5 Ω → 4.0 A
+var TS = 6.2, TM = 6.9;                // short at 6.2 s, wire melts at 6.9 s (shown in slow motion)
+function amps(t){
+  if (t >= TM) return 0;
+  if (t >= TS) return 8 + (V/0.5 - 8)*ease((t-TS)/0.25);
+  return 4 + 4*ease((t-2.8)/0.3);
+}
+function lg(p){ return 70 + 188*(Math.log10(Math.max(p,0.1))+1); }   // 0.1 W .. 10 kW over 940 px
+function wireCol(p){ return p > 1000 ? '#FFF3C4' : p > 1 ? '#FF7A2E' : p > 0.2 ? '#C2410C' : '#6B7280'; }
+var POS = 0;
+function frame(t){
+  var I = amps(t), P = I*I*R, melted = t >= TM;
+  // switch closes at 2.8 s
+  var sa = (1 - ease((t-2.6)/0.3))*35*Math.PI/180;
+  $('sw').setAttribute('x2', (980 + 45*Math.sin(sa)).toFixed(1)); $('sw').setAttribute('y2', (205 - 45*Math.cos(sa)).toFixed(1));
+  var h2on = t >= 2.8 && t < TS, h1on = t < TS;   // short across the supply: heaters get ~0 V
+  $('h1').setAttribute('fill', h1on ? '#E2552B' : '#3B4D75'); $('h2').setAttribute('fill', h2on ? '#E2552B' : '#3B4D75');
+  // fuse wire
+  var gap = melted ? 18 + 30*ease((t-TM)/0.5) : 0;
+  $('fw1').setAttribute('d', 'M390 120 Q465 '+(melted?132:120)+' '+(540-gap)+' 120');
+  $('fw2').setAttribute('d', 'M'+(540+gap)+' 120 Q615 '+(melted?132:120)+' 690 120');
+  var c = melted ? '#6B7280' : wireCol(P);
+  $('fw1').setAttribute('stroke', c); $('fw2').setAttribute('stroke', c);
+  $('glow').setAttribute('opacity', melted ? 0 : (P > 1000 ? 0.7 : P > 1 ? 0.25 : P > 0.2 ? 0.08 : 0).toFixed(2));
+  var af = t >= TM ? Math.max(0, 1 - (t-TM)/0.6) : 0;
+  $('arc').setAttribute('opacity', af.toFixed(2)); $('arc').setAttribute('r', (10 + 70*(1-af)).toFixed(1));
+  $('slow').textContent = (t >= TS && t < TM + 1.5) ? 'slow motion: real melt takes milliseconds' : '';
+  // short circuit bar
+  $('short').setAttribute('opacity', t >= TS - 0.15 ? 1 : 0);
+  $('sp1').setAttribute('r', (t >= TS && !melted) ? (8 + 10*Math.abs(Math.sin(t*40))).toFixed(1) : 0);
+  // charges flow (speed grows with current)
+  POS = 0; for (var k=0;k<Math.round(t*30);k++){ var ik = amps(k/30); POS += ik > 0 ? 2 + 3*Math.log10(1+ik) : 0; }
+  var g = '';
+  for (var n=0;n<10;n++){ var x = 130 + ((n*60 + POS*4) % 600); if (x < 330 || x > 750 || true) {
+      if (x < 320 || x > 760) g += '<circle cx="'+x.toFixed(1)+'" cy="120" r="8"/>'; }
+    var xb = 960 - ((n*80 + POS*4) % 820); g += '<circle cx="'+xb.toFixed(1)+'" cy="520" r="8"/>'; }
+  $('dots').innerHTML = I > 0 ? g : '';
+  $('dots').setAttribute('fill', P > 1000 ? '#F97316' : '#1EB4FF');
+  $('amps').textContent = I.toFixed(I < 100 ? 1 : 0)+' A'; $('amps').setAttribute('fill', I > 100 ? '#F97316' : '#1EB4FF');
+  if (t < TS) $('il').textContent = 'I = 230 V ÷ '+(t < 2.8 ? '57.5' : '28.8')+' Ω = '+I.toFixed(1)+' A';
+  else $('il').textContent = 'I = 230 V ÷ 0.5 Ω (wiring) = 460 A';
+  var Pshow = melted ? 4232 : P;
+  $('pl').textContent = melted ? 'Wire melted → I = 0 A, circuit open' : 'P = '+I.toFixed(I<100?1:0)+'² × 0.02 = '+(P<10?P.toFixed(2):P.toFixed(0))+' W';
+  $('bar').setAttribute('width', Math.max(28, lg(Pshow)-70).toFixed(1));
+  if (t < 2.8){ $('res').textContent = 'One heater: 4 A → 0.32 W, just warm'; $('res2').textContent = 'A 5 A fuse runs at 4 A all day'; }
+  else if (t < TS){ $('res').textContent = '2× current → 4× heat (I²)'; $('res2').textContent = '8 A is 1.6× the rating: hot, blows only slowly'; }
+  else if (t < 10.6){ $('res').textContent = '460 A → '+(460*460*R).toFixed(0)+' W → '+(460*460/16).toFixed(0)+'× more heat'; $('res2').textContent = 'The thin wire melts first and protects the cable'; }
+  else { $('res').textContent = 'The fuse is the weakest link on purpose'; $('res2').textContent = 'Lab tip: never replace it with a higher rating'; }
+}
+</script>
