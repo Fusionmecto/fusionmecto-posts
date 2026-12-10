@@ -12,7 +12,9 @@
       "caption": "Pulley system explained ⚙️ Lift 100 kg with only 25 kg of pull\n\nCount the ropes holding the moving block: here n = 4, so each rope carries ¼ of the load.\nPull = 981 N ÷ 4 = 245 N (≈25 kg). The catch: you pull 2 m of rope to lift the load 0.5 m. Work stays the same (491 J).\nViva tip: ideal MA = number of supporting ropes. Real pulleys lose ~5% per wheel, so expect ~300 N.\n\nEngineering in 15 seconds · Part #5. Follow for part #6 🔁\n👇 Comment: how many ropes would you need to lift 100 kg with 10 kg of pull?\n\n#pulley #mechanicalengineering #engineeringstudents #engineeringin15seconds #fusionmecto",
       "part": 5,
       "animation": "animations/day-006-1.html",
-      "video": "videos/day-006-1.mp4"
+      "video": "videos/day-006-1.mp4",
+      "buffer_post_id": "6b1b113a299f10b829ee1c1d",
+      "due_at_berlin": "2026-12-11T03:30:00+01:00"
     },
     {
       "slot": "13:00",
@@ -23,7 +25,9 @@
       "caption": "Obstacle avoiding robot 🤖 Why a fast robot still crashes\n\nStopping distance = v·t + v²/2a. With 0.06 s sensor delay and 2 m/s² braking:\n0.5 m/s → 3 + 6 = 9 cm ✓   1.0 m/s → 6 + 25 = 31 cm ✗ (crash with a 20 cm limit).\nDouble the speed = 3.4× the stopping distance, because of v².\nProject tip: set your ultrasonic brake limit above v·t + v²/2a plus a margin, or slow down.\n\nEngineering in 15 seconds · Part #6. Follow for part #7 🔁\n👇 Comment: at 2 m/s, what brake distance would you set?\n\n#obstacleavoidingrobot #arduino #robotics #engineeringin15seconds #fusionmecto",
       "part": 6,
       "animation": "animations/day-006-2.html",
-      "video": "videos/day-006-2.mp4"
+      "video": "videos/day-006-2.mp4",
+      "buffer_post_id": "6b1b113a299f10b829ee1c1e",
+      "due_at_berlin": "2026-12-11T08:30:00+01:00"
     },
     {
       "slot": "18:00",
@@ -34,7 +38,9 @@
       "caption": "Artificial neuron explained 🧠 How 1 neuron makes a decision\n\nz = w₁·x₁ + w₂·x₂ + b, then out = 1 ÷ (1 + e^−z). Above 0.5 → ON.\nAC example: 0.5×34 °C + 3×(person) − 18 = +2 → out 0.88 → ON. Nobody in the room → −1 → 0.27 → OFF.\nInterview tip: training a network only means tuning the weights (w) and bias (b) from data.\n\nEngineering in 15 seconds · Part #7. Follow for part #8 🔁\n👇 Comment: with nobody in the room, at what temperature does this AC turn on?\n\n#neuralnetwork #machinelearning #artificialintelligence #engineeringin15seconds #fusionmecto",
       "part": 7,
       "animation": "animations/day-006-3.html",
-      "video": "videos/day-006-3.mp4"
+      "video": "videos/day-006-3.mp4",
+      "buffer_post_id": "6b1b113b299f10b829ee1c1f",
+      "due_at_berlin": "2026-12-11T13:30:00+01:00"
     },
     {
       "slot": "21:00",
@@ -45,7 +51,9 @@
       "caption": "How a fuse works ⚡ What really happens when it blows\n\nHeat in the fuse wire = I² × R. With R = 0.02 Ω: 4 A → 0.32 W, 8 A → 1.28 W (2× current = 4× heat).\nShort circuit: 230 V ÷ 0.5 Ω = 460 A → 4,232 W in a thin wire → it melts in milliseconds and opens the circuit.\nLab tip: the fuse rating must be below your cable's rating. Never replace a blown fuse with a bigger one.\n\nEngineering in 15 seconds · Part #8. Follow for part #9 🔁\n👇 Comment: why does a fuse wire use a low melting point metal?\n\n#fuse #electronics #electricalengineering #engineeringin15seconds #fusionmecto",
       "part": 8,
       "animation": "animations/day-006-4.html",
-      "video": "videos/day-006-4.mp4"
+      "video": "videos/day-006-4.mp4",
+      "buffer_post_id": "6b1b113bca5a90a286ca1a1c",
+      "due_at_berlin": "2026-12-11T16:30:00+01:00"
     }
   ]
 }
