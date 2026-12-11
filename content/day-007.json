@@ -1,0 +1,55 @@
+{
+  "day": 7,
+  "date_ist": "2026-12-12",
+  "series": "Engineering in 15 seconds",
+  "reels": [
+    {
+      "slot": "08:00",
+      "pillar": "Robotics",
+      "topic": "Differential drive turning",
+      "format": "Formula comes alive",
+      "hook": "How does a 2-wheel robot turn?",
+      "caption": "Differential drive robot explained 🤖 How a 2-wheel robot turns\n\nNo steering: only two wheel speeds. R = (L/2) × (vR + vL) ÷ (vR − vL).\nL = 15 cm, vL = 0.2 m/s, vR = 0.4 m/s → R = 7.5 × 0.6 ÷ 0.2 = 22.5 cm (turns left).\nvR = vL → straight. vR = −vL → spins on the spot (R = 0).\nProject tip: for smooth turns on your Arduino robot, change the PWM of one motor, don't stop it.\n\nEngineering in 15 seconds · Part #9. Follow for part #10 🔁\n👇 Comment: vL = 0.3, vR = 0.4 m/s → what is R?\n\n#differentialdrive #robotics #arduinorobot #engineeringin15seconds #fusionmecto",
+      "part": 9,
+      "animation": "animations/day-007-1.html",
+      "video": "videos/day-007-1.mp4",
+      "due_at_berlin": "2026-12-12T03:30:00+01:00"
+    },
+    {
+      "slot": "13:00",
+      "pillar": "AI & machine learning",
+      "topic": "How a neural network learns (gradient descent)",
+      "format": "Live experiment",
+      "hook": "How does an AI actually learn?",
+      "caption": "Gradient descent explained 🧠 How an AI actually learns\n\nRule: w ← w − η × slope of the error. Steep slope = big step, flat = tiny step.\nFitting y = w·x to (1,3), (2,6), (3,9) with η = 0.05: error 42 → 0.001 in 9 steps, w → 2.99 (true 3).\nInterview tip: training a neural network = this same rule applied to millions or billions of weights.\n\nEngineering in 15 seconds · Part #10. Follow for part #11 🔁\n👇 Comment: what happens if the learning rate is 0.25 instead of 0.05?\n\n#gradientdescent #machinelearning #neuralnetwork #engineeringin15seconds #fusionmecto",
+      "part": 10,
+      "animation": "animations/day-007-2.html",
+      "video": "videos/day-007-2.mp4",
+      "due_at_berlin": "2026-12-12T08:30:00+01:00"
+    },
+    {
+      "slot": "18:00",
+      "pillar": "Electronics & Arduino",
+      "topic": "Capacitor charging (RC time)",
+      "format": "Live experiment",
+      "hook": "How fast does a capacitor charge?",
+      "caption": "RC time constant explained ⚡ How fast a capacitor charges\n\nτ = R × C = 10 kΩ × 100 µF = 1 second.\nVc = 5(1 − e^(−t/τ)): after 1τ only 3.16 V (63%), after 5τ = 5 s it is 4.97 V (99%) → counts as full.\nCurrent is highest at the start: 5 V ÷ 10 kΩ = 0.5 mA, then it drops to almost zero.\nLab tip: use 5 × R × C as the 'fully charged' time for delays and button debounce circuits.\n\nEngineering in 15 seconds · Part #11. Follow for part #12 🔁\n👇 Comment: with 47 kΩ instead of 10 kΩ, how long until it is full?\n\n#capacitor #rccircuit #electronics #engineeringin15seconds #fusionmecto",
+      "part": 11,
+      "animation": "animations/day-007-3.html",
+      "video": "videos/day-007-3.mp4",
+      "due_at_berlin": "2026-12-12T13:30:00+01:00"
+    },
+    {
+      "slot": "21:00",
+      "pillar": "Mechanical & machines",
+      "topic": "Why bearings reduce friction",
+      "format": "Side by side",
+      "hook": "Why does every motor need bearings?",
+      "caption": "Ball bearing vs plain bearing ⚙️ Why every motor needs bearings\n\nF = μ × N. With 100 kg (981 N) on the shaft: oiled sleeve μ ≈ 0.1 → 98 N, ball bearing μ ≈ 0.0015 → 1.5 N. That is 67× less.\nHeat P = F × v: Ø20 mm shaft at 1000 rpm (1.05 m/s) → 103 W vs 1.5 W.\nViva tip: rolling friction is much smaller than sliding friction, so bearings save energy and stop shafts from overheating and seizing.\n\nEngineering in 15 seconds · Part #12. Follow for part #13 🔁\n👇 Comment: where is the bearing in a ceiling fan?\n\n#bearings #mechanicalengineering #engineeringstudents #engineeringin15seconds #fusionmecto",
+      "part": 12,
+      "animation": "animations/day-007-4.html",
+      "video": "videos/day-007-4.mp4",
+      "due_at_berlin": "2026-12-12T16:30:00+01:00"
+    }
+  ]
+}

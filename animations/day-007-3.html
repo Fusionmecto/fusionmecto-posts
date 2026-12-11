@@ -1,0 +1,106 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <!-- circuit -->
+    <rect x="30" y="10" width="1020" height="410" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g fill="none" stroke="#3B4D75" stroke-width="7" stroke-linecap="round">
+      <path d="M140 170 L140 90 L300 90"/>
+      <path d="M380 90 L470 90"/>
+      <path d="M650 90 L860 90 L860 200"/>
+      <path d="M860 260 L860 360 L140 360 L140 240"/>
+    </g>
+    <path id="flow" fill="none" stroke="#1EB4FF" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 36"
+          d="M140 170 L140 90 L300 90 L380 90 L470 90 L650 90 L860 90 L860 200 M860 260 L860 360 L140 360 L140 240"/>
+    <!-- battery -->
+    <line x1="100" y1="185" x2="180" y2="185" stroke="#E8F1FF" stroke-width="7"/>
+    <line x1="118" y1="222" x2="162" y2="222" stroke="#E8F1FF" stroke-width="11"/>
+    <text x="200" y="215" font-size="32" font-weight="800" fill="#E8F1FF">5 V</text>
+    <!-- switch -->
+    <circle cx="300" cy="90" r="9" fill="#E8F1FF"/><circle cx="380" cy="90" r="9" fill="#E8F1FF"/>
+    <line id="sw" x1="300" y1="90" x2="375" y2="45" stroke="#E8F1FF" stroke-width="7" stroke-linecap="round"/>
+    <!-- resistor -->
+    <polyline points="470,90 485,65 515,115 545,65 575,115 605,65 635,115 650,90" fill="none" stroke="#F97316" stroke-width="7" stroke-linejoin="round"/>
+    <text x="560" y="160" font-size="32" font-weight="800" fill="#F97316" text-anchor="middle">R = 10 kΩ</text>
+    <!-- capacitor -->
+    <rect x="800" y="192" width="120" height="10" fill="#E8F1FF"/>
+    <rect x="800" y="258" width="120" height="10" fill="#E8F1FF"/>
+    <g id="charges" font-size="22" font-weight="800" text-anchor="middle"></g>
+    <text x="945" y="238" font-size="30" font-weight="800" fill="#1EB4FF">C</text>
+    <text x="945" y="300" font-size="24" fill="#9FB2D3">100 µF</text>
+    <!-- meter -->
+    <rect x="560" y="200" width="200" height="110" rx="16" fill="#04091C" stroke="#1EB4FF" stroke-width="3"/>
+    <text id="vm" x="660" y="268" font-size="44" font-weight="800" fill="#1EB4FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text x="660" y="296" font-size="20" fill="#9FB2D3" text-anchor="middle">voltage on C</text>
+    <text id="ia" x="420" y="400" font-size="26" fill="#9FB2D3" text-anchor="middle"></text>
+
+    <!-- graph -->
+    <rect x="30" y="435" width="1020" height="330" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <line x1="120" y1="735" x2="1010" y2="735" stroke="#3B4D75" stroke-width="3"/>
+    <line x1="120" y1="735" x2="120" y2="455" stroke="#3B4D75" stroke-width="3"/>
+    <line x1="120" y1="475" x2="1010" y2="475" stroke="#22C55E" stroke-width="2" stroke-dasharray="8 8" opacity=".6"/>
+    <text x="108" y="483" font-size="22" fill="#22C55E" text-anchor="end">5 V</text>
+    <text x="108" y="741" font-size="22" fill="#5B6E96" text-anchor="end">0</text>
+    <g id="ticks" font-size="22" fill="#5B6E96" text-anchor="middle"></g>
+    <path id="curve" fill="none" stroke="#1EB4FF" stroke-width="6" stroke-linejoin="round"/>
+    <g id="marks"></g>
+    <circle id="dot" r="10" fill="#E8F1FF"/>
+
+    <!-- readout -->
+    <rect x="30" y="780" width="1020" height="210" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="540" y="838" font-size="40" font-weight="800" fill="#E8F1FF" text-anchor="middle">τ = R × C = 10 kΩ × 100 µF = 1.0 s</text>
+    <text id="calc" x="540" y="900" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="res" x="540" y="960" font-size="34" font-weight="800" fill="#1EB4FF" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "How fast does a|[capacitor charge?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "τ = R × C = 10 kΩ × 100 µF = 1 second"},
+  {from: 3.0, to: 5.8, text: "After 1τ it is only at 63% (3.16 V)"},
+  {from: 5.8, to: 9.5, text: "After 5τ = 5 s: 99% → counts as full"},
+  {from: 9.5, to: 13, text: "With 47 kΩ, how long to full? 👇"}
+];
+var TS = 0.3, R = 10000, C = 100e-6, TAU = R*C, V = 5;
+SOUNDS = [{t: 0.28, freq: 300, dur: 0.06, vol: 0.8}, {t: TS+1, freq: 1600, dur: 0.07}, {t: TS+5, freq: 2000, dur: 0.1}];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function gx(s){ return 120 + s/5.5*880; }
+function gy(v){ return 735 - v/5*260; }
+(function(){ var h=''; for (var s = 1; s <= 5; s++) h += '<text x="'+gx(s)+'" y="762">'+s+' s</text>'; document.getElementById('ticks').innerHTML = h; })();
+function vc(tc){ return tc <= 0 ? 0 : V*(1 - Math.exp(-tc/TAU)); }
+function frame(t){
+  // switch closes during the first 0.3 s
+  var a = cl(t/TS), ang = (1-a)*31;
+  $('sw').setAttribute('x2', (300 + 80*Math.cos(ang*Math.PI/180)).toFixed(1)); $('sw').setAttribute('y2', (90 - 80*Math.sin(ang*Math.PI/180)).toFixed(1));
+  var tc = Math.min(Math.max(0, t - TS), 5.5), v = vc(tc), i = (V - v)/R;        // real time
+  // current flow: dash offset grows by ∫ I dt (speed ∝ current)
+  var q = tc > 0 ? TAU*(1 - Math.exp(-tc/TAU)) : 0;                               // ∫ e^(-t/τ) dt
+  $('flow').setAttribute('stroke-dashoffset', (-q*420).toFixed(1));
+  $('flow').setAttribute('opacity', t < TS ? 0 : (0.25 + 0.75*i/(V/R)).toFixed(2));
+  $('vm').textContent = v.toFixed(2)+' V';
+  $('ia').textContent = t < TS ? 'switch closing…' : 'I = (5 − '+v.toFixed(2)+') ÷ 10 kΩ = '+(i*1000).toFixed(3)+' mA';
+  var n = Math.round(v/V*6), ch = '';
+  for (var k = 0; k < n; k++){ var x = 815 + k*18; ch += '<text x="'+x+'" y="186" fill="#F97316">+</text><text x="'+x+'" y="290" fill="#1EB4FF">−</text>'; }
+  $('charges').innerHTML = ch;
+  // graph
+  var d = 'M'+gx(0)+' '+gy(0);
+  for (var s = 0; s <= tc + 1e-9; s += 0.05) d += ' L'+gx(s).toFixed(1)+' '+gy(vc(s)).toFixed(1);
+  d += ' L'+gx(tc).toFixed(1)+' '+gy(v).toFixed(1);
+  $('curve').setAttribute('d', d);
+  $('dot').setAttribute('cx', gx(tc).toFixed(1)); $('dot').setAttribute('cy', gy(v).toFixed(1));
+  var m = '';
+  [[1,'#F97316'],[5,'#22C55E']].forEach(function(p){
+    if (tc >= p[0]){ var vv = vc(p[0]), x = gx(p[0]), y = gy(vv);
+      m += '<line x1="'+x+'" y1="735" x2="'+x+'" y2="'+y.toFixed(1)+'" stroke="'+p[1]+'" stroke-width="3" stroke-dasharray="6 6"/>';
+      m += '<circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="11" fill="'+p[1]+'"/>';
+      var lab = p[0]+'τ: '+vv.toFixed(2)+' V ('+(100*vv/V).toFixed(0)+'%)';
+      m += '<text x="'+(p[0] === 1 ? x+20 : x-20)+'" y="'+(p[0] === 1 ? y+45 : y+50).toFixed(1)+'" font-size="28" font-weight="800" fill="'+p[1]+'" text-anchor="'+(p[0] === 1 ? 'start' : 'end')+'">'+lab+'</text>';
+    } });
+  $('marks').innerHTML = m;
+  $('calc').textContent = 'Vc = 5(1 − e^(−'+tc.toFixed(2)+'/1)) = '+v.toFixed(2)+' V';
+  if (t < TS + 1) $('res').textContent = 'Charging… current is highest at the start';
+  else if (t < 5.8) $('res').textContent = '1τ = 63% · 3τ = 95% · 5τ = 99%';
+  else if (t < 9.5) $('res').textContent = 'Rule: "full" after 5τ = 5 × R × C';
+  else $('res').textContent = 'Same rule sets Arduino debounce & delay circuits';
+}
+</script>
