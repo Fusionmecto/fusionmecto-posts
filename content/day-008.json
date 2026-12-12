@@ -1,0 +1,55 @@
+{
+  "day": 8,
+  "date_ist": "2026-12-13",
+  "series": "Engineering in 15 seconds",
+  "reels": [
+    {
+      "slot": "08:00",
+      "pillar": "AI & machine learning",
+      "topic": "Training vs testing data",
+      "format": "Side by side",
+      "hook": "Is 99% accuracy really good?",
+      "caption": "Training vs testing data explained 🧠 Is 99% accuracy really good?\n\nOnly if it is measured on TEST data the model has never seen.\nSplit 100 samples → 80 train + 20 test. Train: 79 ÷ 80 = 98.75%. Test: 17 ÷ 20 = 85%.\nA 13.75-point gap means the model memorised the homework instead of learning.\nProject/viva tip: always report the test score, and never let test data leak into training.\n\nEngineering in 15 seconds · Part #13. Follow for part #14 🔁\n👇 Comment: train 95%, test 94%. Good model or not?\n\n#machinelearning #traintestsplit #artificialintelligence #engineeringin15seconds #fusionmecto",
+      "part": 13,
+      "animation": "animations/day-008-1.html",
+      "video": "videos/day-008-1.mp4",
+      "due_at_berlin": "2026-12-13T03:30:00+01:00"
+    },
+    {
+      "slot": "13:00",
+      "pillar": "Electronics & Arduino",
+      "topic": "How a diode blocks current",
+      "format": "Inside view (X-ray)",
+      "hook": "Why does a diode block one way?",
+      "caption": "How a diode works ⚡ Why it blocks current one way\n\nForward: it conducts after about 0.7 V (silicon). I = (5 − 0.7) ÷ 1 kΩ = 4.3 mA.\nReversed: the depletion zone gets wider and the current drops to almost 0 (only nA leak).\nProject tip: a 1N4007 in series protects your Arduino project from a reversed battery. It costs you 0.7 V.\n\nEngineering in 15 seconds · Part #14. Follow for part #15 🔁\n👇 Comment: with a 9 V battery and 1 kΩ, what is the forward current?\n\n#diode #electronics #arduino #engineeringin15seconds #fusionmecto",
+      "part": 14,
+      "animation": "animations/day-008-2.html",
+      "video": "videos/day-008-2.mp4",
+      "due_at_berlin": "2026-12-13T08:30:00+01:00"
+    },
+    {
+      "slot": "18:00",
+      "pillar": "Mechanical & machines",
+      "topic": "Belt vs chain drive",
+      "format": "What happens if…?",
+      "hook": "Belt or chain: which one slips?",
+      "caption": "Belt drive vs chain drive ⚙️ Which one slips?\n\nIdeal output: n2 = n1 × D1 ÷ D2 = 1200 × 100 ÷ 200 = 600 rpm.\nBelt under heavy load slips about 3%: 1200 × 0.5 × 0.97 = 582 rpm. Chain (18T → 36T): exactly 600 rpm.\nIf the machine jams, the belt slips and saves the motor; a chain drive stalls the motor or breaks a link.\nViva tip: chain = positive drive (exact ratio, high torque). Belt = quiet, cheap, built-in overload protection.\n\nEngineering in 15 seconds · Part #15. Follow for part #16 🔁\n👇 Comment: why does a car engine timing system use a toothed belt or chain, not a flat belt?\n\n#beltdrive #chaindrive #mechanicalengineering #engineeringin15seconds #fusionmecto",
+      "part": 15,
+      "animation": "animations/day-008-3.html",
+      "video": "videos/day-008-3.mp4",
+      "due_at_berlin": "2026-12-13T13:30:00+01:00"
+    },
+    {
+      "slot": "21:00",
+      "pillar": "Robotics",
+      "topic": "Wheel encoders counting distance",
+      "format": "Inside view (X-ray)",
+      "hook": "How does a robot know how far it went?",
+      "caption": "Wheel encoder explained 🤖 How a robot knows how far it went\n\nA slotted disc on the wheel breaks an IR beam: every slot = 1 tick.\nDistance per tick = π × D ÷ slots = π × 65 mm ÷ 20 = 10.21 mm.\n98 ticks × 10.21 mm = 1.00 m.\nProject tip: count ticks with an Arduino interrupt (attachInterrupt), not in loop(), or you will miss ticks. Wheel slip still adds error (odometry drift).\n\nEngineering in 15 seconds · Part #16. Follow for part #17 🔁\n👇 Comment: same 65 mm wheel with 40 slots. How many mm per tick?\n\n#encoder #robotics #arduinorobot #engineeringin15seconds #fusionmecto",
+      "part": 16,
+      "animation": "animations/day-008-4.html",
+      "video": "videos/day-008-4.mp4",
+      "due_at_berlin": "2026-12-13T16:30:00+01:00"
+    }
+  ]
+}

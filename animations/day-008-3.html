@@ -1,0 +1,122 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="spokes">
+      <line x1="0" y1="-1" x2="0" y2="1" stroke="#E8F1FF" stroke-width="0.08"/>
+      <line x1="-1" y1="0" x2="1" y2="0" stroke="#E8F1FF" stroke-width="0.08"/>
+    </g>
+  </defs>
+  <g font-family="Inter">
+    <!-- BELT drive -->
+    <rect x="30" y="10" width="1020" height="370" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="56" font-size="32" font-weight="800" fill="#1EB4FF">BELT · Ø100 → Ø200 mm</text>
+    <text x="60" y="350" font-size="24" fill="#9FB2D3">motor 1200 rpm</text>
+    <path id="belt" fill="none" stroke="#1EB4FF" stroke-width="12" stroke-dasharray="26 14"/>
+    <g id="bp1"><circle r="55" fill="#101F45" stroke="#E8F1FF" stroke-width="5"/></g>
+    <g id="bp2"><circle r="110" fill="#101F45" stroke="#E8F1FF" stroke-width="5"/></g>
+    <text id="brpm" x="1020" y="56" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <text id="bslip" x="1020" y="350" font-size="28" font-weight="800" fill="#F97316" text-anchor="end"></text>
+
+    <!-- CHAIN drive -->
+    <rect x="30" y="395" width="1020" height="370" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="441" font-size="32" font-weight="800" fill="#F97316">CHAIN · 18T → 36T</text>
+    <text id="cmot" x="60" y="735" font-size="24" fill="#9FB2D3">motor 1200 rpm</text>
+    <path id="chain" fill="none" stroke="#F97316" stroke-width="14" stroke-dasharray="9 9"/>
+    <g id="cp1"><circle r="55" fill="#101F45" stroke="#E8F1FF" stroke-width="5"/></g>
+    <g id="cp2"><circle r="110" fill="#101F45" stroke="#E8F1FF" stroke-width="5"/></g>
+    <text id="crpm" x="1020" y="441" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <text id="cslip" x="1020" y="735" font-size="28" font-weight="800" fill="#22C55E" text-anchor="end"></text>
+
+    <!-- load weights -->
+    <g id="loadB"></g><g id="loadC"></g>
+
+    <!-- readout -->
+    <rect x="30" y="780" width="1020" height="210" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="f1" x="540" y="838" font-size="36" font-weight="800" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="f2" x="540" y="900" font-size="36" font-weight="800" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="res" x="540" y="960" font-size="34" font-weight="800" fill="#1EB4FF" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Belt or chain:|[which one slips?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.5, text: "Ideal: 1200 × 100/200 = 600 rpm for both"},
+  {from: 3.5, to: 7.5, text: "Heavy load: belt slips 3% → 582 rpm"},
+  {from: 7.5, to: 10.5, text: "Jam: belt slips, motor safe. Chain stalls it"},
+  {from: 10.5, to: 13, text: "Which drive is in your bike? Why? 👇"}
+];
+var TL = 3.5, TJ = 8.0;
+SOUNDS = [{t: 0.05, freq: 400, dur: 0.08, vol: 0.6}, {t: TL, freq: 250, dur: 0.15, vol: 0.9}, {t: TJ, freq: 180, dur: 0.25, vol: 0.9}];
+var VIS = 0.5/1200;                    // shown slowed down: 1200 rpm -> 0.5 rev/s
+var A1 = [190, 195], A2 = [720, 195];  // belt pulley centres
+var C1 = [190, 580], C2 = [720, 580];  // chain sprocket centres
+var R1 = 55, R2 = 110;
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x = cl(x); return x*x*(3-2*x); }
+function slip(t){                      // belt slip fraction
+  if (t < TL) return 0.01;
+  if (t < TJ) return 0.01 + 0.02*ease((t-TL)/0.6);
+  return 0.03 + 0.97*ease((t-TJ)/0.5);
+}
+function revs(t, f){ var s = 0, dt = 0.01; for (var u = 0; u < t; u += dt) s += f(u)*dt; return s; }
+function loop(c1, c2){ // open belt around two circles (external tangents)
+  var dx = c2[0]-c1[0], d = Math.abs(dx), a = Math.asin((R2-R1)/d);
+  var p1t = [c1[0] - R1*Math.sin(a), c1[1] - R1*Math.cos(a)], p2t = [c2[0] - R2*Math.sin(a), c2[1] - R2*Math.cos(a)];
+  var p1b = [c1[0] - R1*Math.sin(a), c1[1] + R1*Math.cos(a)], p2b = [c2[0] - R2*Math.sin(a), c2[1] + R2*Math.cos(a)];
+  return 'M'+p1t[0].toFixed(1)+' '+p1t[1].toFixed(1)+' L'+p2t[0].toFixed(1)+' '+p2t[1].toFixed(1)+
+    ' A'+R2+' '+R2+' 0 1 1 '+p2b[0].toFixed(1)+' '+p2b[1].toFixed(1)+
+    ' L'+p1b[0].toFixed(1)+' '+p1b[1].toFixed(1)+' A'+R1+' '+R1+' 0 0 1 '+p1t[0].toFixed(1)+' '+p1t[1].toFixed(1);
+}
+(function(){
+  $('belt').setAttribute('d', loop(A1, A2)); $('chain').setAttribute('d', loop(C1, C2));
+  function wheel(id, r, teeth){
+    var g = document.getElementById(id), h = g.innerHTML;
+    if (teeth){ for (var k = 0; k < teeth; k++){ var an = k*2*Math.PI/teeth;
+      h += '<circle cx="'+(r*Math.cos(an)).toFixed(1)+'" cy="'+(r*Math.sin(an)).toFixed(1)+'" r="6" fill="#E8F1FF"/>'; } }
+    h += '<line x1="'+(-r*0.85)+'" y1="0" x2="'+(r*0.85)+'" y2="0" stroke="#E8F1FF" stroke-width="7"/>';
+    h += '<line x1="0" y1="'+(-r*0.85)+'" x2="0" y2="'+(r*0.85)+'" stroke="#E8F1FF" stroke-width="7"/>';
+    h += '<circle r="'+(r*0.85)+'" cx="0" cy="0" fill="none" stroke="#3B4D75" stroke-width="3"/>';
+    h += '<circle r="12" fill="#1EB4FF"/>';
+    g.innerHTML = h;
+  }
+  wheel('bp1', R1, 0); wheel('bp2', R2, 0); wheel('cp1', R1, 18); wheel('cp2', R2, 36);
+})();
+function frame(t){
+  var m = revs(t, function(){ return 1; }) * 1200 * VIS * 360;                 // motor angle (deg, shown slowed)
+  var bOut = revs(t, function(u){ return 0.5*(1 - slip(u)); }) * 1200 * VIS * 360;
+  var cm = revs(t, function(u){ return u < TJ ? 1 : 1 - ease((u-TJ)/0.3); }) * 1200 * VIS * 360;  // chain motor stalls at the jam
+  var cOut = cm * 0.5;
+  $('bp1').setAttribute('transform', 'translate('+A1+') rotate('+(m%360).toFixed(2)+')');
+  $('bp2').setAttribute('transform', 'translate('+A2+') rotate('+(bOut%360).toFixed(2)+')');
+  $('cp1').setAttribute('transform', 'translate('+C1+') rotate('+(cm%360).toFixed(2)+')');
+  $('cp2').setAttribute('transform', 'translate('+C2+') rotate('+(cOut%360).toFixed(2)+')');
+  var rimDist = m/360 * 2*Math.PI*R1;          // belt/chain move with the driver
+  $('belt').setAttribute('stroke-dashoffset', (-rimDist).toFixed(1));
+  $('chain').setAttribute('stroke-dashoffset', (-(cm/360 * 2*Math.PI*R1)).toFixed(1));
+  var s = slip(t), nb = 600*(1 - s);
+  $('brpm').textContent = 'out ' + nb.toFixed(0) + ' rpm';
+  var nc = t < TJ ? 600 : 600*(1 - ease((t-TJ)/0.3));
+  $('crpm').textContent = 'out ' + nc.toFixed(0) + ' rpm';
+  $('bslip').textContent = 'slip ' + (100*s).toFixed(0) + '%';
+  $('cslip').textContent = t < TJ ? 'slip 0% (teeth lock)' : 'motor stalls ⚠';
+  $('cmot').textContent = t < TJ ? 'motor 1200 rpm' : 'motor stalled: 0 rpm, high current';
+  $('cslip').setAttribute('fill', t < TJ ? '#22C55E' : '#EF4444');
+  // load blocks hanging on the output shafts
+  var lb = t < TL ? 1 : (t < TJ ? 2 : 3), drop = t >= TL ? ease((t-TL)/0.4) : 0;
+  function blk(cx, cy){
+    var hh = 40 + 30*(lb-1);
+    var txt = lb === 1 ? 'light' : (lb === 2 ? 'HEAVY' : 'JAMMED');
+    var col = lb === 3 ? '#EF4444' : '#5B6E96';
+    return '<rect x="'+(cx+150)+'" y="'+(cy-50)+'" width="120" height="'+(hh)+'" rx="10" fill="'+col+'" opacity="'+(0.6+0.4*drop)+'"/>' +
+      '<text x="'+(cx+210)+'" y="'+(cy-50+hh/2+9)+'" font-size="24" font-weight="800" fill="#E8F1FF" text-anchor="middle">'+txt+'</text>';
+  }
+  $('loadB').innerHTML = blk(A2[0], A2[1]); $('loadC').innerHTML = blk(C2[0], C2[1]);
+  $('f1').textContent = 'Belt:  1200 × 100/200 × (1−' + s.toFixed(2) + ') = ' + nb.toFixed(0);
+  $('f2').textContent = t < TJ ? 'Chain: 1200 × 18/36 = 600 rpm (exact)' : 'Chain: jammed → motor stalls, 0 rpm';
+  if (t < TL) $('res').textContent = 'Light load: belt already creeps ~1%';
+  else if (t < TJ) $('res').textContent = 'More load → more belt slip, chain stays exact';
+  else if (t < 10.5) $('res').textContent = 'Belt slip = free overload protection';
+  else $('res').textContent = 'Chain: exact timing · Belt: quiet + safe';
+}
+</script>

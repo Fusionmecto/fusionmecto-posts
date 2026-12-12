@@ -1,0 +1,107 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <!-- two data boxes side by side -->
+    <rect x="30" y="10" width="610" height="370" rx="22" fill="#0B1A3D" stroke="#1EB4FF" stroke-width="3"/>
+    <text x="60" y="58" font-size="34" font-weight="800" fill="#1EB4FF">TRAIN 80% · homework</text>
+    <text id="trc" x="610" y="358" font-size="30" font-weight="800" fill="#E8F1FF" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <rect x="660" y="10" width="390" height="370" rx="22" fill="#0B1A3D" stroke="#F97316" stroke-width="3"/>
+    <text x="690" y="58" font-size="34" font-weight="800" fill="#F97316">TEST 20% · exam</text>
+    <text id="tec" x="1020" y="358" font-size="30" font-weight="800" fill="#E8F1FF" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <g id="dots"></g>
+
+    <!-- accuracy graph -->
+    <rect x="30" y="400" width="1020" height="360" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="446" font-size="28" font-weight="800" fill="#9FB2D3">accuracy while training</text>
+    <text id="ep" x="420" y="446" font-size="28" font-weight="800" fill="#9FB2D3" text-anchor="start" font-family="DejaVu Sans Mono"></text>
+    <line x1="130" y1="725" x2="1000" y2="725" stroke="#3B4D75" stroke-width="3"/>
+    <line x1="130" y1="725" x2="130" y2="470" stroke="#3B4D75" stroke-width="3"/>
+    <g font-size="22" fill="#5B6E96" text-anchor="end">
+      <text x="118" y="731">40%</text><text x="118" y="604">70%</text><text x="118" y="481">100%</text>
+    </g>
+    <line x1="130" y1="598" x2="1000" y2="598" stroke="#1A2B52" stroke-width="2" stroke-dasharray="6 8"/>
+    <path id="ctr" fill="none" stroke="#1EB4FF" stroke-width="6" stroke-linejoin="round"/>
+    <path id="cte" fill="none" stroke="#F97316" stroke-width="6" stroke-linejoin="round"/>
+    <text id="ltr" font-size="30" font-weight="800" fill="#1EB4FF"></text>
+    <text id="lte" font-size="30" font-weight="800" fill="#F97316"></text>
+    <g id="gap"></g>
+
+    <!-- readout -->
+    <rect x="30" y="780" width="1020" height="210" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="540" y="838" font-size="40" font-weight="800" fill="#E8F1FF" text-anchor="middle">Accuracy = correct ÷ total</text>
+    <text id="calc" x="540" y="900" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="res" x="540" y="960" font-size="34" font-weight="800" fill="#1EB4FF" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Is 99% accuracy|[really good?]";
+CAPTIONS = [
+  {from: 0.0, to: 2.4, text: "Split the data first: 80% train, 20% test"},
+  {from: 2.4, to: 6.5, text: "Only the TEST score is honest: unseen data"},
+  {from: 6.5, to: 10.0, text: "Train 99% but test 85% → it memorised"},
+  {from: 10.0, to: 13, text: "Which score goes in your report? 👇"}
+];
+var SPLIT = 1.6, T0 = 1.8, T1 = 7.0, EPOCHS = 20;
+SOUNDS = [{t: 0.1, freq: 500, dur: 0.06, vol: 0.6}, {t: SPLIT, freq: 1400, dur: 0.07}, {t: T1, freq: 2000, dur: 0.1}, {t: 7.6, freq: 900, dur: 0.12}];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x = cl(x); return x*x*(3-2*x); }
+function rnd(k){ var s = Math.sin(k*127.1 + 311.7)*43758.5453; return s - Math.floor(s); }
+// correct answers after e epochs (deterministic curves)
+function trainC(e){ return Math.round(40 + 39*(1-Math.exp(-e/4.5))/(1-Math.exp(-EPOCHS/4.5))); }   // 40 -> 79 of 80
+function testC(e){ return Math.round(10 + 7*(1-Math.exp(-e/3))/(1-Math.exp(-EPOCHS/3))); }         // 10 -> 17 of 20
+function gx(e){ return 130 + e/EPOCHS*840; }
+function gy(p){ return 725 - (p-40)/60*250; }
+// target dot positions
+var POS = [];
+for (var i = 0; i < 100; i++){
+  if (i < 80){ var c = i % 10, r = Math.floor(i/10); POS.push([80 + c*55, 100 + r*30]); }
+  else { var j = i-80, c2 = j % 5, r2 = Math.floor(j/5); POS.push([730 + c2*62, 120 + r2*50]); }
+}
+// order the 100 cards are shuffled into the boxes
+var ORDER = []; for (var i = 0; i < 100; i++) ORDER.push(i);
+ORDER.sort(function(a,b){ return rnd(a) - rnd(b); });
+function frame(t){
+  var e = t < T0 ? 0 : Math.min(EPOCHS, (t-T0)/(T1-T0)*EPOCHS), ei = Math.floor(e);
+  var tc = trainC(ei), sc = testC(ei), trained = t >= T0;
+  // dots fly from a mixed pile into the two boxes
+  var h = '';
+  for (var k = 0; k < 100; k++){
+    var i = ORDER[k], a = ease((t - k*0.01)/(SPLIT-0.9));
+    var sx = 540 + (rnd(i+7)-0.5)*300, sy = 190 + (rnd(i+3)-0.5)*200;
+    var x = sx + (POS[i][0]-sx)*a, y = sy + (POS[i][1]-sy)*a;
+    var col = i < 80 ? '#1EB4FF' : '#F97316', rr = i < 80 ? 10 : 15;
+    if (trained){ var idx = i < 80 ? i : i-80; var ok = i < 80 ? idx < tc : idx < sc; col = ok ? '#22C55E' : '#EF4444'; }
+    h += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rr+'" fill="'+col+'"/>';
+  }
+  $('dots').innerHTML = h;
+  $('trc').textContent = trained ? tc+'/80 = '+(100*tc/80).toFixed(2)+'%' : '80 cards';
+  $('tec').textContent = trained ? sc+'/20 = '+(100*sc/20).toFixed(0)+'%' : '20 cards';
+  $('ep').textContent = 'epoch ' + ei + '/' + EPOCHS;
+  // curves
+  var d1 = '', d2 = '';
+  for (var q = 0; q <= ei; q++){
+    d1 += (q ? ' L' : 'M') + gx(q).toFixed(1) + ' ' + gy(100*trainC(q)/80).toFixed(1);
+    d2 += (q ? ' L' : 'M') + gx(q).toFixed(1) + ' ' + gy(100*testC(q)/20).toFixed(1);
+  }
+  $('ctr').setAttribute('d', trained ? d1 : ''); $('cte').setAttribute('d', trained ? d2 : '');
+  var ptr = 100*tc/80, pte = 100*sc/20;
+  $('ltr').setAttribute('x', Math.min(gx(ei)+14, 890)); $('ltr').setAttribute('y', gy(ptr)-14);
+  $('lte').setAttribute('x', Math.min(gx(ei)+14, 890)); $('lte').setAttribute('y', gy(pte)+38);
+  $('ltr').textContent = trained ? ptr.toFixed(2)+'%' : ''; $('lte').textContent = trained ? pte.toFixed(0)+'%' : '';
+  var g = '';
+  if (t >= 7.6){
+    var x = gx(EPOCHS) - 30, y1 = gy(100*79/80), y2 = gy(85);
+    g = '<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="#E8F1FF" stroke-width="4"/>' +
+        '<text x="840" y="'+(y2+48)+'" font-size="30" font-weight="800" fill="#E8F1FF" text-anchor="end">gap 13.75 points</text>';
+  }
+  $('gap').innerHTML = g;
+  if (!trained){ $('calc').textContent = '100 cards → 80 train + 20 test'; $('res').textContent = 'The model never sees the 20 test cards'; }
+  else {
+    $('calc').textContent = 'Train ' + tc + '÷80 = ' + ptr.toFixed(2) + '%   Test ' + sc + '÷20 = ' + pte.toFixed(0) + '%';
+    if (t < 6.5) $('res').textContent = 'Training… report the TEST score';
+    else if (t < 10) $('res').textContent = '98.75% − 85% = 13.75 points: memorising';
+    else $('res').textContent = 'Never train on test data (data leakage)';
+  }
+}
+</script>

@@ -1,0 +1,103 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <!-- robot driving on a 1 m track -->
+    <rect x="30" y="10" width="1020" height="290" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <line x1="60" y1="220" x2="1020" y2="220" stroke="#3B4D75" stroke-width="5"/>
+    <g id="ruler" font-size="22" fill="#5B6E96" text-anchor="middle"></g>
+    <g id="robot">
+      <rect x="-70" y="-95" width="140" height="62" rx="14" fill="#1A2B52" stroke="#1EB4FF" stroke-width="4"/>
+      <rect x="-40" y="-118" width="60" height="26" rx="6" fill="#1EB4FF"/>
+      <circle cx="40" cy="-105" r="7" fill="#F97316"/>
+      <g id="wheel"><circle r="33" fill="#101F45" stroke="#E8F1FF" stroke-width="5"/>
+        <line x1="-26" y1="0" x2="26" y2="0" stroke="#E8F1FF" stroke-width="5"/><line x1="0" y1="-26" x2="0" y2="26" stroke="#E8F1FF" stroke-width="5"/></g>
+    </g>
+    <text id="dist" x="1020" y="60" font-size="40" font-weight="800" fill="#E8F1FF" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <text x="60" y="60" font-size="28" font-weight="800" fill="#9FB2D3">wheel Ø 65 mm</text>
+
+    <!-- X-ray of the encoder -->
+    <rect x="30" y="320" width="1020" height="440" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="364" font-size="28" font-weight="800" fill="#9FB2D3">inside: 20-slot encoder disc</text>
+    <g id="disc" transform="translate(250 560)"></g>
+    <!-- IR LED (behind) and sensor at the top slot position -->
+    <rect x="232" y="390" width="36" height="22" rx="5" fill="#F97316"/>
+    <text x="200" y="406" font-size="20" fill="#F97316" text-anchor="end">IR LED</text>
+    <line id="beam" x1="250" y1="412" x2="250" y2="470" stroke="#F97316" stroke-width="10" stroke-linecap="round"/>
+    <rect id="sens" x="232" y="470" width="36" height="16" rx="4" fill="#1EB4FF" opacity="0"/>
+    <!-- scope -->
+    <rect x="500" y="400" width="520" height="220" rx="14" fill="#04091C" stroke="#1EB4FF" stroke-width="3"/>
+    <text x="520" y="432" font-size="22" fill="#9FB2D3">sensor signal</text>
+    <path id="sig" fill="none" stroke="#1EB4FF" stroke-width="5" stroke-linejoin="round"/>
+    <text x="760" y="680" font-size="34" font-weight="800" fill="#9FB2D3" text-anchor="middle">ticks counted</text>
+    <text id="ticks" x="760" y="735" font-size="56" font-weight="800" fill="#1EB4FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+
+    <!-- readout -->
+    <rect x="30" y="780" width="1020" height="210" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="540" y="838" font-size="38" font-weight="800" fill="#E8F1FF" text-anchor="middle">per tick = π × 65 ÷ 20 = 10.21 mm</text>
+    <text id="calc" x="540" y="900" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="res" x="540" y="960" font-size="34" font-weight="800" fill="#1EB4FF" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "How does a robot|[know how far it went?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "It counts slots: distance = ticks × 10.21 mm"},
+  {from: 3.0, to: 9.6, text: "20 slots per turn, 1 turn = π × 65 = 204 mm"},
+  {from: 9.6, to: 11.3, text: "98 ticks × 10.21 mm = 1.00 m ✔"},
+  {from: 11.3, to: 13, text: "Same wheel, 40 slots: mm per tick? 👇"}
+];
+var D = 65, SLOTS = 20, TICK = Math.PI*D/SLOTS, TEND = 9.5, TOTAL = 98*TICK, X0 = 100, PXM = 860/1000;
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function xmm(t){ return TOTAL*Math.min(t, TEND)/TEND; }       // constant speed 105 mm/s, starts at frame 1
+function ticksAt(x){ return Math.floor(x/TICK + 1e-9); }
+function lightAt(x){ var ph = (x/TICK) % 1; return ph < 0.5 ? 1 : 0; }   // slot = first half of each pitch
+SOUNDS = [];
+for (var k = 1; k <= 98; k++){ var tk = k*TICK/TOTAL*TEND; if (k % 2 === 0 || k === 98) SOUNDS.push({t: tk, freq: k === 98 ? 2000 : 2600, dur: k === 98 ? 0.12 : 0.02, vol: k === 98 ? 0.5 : 0.18}); }
+(function(){
+  var h = '';
+  for (var c = 0; c <= 10; c++){ var x = X0 + c*100*PXM;
+    h += '<line x1="'+x+'" y1="220" x2="'+x+'" y2="'+(c % 5 ? 236 : 246)+'" stroke="#5B6E96" stroke-width="3"/>';
+    if (c % 5 === 0) h += '<text x="'+x+'" y="276">'+(c === 0 ? '0' : (c === 5 ? '0.5 m' : '1 m'))+'</text>'; }
+  document.getElementById('ruler').innerHTML = h;
+  var d = '<circle r="150" fill="#101F45" stroke="#E8F1FF" stroke-width="5"/>';
+  for (var s = 0; s < SLOTS; s++){
+    var a0 = s*2*Math.PI/SLOTS, a1 = a0 + Math.PI/SLOTS;   // slot spans half a pitch
+    var r1 = 110, r2 = 140;
+    d += '<path d="M'+(r1*Math.sin(a0)).toFixed(1)+' '+(-r1*Math.cos(a0)).toFixed(1)+' L'+(r2*Math.sin(a0)).toFixed(1)+' '+(-r2*Math.cos(a0)).toFixed(1)+
+      ' A'+r2+' '+r2+' 0 0 1 '+(r2*Math.sin(a1)).toFixed(1)+' '+(-r2*Math.cos(a1)).toFixed(1)+' L'+(r1*Math.sin(a1)).toFixed(1)+' '+(-r1*Math.cos(a1)).toFixed(1)+
+      ' A'+r1+' '+r1+' 0 0 0 '+(r1*Math.sin(a0)).toFixed(1)+' '+(-r1*Math.cos(a0)).toFixed(1)+'Z" fill="#04091C"/>';
+  }
+  d += '<circle r="16" fill="#1EB4FF"/>';
+  document.getElementById('disc').innerHTML = d;
+})();
+function frame(t){
+  var x = xmm(t), n = ticksAt(x), on = lightAt(x);
+  // robot + wheel (wheel turns x / (π D) revolutions)
+  var rx = X0 + x*PXM;
+  $('robot').setAttribute('transform', 'translate('+rx.toFixed(1)+' 187)');
+  var ang = x/(Math.PI*D)*360;
+  $('wheel').setAttribute('transform', 'rotate('+ang.toFixed(2)+')');
+  // disc turns with the wheel; slot s passes the top position. Rotate backwards so slot 0 starts aligned.
+  $('disc').setAttribute('transform', 'translate(250 560) rotate('+(-ang + 360/SLOTS/2*0).toFixed(2)+')');
+  $('beam').setAttribute('opacity', on ? 1 : 0.12);
+  $('beam').setAttribute('y2', on ? 470 : 432);
+  $('sens').setAttribute('opacity', on ? 1 : 0.35);
+  $('dist').textContent = (x/1000).toFixed(3) + ' m';
+  // scope: last 1.2 s of signal
+  var d = '', W = 480, span = 1.2;
+  for (var i = 0; i <= 240; i++){
+    var tt = t - span + span*i/240, v = tt < 0 ? 0 : lightAt(xmm(tt));
+    if (tt >= TEND) v = lightAt(xmm(TEND));
+    var px = 520 + W*i/240, py = v ? 470 : 590;
+    d += (i ? ' L' : 'M') + px.toFixed(1) + ' ' + py;
+  }
+  $('sig').setAttribute('d', d);
+  $('ticks').textContent = n;
+  $('calc').textContent = n + ' ticks × 10.21 mm = ' + (n*TICK).toFixed(0) + ' mm';
+  if (t < 3) $('res').textContent = 'Light through a slot = 1 tick';
+  else if (t < TEND) $('res').textContent = 'Arduino counts ticks with an interrupt';
+  else if (t < 11.3) $('res').textContent = 'Stop at 98 ticks → 1 metre';
+  else $('res').textContent = 'Wheel slip = error (odometry drift)';
+}
+</script>
