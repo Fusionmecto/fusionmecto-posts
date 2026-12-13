@@ -33,7 +33,7 @@ computed live, a practical tip for labs/projects, a common mistake, or a viva/in
    fix anything overlapping, cut off, unreadable or physically wrong, then render again.
 5. Commit and push `content/`, `animations/` and `videos/` to main.
 6. With Buffer `create_post` (schedulingType automatic, mode customScheduled, metadata.instagram
-   {type "reel", shouldShareToFeed true}) schedule the 4 reels on the India date being posted, at the 4 slots,
+   {type "reel", shouldShareToFeed true, isAiGenerated true}, so Instagram shows its "AI info" label) schedule the 4 reels on the India date being posted, at the 4 slots,
    dueAt written in the Buffer account's time zone (Europe/Berlin; convert with zoneinfo), never in the past.
    Asset: {"video": {"url": "https://raw.githubusercontent.com/Fusionmecto/fusionmecto-posts/main/videos/day-NNN-K.mp4"}}.
 7. Update `state.json`: next_day + 1, series_part + 4, pillar_offset = (pillar_offset + 1) % 4. Commit and push.
