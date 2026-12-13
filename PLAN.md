@@ -46,7 +46,7 @@ Battery mAh: how long will it last? · Buck converter idea · Why 3.3 V vs 5 V m
 How a phone charger negotiates fast charging · Op-amp as an amplifier · 555 timer blinking · Interrupts vs polling · ESP32 sending data over Wi-Fi
 
 ### Mechanical & machines
-Lever and moment · Pulley system lifting a load · Why bearings reduce friction · Belt vs chain drive · Four-stroke engine cycle ·
+Why a bolt loosens by itself (vibration) · What happens if a motor has no bearing · Lever and moment · Pulley system lifting a load · Why bearings reduce friction · Belt vs chain drive · Four-stroke engine cycle ·
 Crank–slider turning motion into rotation · Cam and follower · Hydraulic press (Pascal's law) · Pneumatic cylinder · Spring stiffness (Hooke's law) ·
 Stress and strain: why beams bend · Centre of gravity and tipping · Flywheel storing energy · Differential in a car turning a corner · Clutch engaging ·
 Brake disc and pads · Screw jack lifting a car · Torque wrench · Heat expansion in railway tracks · CNC cutting path ·
@@ -54,7 +54,7 @@ Brake disc and pads · Screw jack lifting a car · Torque wrench · Heat expansi
 Refrigerator cycle · Car suspension and damping · Bicycle stability · Vibration and resonance · Gear ratio and torque (done on day 3: only a new angle)
 
 ### Robotics
-Sense–think–act loop (done on day 4: only a new angle) · Line follower robot · Obstacle-avoiding robot · Differential drive turning · Wheel encoders counting distance ·
+Why a robot overshoots the line (no PID) · Why a robot can't stop instantly (braking distance) · Same PWM on both motors, but the robot drives in a curve · Sense–think–act loop (done on day 4: only a new angle) · Line follower robot · Obstacle-avoiding robot · Differential drive turning · Wheel encoders counting distance ·
 Robot arm joints and degrees of freedom · Gripper types · Forward kinematics of a 2-link arm · Inverse kinematics: reaching a point · Servo vs stepper vs DC for robots ·
 PID keeping a robot on the line · Balancing robot (inverted pendulum) · Robot vacuum mapping a room · SLAM in simple words · LiDAR scanning ·
 Drone motor directions and yaw · How a quadcopter hovers · Legged robot gait · Humanoid balance (centre of mass) · Industrial robot pick-and-place cycle time ·
@@ -62,7 +62,7 @@ Conveyor + sensor sorting by colour · Collaborative robots and safety stop · P
 Mars rover rocker-bogie · Soft robots · Swarm robots · Exoskeletons · Warehouse robots
 
 ### AI & machine learning
-AI vs ML vs DL really means · One artificial neuron deciding · How a neural network learns (gradient descent) · Training vs testing data · Overfitting shown with dots ·
+Why 99% accuracy can be useless (1% fraud, model says "no fraud" always) · 100% training score = red flag (overfitting) · Precision vs recall: why a cancer test must not miss · AI vs ML vs DL really means · One artificial neuron deciding · How a neural network learns (gradient descent) · Training vs testing data · Overfitting shown with dots ·
 Linear regression line fitting · Classification boundary · K-means clustering points · Decision tree splitting · Confusion matrix in 15 s ·
 How a CNN sees edges · Face detection boxes · Object detection on a road · How a chatbot predicts the next word · Tokens and context window ·
 Recommendation systems (why YouTube knows you) · Reinforcement learning: robot learns by reward · AI on a microcontroller (TinyML) · Predictive maintenance from vibration data · Anomaly detection in sensor data ·
