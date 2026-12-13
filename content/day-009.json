@@ -1,0 +1,55 @@
+{
+ "day": 9,
+ "date_ist": "2026-12-14",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "pillar": "Electronics & Arduino",
+   "topic": "Transistor as a switch",
+   "format": "Live experiment",
+   "hook": "Why can't Arduino run a motor?",
+   "part": 17,
+   "animation": "animations/day-009-1.html",
+   "video": "videos/day-009-1.mp4",
+   "due_at_berlin": "2026-12-14T03:30:00+01:00",
+   "caption": "Transistor as a switch ⚡ Why can't Arduino run a motor?\n\nAn Arduino pin gives max 20 mA (40 mA absolute max). A small DC motor needs about 300 mA.\nTIP120: Ib = (5 − 1.4 V) ÷ 1 kΩ = 3.6 mA → β × Ib = 1000 × 3.6 mA = 3.6 A, so 300 mA is easy (fully ON).\nWith 47 kΩ: Ib = 0.077 mA → only 77 mA can flow → the motor crawls.\nProject tip: never wire a motor straight to a pin. Use a transistor or MOSFET, plus a flyback diode across the motor.\n\nEngineering in 15 seconds · Part #17. Follow for part #18 🔁\n👇 With 10 kΩ, is it enough for 300 mA? Comment YES or NO\n\n#transistor #arduino #electronics #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "13:00",
+   "pillar": "Mechanical & machines",
+   "topic": "Why a bolt loosens by itself (vibration)",
+   "format": "Slow motion",
+   "hook": "Why does a tight bolt loosen by itself?",
+   "part": 18,
+   "animation": "animations/day-009-2.html",
+   "video": "videos/day-009-2.mp4",
+   "due_at_berlin": "2026-12-14T08:30:00+01:00",
+   "caption": "Why bolts loosen by themselves ⚙️ Vibration self-loosening\n\nWhen the joint slips sideways, the friction is used up in that direction, so almost nothing stops the nut from turning.\nThe thread slope always pushes it loose: T = F × p ÷ 2π = 20 kN × 1.5 mm ÷ 2π = 4.8 N·m (M10 bolt).\nIn a vibration (Junker) test, an unsecured bolt can lose most of its clamping force in a few hundred cycles.\nViva/project tip: tighten to the right preload so the joint cannot slip, and use thread-locker or wedge-lock washers. Spring washers barely help. A paint mark shows loosening at a glance.\n\nEngineering in 15 seconds · Part #18. Follow for part #19 🔁\n👇 Which loosens first: Fine or Coarse thread? Comment F or C\n\n#boltloosening #mechanicalengineering #machinedesign #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "18:00",
+   "pillar": "Robotics",
+   "topic": "Why a robot overshoots the line (no PID)",
+   "format": "Side by side",
+   "hook": "Why does your robot zig-zag on the line?",
+   "part": 19,
+   "animation": "animations/day-009-3.html",
+   "video": "videos/day-009-3.mp4",
+   "due_at_berlin": "2026-12-14T13:30:00+01:00",
+   "caption": "Line follower PID explained 🤖 Why your robot zig-zags\n\nOn/off steering (if-else) always turns at full rate, so the robot is still turning when it crosses the line → overshoot. With sensor delay every swing gets bigger.\nPD steering: turn = Kp·e + Kd·de/dt = 0.53·e + 0.24·de/dt (e in cm). It steers less as it gets close → no overshoot.\nSimulation, same robot at 0.3 m/s with 20 ms delay: on/off swings past ±4 cm and loses the line after about 6 s. PD settles to 0 cm in under 2 s.\nProject tip: raise Kp until it starts to wobble, then add Kd to calm it.\n\nEngineering in 15 seconds · Part #19. Follow for part #20 🔁\n👇 Does your robot use on/off (A) or PID (B)? Comment A or B\n\n#pidcontrol #linefollower #robotics #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "21:00",
+   "pillar": "AI & machine learning",
+   "topic": "Why 99% accuracy can be useless (fraud)",
+   "format": "Live experiment",
+   "hook": "Can an accurate AI miss every fraud?",
+   "part": 20,
+   "animation": "animations/day-009-4.html",
+   "video": "videos/day-009-4.mp4",
+   "due_at_berlin": "2026-12-14T16:30:00+01:00",
+   "caption": "Accuracy vs recall explained 🧠 Can an accurate AI miss every fraud?\n\n1000 payments, 10 are fraud. A lazy model that always says \"not fraud\" is right 990 times → 99% accuracy, but recall = 0 ÷ 10 = 0%.\nA real model flags 15 payments and catches 8 frauds: accuracy (8 + 983) ÷ 1000 = 99.1%, recall 8 ÷ 10 = 80%, precision 8 ÷ 15 = 53%.\nInterview tip: for rare events (fraud, machine faults, disease) report recall and precision, not only accuracy.\n\nEngineering in 15 seconds · Part #20. Follow for part #21 🔁\n👇 Cancer test: what matters more, Accuracy or Recall? Comment A or R\n\n#machinelearning #precisionrecall #datascience #engineeringin15seconds #fusionmecto"
+  }
+ ]
+}
