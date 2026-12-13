@@ -1,0 +1,55 @@
+{
+ "day": 10,
+ "date_ist": "2026-12-15",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "pillar": "Mechanical & machines",
+   "topic": "Heat expansion in railway tracks",
+   "format": "What happens if…?",
+   "hook": "What if railway tracks had no gaps?",
+   "part": 21,
+   "animation": "animations/day-010-1.html",
+   "video": "videos/day-010-1.mp4",
+   "due_at_berlin": "2026-12-15T03:30:00+01:00",
+   "caption": "Thermal expansion of rails ⚙️ What if railway tracks had no gaps?\n\nSteel grows: ΔL = α × L × ΔT = 12×10⁻⁶ × 13 m × 40 °C = 6.2 mm per rail. An 8 mm gap closes to 1.8 mm.\nWith no gap and locked ends, the stress builds instead: σ = E × α × ΔT = 210 GPa × 12×10⁻⁶ × 40 = 101 MPa → the track can buckle sideways (a \"sun kink\").\nLong welded rails have no gaps: they are laid at a chosen neutral temperature and held by heavy sleepers and ballast.\nViva tip: the same formula sizes expansion joints in bridges, pipelines and concrete slabs.\n\nEngineering in 15 seconds · Part #21. Follow for part #22 🔁\n👇 Which needs a bigger gap: rail laid in Winter or in Summer? Comment W or S\n\n#thermalexpansion #railway #mechanicalengineering #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "13:00",
+   "pillar": "Robotics",
+   "topic": "Same PWM on both motors, but the robot drives in a curve",
+   "format": "Live experiment",
+   "hook": "Same PWM both sides, so why does it curve?",
+   "part": 22,
+   "animation": "animations/day-010-2.html",
+   "video": "videos/day-010-2.mp4",
+   "due_at_berlin": "2026-12-15T08:30:00+01:00",
+   "caption": "Why robots don't drive straight 🤖 Same PWM, different motors\n\nNo two DC motors are equal. Right motor 5% weaker: vL = 0.300 m/s, vR = 0.285 m/s, wheel track 15 cm.\nTurn radius R = (L/2) × (vL + vR) ÷ (vL − vR) = 7.5 cm × 0.585 ÷ 0.015 = 2.93 m.\nAfter 2 m the robot is 66 cm off the straight line.\nProject tip: read both wheel encoders and correct the PWM: PWM_R += Kp × (ticksL − ticksR). Same ticks on both sides = straight.\n\nEngineering in 15 seconds · Part #22. Follow for part #23 🔁\n👇 Comment YES if your robot does this too\n\n#robotics #arduinorobot #encoder #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "18:00",
+   "pillar": "AI & machine learning",
+   "topic": "100% training score = red flag (overfitting)",
+   "format": "Side by side",
+   "hook": "Perfect on training… so why does it fail?",
+   "part": 23,
+   "animation": "animations/day-010-3.html",
+   "video": "videos/day-010-3.mp4",
+   "due_at_berlin": "2026-12-15T13:30:00+01:00",
+   "caption": "Overfitting explained 🧠 Perfect on training, bad on new data\n\nA 7th-order curve passes through all 8 training points: training error 0.00. On 3 new test points its error is 2.66.\nA simple straight line has training error 0.56 but test error only 0.30, about 9× better on new data.\nThe curve memorised the noise instead of learning the trend.\nInterview tip: overfitting = train score much better than test score. Fix it with a simpler model, more data, or regularisation.\n\nEngineering in 15 seconds · Part #23. Follow for part #24 🔁\n👇 Train 99%, test 70%: Overfit or Underfit? Comment O or U\n\n#machinelearning #overfitting #datascience #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "21:00",
+   "pillar": "Electronics & Arduino",
+   "topic": "Relay clicking a lamp on (flyback diode)",
+   "format": "What happens if…?",
+   "hook": "Why does a relay need a diode?",
+   "part": 24,
+   "animation": "animations/day-010-4.html",
+   "video": "videos/day-010-4.mp4",
+   "due_at_berlin": "2026-12-15T16:30:00+01:00",
+   "caption": "Relay flyback diode explained ⚡ Why does a relay need a diode?\n\nThe coil (70 Ω, about 0.1 H) carries 5 V ÷ 70 Ω = 71 mA. Switch it off in 1 µs and it tries to make V = L × di/dt = 0.1 × 0.071 ÷ 0.000001 = 7,100 V. A 40 V transistor breaks down long before that.\nA diode across the coil (stripe to +5 V) lets the current circle and die away: the transistor sees only 5 + 0.7 = 5.7 V.\nτ = L ÷ R = 0.1 H ÷ 70 Ω = 1.4 ms, so the current is gone in about 7 ms.\nProject tip: put a 1N4007 across every relay, motor and solenoid you switch with a transistor.\n\nEngineering in 15 seconds · Part #24. Follow for part #25 🔁\n👇 With the diode, does the relay release Faster or Slower? Comment F or S\n\n#relay #flybackdiode #arduino #engineeringin15seconds #fusionmecto"
+  }
+ ]
+}

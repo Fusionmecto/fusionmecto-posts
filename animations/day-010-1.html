@@ -1,0 +1,97 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8F1FF"/><stop offset="1" stop-color="#7C8DB0"/></linearGradient>
+    <clipPath id="cA"><rect x="30" y="80" width="1020" height="250"/></clipPath>
+  </defs>
+  <g font-family="Inter">
+    <!-- A: rail joint with a gap (zoomed) -->
+    <rect x="30" y="10" width="1020" height="330" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="56" font-size="30" font-weight="800" fill="#22C55E">WITH a gap · joint zoomed in</text>
+    <g id="sun" transform="translate(960 50)">
+      <circle r="22" fill="#FACC15"/>
+      <g id="rays" stroke="#FACC15" stroke-width="5" stroke-linecap="round"></g>
+    </g>
+    <text id="temp" x="900" y="62" font-size="36" font-weight="800" fill="#F97316" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <g clip-path="url(#cA)">
+      <rect id="railL" y="150" height="70" fill="url(#steel)"/>
+      <rect id="railR" y="150" height="70" fill="url(#steel)"/>
+      <rect x="30" y="220" width="1020" height="26" fill="#3B2A1A"/>
+    </g>
+    <path id="gapArrow" stroke="#22C55E" stroke-width="4" fill="none"/>
+    <text id="gapt" x="540" y="290" font-size="40" font-weight="800" fill="#22C55E" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+
+    <!-- B: no gap, top view -->
+    <rect x="30" y="360" width="1020" height="300" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="406" font-size="30" font-weight="800" fill="#EF4444">NO gap · ends locked · top view</text>
+    <g id="sleepers" fill="#5A4632"></g>
+    <path id="r1" fill="none" stroke="#C9D6EC" stroke-width="12"/>
+    <path id="r2" fill="none" stroke="#C9D6EC" stroke-width="12"/>
+    <rect x="40" y="440" width="24" height="190" fill="#9FB2D3"/><rect x="1016" y="440" width="24" height="190" fill="#9FB2D3"/>
+    <g id="kink" opacity="0">
+      <rect x="90" y="505" width="320" height="60" rx="30" fill="#EF4444"/>
+      <text x="250" y="546" font-size="30" font-weight="800" fill="#04091C" text-anchor="middle">SUN KINK ✗</text>
+    </g>
+    <text id="stress" x="540" y="645" font-size="34" font-weight="800" fill="#EF4444" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+
+    <!-- readout -->
+    <rect x="30" y="680" width="1020" height="310" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="c1" x="540" y="745" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c2" x="540" y="805" font-size="34" fill="#22C55E" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c3" x="540" y="865" font-size="34" fill="#EF4444" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c4" x="540" y="940" font-size="32" font-weight="800" fill="#1EB4FF" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "What if railway tracks|[had no gaps?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "A 13 m steel rail grows 6 mm on a hot day"},
+  {from: 3.0, to: 7.6, text: "Gap closes 8 → 1.8 mm. No gap: stress hits 100 MPa"},
+  {from: 7.6, to: 11.0, text: "Locked rail pushes sideways → it buckles"},
+  {from: 11.0, to: 13, text: "Bigger gap needed if laid in Winter or Summer? W/S 👇"}
+];
+var ALPHA = 12e-6, LRAIL = 13000, E = 210000, G0 = 8;     // 1/°C, mm, MPa, mm
+SOUNDS = [{t: 7.6, freq: 180, dur: 0.35, vol: 0.7}];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(x){ x = cl(x); return x*x*(3-2*x); }
+function temp(t){ return 10 + 40*cl(t/7); }
+(function(){
+  var h = ''; for (var x = 80; x < 1020; x += 46) h += '<rect x="' + x + '" y="455" width="20" height="160" rx="3"/>';
+  $('sleepers').innerHTML = h;
+  var r = ''; for (var k = 0; k < 8; k++){ var a = k*Math.PI/4; r += '<line x1="' + (30*Math.cos(a)).toFixed(1) + '" y1="' + (30*Math.sin(a)).toFixed(1) + '" x2="' + (40*Math.cos(a)).toFixed(1) + '" y2="' + (40*Math.sin(a)).toFixed(1) + '"/>'; }
+  $('rays').innerHTML = r;
+})();
+function frame(t){
+  var T = temp(t), dT = T - 10, dL = ALPHA*LRAIL*dT, gap = G0 - dL, sig = E*ALPHA*dT;
+  $('temp').textContent = 'rail ' + T.toFixed(0) + ' °C';
+  $('rays').setAttribute('transform', 'rotate(' + (t*40).toFixed(1) + ')');
+  // zoom: 1 mm = 12 px
+  var half = gap*12/2;
+  $('railL').setAttribute('x', 30); $('railL').setAttribute('width', (540 - half - 30).toFixed(1));
+  $('railR').setAttribute('x', (540 + half).toFixed(1)); $('railR').setAttribute('width', (1050 - 540 - half).toFixed(1));
+  $('gapArrow').setAttribute('d', 'M' + (540 - half).toFixed(1) + ' 120 L' + (540 + half).toFixed(1) + ' 120 M' + (540 - half).toFixed(1) + ' 108 L' + (540 - half).toFixed(1) + ' 132 M' + (540 + half).toFixed(1) + ' 108 L' + (540 + half).toFixed(1) + ' 132');
+  $('gapt').textContent = 'gap ' + gap.toFixed(1) + ' mm';
+  // no-gap track: sideways buckle grows after 7.6 s
+  var b = 70*ease((t - 7.6)/1.2);
+  function railPath(y0){
+    var d = '';
+    for (var x = 64; x <= 1016; x += 8){
+      var u = (x - 64)/952, off = 0;
+      if (u > 0.35 && u < 0.85){ var v = (u - 0.35)/0.5; off = b*Math.sin(Math.PI*v)*Math.sin(Math.PI*v) * (v < 0.5 ? 1 : 1) - b*0.35*Math.sin(2*Math.PI*v); }
+      d += (d ? ' L' : 'M') + x + ' ' + (y0 - off).toFixed(1);
+    }
+    return d;
+  }
+  $('r1').setAttribute('d', railPath(490)); $('r2').setAttribute('d', railPath(580));
+  $('sleepers').setAttribute('opacity', 1);
+  $('kink').setAttribute('opacity', t >= 7.6 ? 1 : 0);
+  $('stress').textContent = 'stress = ' + sig.toFixed(0) + ' MPa';
+  $('c1').textContent = 'ΔL = α·L·ΔT = 12e-6 × 13 m × ' + dT.toFixed(0) + ' °C';
+  $('c2').textContent = 'gap: 8 − ' + dL.toFixed(2) + ' = ' + gap.toFixed(2) + ' mm ✔';
+  $('c3').textContent = 'no gap: σ = E·α·ΔT = ' + sig.toFixed(0) + ' MPa';
+  if (t < 7.6) $('c4').textContent = 'Steel can\'t grow → the force builds up';
+  else if (t < 11) $('c4').textContent = 'Welded rails: laid pre-stressed + heavy ballast';
+  else $('c4').textContent = 'Laid in Winter or Summer? Comment W or S 👇';
+}
+</script>

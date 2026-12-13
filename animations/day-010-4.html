@@ -1,0 +1,136 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="scope"><rect x="60" y="520" width="960" height="220"/></clipPath></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="470" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <!-- +5 V rail -->
+    <line x1="400" y1="50" x2="740" y2="50" stroke="#9FB2D3" stroke-width="5"/>
+    <text x="400" y="40" font-size="28" font-weight="800" fill="#9FB2D3">+5 V</text>
+    <g stroke="#3B4D75" stroke-width="6" fill="none" stroke-linecap="round">
+      <path d="M560 50 L560 90"/><path d="M560 230 L560 290"/><path d="M590 360 L590 420"/>
+      <path d="M200 340 L280 340"/><path d="M400 340 L520 340"/>
+      <path d="M560 260 L560 290 L590 304"/>
+    </g>
+    <!-- ground -->
+    <g stroke="#9FB2D3" stroke-width="5"><line x1="560" y1="422" x2="620" y2="422"/><line x1="572" y1="436" x2="608" y2="436"/><line x1="582" y1="450" x2="598" y2="450"/></g>
+    <!-- relay coil -->
+    <rect x="520" y="90" width="80" height="140" rx="10" fill="#101F45" stroke="#1EB4FF" stroke-width="4"/>
+    <path d="M560 100 C600 110 600 130 560 135 C600 140 600 160 560 165 C600 170 600 190 560 195 C600 200 600 220 560 222" fill="none" stroke="#1EB4FF" stroke-width="5"/>
+    <text x="505" y="150" font-size="24" font-weight="800" fill="#1EB4FF" text-anchor="end">coil</text>
+    <text x="505" y="180" font-size="22" fill="#9FB2D3" text-anchor="end">70 Ω · 0.1 H</text>
+    <!-- flyback diode (appears) -->
+    <g id="diode" opacity="0">
+      <path d="M560 70 L700 70 L700 110 M700 210 L700 250 L560 250" fill="none" stroke="#22C55E" stroke-width="6"/>
+      <path d="M676 190 L724 190 L700 140 Z" fill="#22C55E"/>
+      <line x1="674" y1="136" x2="726" y2="136" stroke="#22C55E" stroke-width="7"/>
+      <line x1="700" y1="110" x2="700" y2="136" stroke="#22C55E" stroke-width="6"/><line x1="700" y1="190" x2="700" y2="210" stroke="#22C55E" stroke-width="6"/>
+      <text x="740" y="170" font-size="26" font-weight="800" fill="#22C55E">1N4007</text>
+      <text x="740" y="200" font-size="20" fill="#22C55E">stripe → +5 V</text>
+    </g>
+    <!-- transistor -->
+    <circle id="tcirc" cx="560" cy="340" r="58" fill="#101F45" stroke="#E8F1FF" stroke-width="4"/>
+    <line x1="536" y1="304" x2="536" y2="376" stroke="#E8F1FF" stroke-width="7"/>
+    <line x1="520" y1="340" x2="536" y2="340" stroke="#E8F1FF" stroke-width="6"/>
+    <line x1="536" y1="322" x2="590" y2="304" stroke="#E8F1FF" stroke-width="5"/>
+    <line x1="536" y1="358" x2="590" y2="376" stroke="#E8F1FF" stroke-width="5"/>
+    <text x="625" y="300" font-size="24" font-weight="800" fill="#9FB2D3">transistor (40 V max)</text>
+    <g id="boom" opacity="0"><text x="560" y="300" font-size="40" font-weight="800" fill="#EF4444" text-anchor="middle">⚡ ✗</text></g>
+    <!-- base resistor + Arduino -->
+    <rect x="280" y="320" width="120" height="40" rx="8" fill="#1A2B52" stroke="#E8F1FF" stroke-width="4"/>
+    <text x="340" y="305" font-size="26" font-weight="800" fill="#E8F1FF" text-anchor="middle">1 kΩ</text>
+    <rect x="50" y="280" width="150" height="130" rx="14" fill="#0E5C7A" stroke="#1EB4FF" stroke-width="3"/>
+    <text x="125" y="318" font-size="24" font-weight="800" fill="#E8F1FF" text-anchor="middle">ARDUINO</text>
+    <text id="pin" x="125" y="378" font-size="30" font-weight="800" fill="#22C55E" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <!-- relay contact + lamp -->
+    <g id="lamp"><circle cx="930" cy="330" r="44" fill="#1A2B52" stroke="#FACC15" stroke-width="5"/>
+      <circle id="glow" cx="930" cy="330" r="34" fill="#FACC15"/></g>
+    <text x="930" y="410" font-size="22" fill="#9FB2D3" text-anchor="middle">12 V lamp</text>
+    <text x="930" y="440" font-size="22" fill="#9FB2D3" text-anchor="middle">(relay contact)</text>
+    <!-- current dots -->
+    <g id="dots" fill="#F97316"></g>
+
+    <!-- scope -->
+    <rect x="30" y="495" width="1020" height="265" rx="22" fill="#04091C" stroke="#1EB4FF" stroke-width="3"/>
+    <text x="60" y="530" font-size="24" fill="#9FB2D3">transistor voltage (collector)</text>
+    <line x1="60" y1="700" x2="1020" y2="700" stroke="#1A2B52" stroke-width="2"/>
+    <text x="1015" y="694" font-size="20" fill="#5B6E96" text-anchor="end">0 V</text>
+    <line x1="60" y1="545" x2="1020" y2="545" stroke="#EF4444" stroke-width="2" stroke-dasharray="10 8"/>
+    <text x="1015" y="565" font-size="20" fill="#EF4444" text-anchor="end">40 V limit (way off this scale)</text>
+    <text x="1015" y="619" font-size="20" fill="#5B6E96" text-anchor="end">5 V</text>
+    <path id="trace" fill="none" stroke="#1EB4FF" stroke-width="5" clip-path="url(#scope)"/>
+    <text id="spike" x="400" y="590" font-size="28" font-weight="800" fill="#EF4444" opacity="0">spike: 7,100 V in theory!</text>
+
+    <rect x="30" y="775" width="1020" height="215" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="c1" x="540" y="835" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c2" x="540" y="895" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c3" x="540" y="958" font-size="34" font-weight="800" fill="#EF4444" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does a relay|[need a diode?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.2, text: "Switch the coil off → huge voltage spike"},
+  {from: 3.2, to: 8.0, text: "Diode across the coil: spike clamped at 5.7 V"},
+  {from: 8.0, to: 11.0, text: "The current circles in the diode and dies in ms"},
+  {from: 11.0, to: 13, text: "With the diode, does it release Faster or Slower? 👇"}
+];
+SOUNDS = [{t: 0.8, freq: 900, dur: 0.05, vol: 0.6}, {t: 0.82, freq: 3200, dur: 0.25, vol: 0.4}, {t: 3.6, freq: 900, dur: 0.05, vol: 0.6}, {t: 5.0, freq: 900, dur: 0.05, vol: 0.6}];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function pinOn(t){ return t < 0.8 || (t >= 3.6 && t < 5.0); }
+function vc(t){            // collector voltage (V); spike shown off-scale
+  if (t < 3.2){ if (t < 0.8) return 0.2; if (t < 1.0) return 500; return 5; }
+  if (t < 3.6) return 5; if (t < 5.0) return 0.2;
+  return 5 + 0.7*Math.exp(-(t - 5.0)/0.25);   // clamp, decay (time stretched)
+}
+function Yv(v){ return v > 40 ? 480 : 700 - v*15; }
+var LOOP = [[560,90],[560,230],[560,250],[700,250],[700,70],[560,70],[560,90]];
+var MAIN = [[560,50],[560,90],[560,230],[560,290],[590,304],[590,376],[590,420]];
+function along(p, d){
+  for (var i = 0; i < p.length-1; i++){ var dx = p[i+1][0]-p[i][0], dy = p[i+1][1]-p[i][1], L = Math.hypot(dx,dy); if (d <= L) return [p[i][0]+dx*d/L, p[i][1]+dy*d/L]; d -= L; }
+  return p[p.length-1];
+}
+function plen(p){ var s=0; for (var i=0;i<p.length-1;i++) s+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]); return s; }
+function frame(t){
+  var on = pinOn(t);
+  $('pin').textContent = on ? 'HIGH' : 'LOW';
+  $('pin').setAttribute('fill', on ? '#22C55E' : '#9FB2D3');
+  $('glow').setAttribute('opacity', on ? 1 : 0.05);
+  $('diode').setAttribute('opacity', t >= 3.2 ? cl((t - 3.2)/0.3) : 0);
+  var bad = t >= 0.8 && t < 3.2;
+  $('boom').setAttribute('opacity', bad ? (t < 1.6 ? (Math.floor(t*10) % 2) : 1) : 0);
+  $('tcirc').setAttribute('stroke', bad ? '#EF4444' : '#E8F1FF');
+  $('spike').setAttribute('opacity', bad ? 1 : 0);
+  // dots: main path while ON; loop through diode after switch-off (phase 2)
+  var h = '';
+  if (on){ var L = plen(MAIN); for (var d = (t*160) % 40; d < L; d += 40){ var q = along(MAIN, d); h += '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="8"/>'; } }
+  else if (t >= 5.0 && t < 6.6){ var L2 = plen(LOOP), a = Math.exp(-(t - 5.0)/0.4); for (var d2 = (t*160) % 40; d2 < L2; d2 += 40){ var q2 = along(LOOP, d2); h += '<circle cx="'+q2[0].toFixed(1)+'" cy="'+q2[1].toFixed(1)+'" r="'+(8*a + 1).toFixed(1)+'" fill="#22C55E"/>'; } }
+  $('dots').innerHTML = h;
+  // scope trace: phase 1 window 0..3.2 s, phase 2 window 3.2..8 s (redrawn)
+  var t0 = t < 3.2 ? 0 : 3.2, t1 = t < 3.2 ? 3.2 : 8, tr = '', te = Math.min(t, t1);
+  for (var i = 0; i <= 240; i++){
+    var tt = t0 + (t1 - t0)*i/240; if (tt > te) break;
+    tr += (i ? ' L' : 'M') + (60 + 960*i/240).toFixed(1) + ' ' + Yv(vc(tt)).toFixed(1);
+  }
+  $('trace').setAttribute('d', tr);
+  $('trace').setAttribute('stroke', t < 3.2 ? '#EF4444' : '#22C55E');
+  if (t < 3.2){
+    $('c1').textContent = 'I = 5 V ÷ 70 Ω = 71 mA in the coil';
+    $('c2').textContent = 'V = L·di/dt = 0.1 H × 71 mA ÷ 1 µs';
+    $('c3').textContent = t < 0.8 ? 'Coil ON, lamp ON…' : '= 7,100 V try → transistor breaks down ✗';
+    $('c3').setAttribute('fill', t < 0.8 ? '#FACC15' : '#EF4444');
+  } else if (t < 8){
+    $('c1').textContent = 'With diode: Vc = 5 + 0.7 = 5.7 V';
+    $('c2').textContent = 'far below the 40 V limit';
+    $('c3').textContent = 'Transistor safe ✔'; $('c3').setAttribute('fill', '#22C55E');
+  } else if (t < 11){
+    $('c1').textContent = 'τ = L ÷ R = 0.1 H ÷ 70 Ω = 1.4 ms';
+    $('c2').textContent = 'current gone after 5τ ≈ 7 ms';
+    $('c3').textContent = 'Use one on every relay, motor, solenoid ✔'; $('c3').setAttribute('fill', '#22C55E');
+  } else {
+    $('c1').textContent = 'Diode ON the coil: does the relay';
+    $('c2').textContent = 'release Faster or Slower?';
+    $('c3').textContent = 'Comment F or S 👇'; $('c3').setAttribute('fill', '#1EB4FF');
+  }
+}
+</script>
