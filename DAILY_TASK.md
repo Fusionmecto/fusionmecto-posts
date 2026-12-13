@@ -9,6 +9,11 @@ Slots (Asia/Kolkata): 08:00, 13:00, 18:00, 21:00 — one reel per pillar, pillar
 USEFULNESS RULE: every reel must leave the student with something they can use: a real number, a formula
 computed live, a practical tip for labs/projects, a common mistake, or a viva/interview point.
 
+0. TWO-DAY BUFFER: keep today AND tomorrow (India dates) fully scheduled. Use Buffer list_posts (scheduled + sent)
+   for this channel to see which India dates already have their 4 reels. Make content for every missing date from
+   today up to tomorrow (India time), oldest first, one day at a time (steps 1–7 per day). Never schedule more than
+   10 posts in total for this channel (Buffer free limit) and never schedule a date twice.
+
 1. Read `state.json` (`next_day`, `series_part` = the next part number, `pillar_offset`) and LEARNINGS.md.
    Pillar order today = [Electronics & Arduino, Mechanical & machines, Robotics, AI & machine learning]
    rotated left by `pillar_offset`. For each pillar take the next unused topic from its PLAN.md backlog
