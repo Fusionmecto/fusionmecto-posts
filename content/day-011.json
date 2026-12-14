@@ -1,0 +1,55 @@
+{
+ "day": 11,
+ "date_ist": "2026-12-16",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "pillar": "Robotics",
+   "topic": "Why a robot can't stop instantly (braking distance)",
+   "format": "Side by side",
+   "hook": "Motors OFF… so why does it keep rolling?",
+   "part": 25,
+   "animation": "animations/day-011-1.html",
+   "video": "videos/day-011-1.mp4",
+   "due_at_berlin": "2026-12-16T03:30:00+01:00",
+   "caption": "Robot stopping distance explained 🤖 Motors OFF, but it keeps rolling\n\nStop distance = delay + braking: d = v·t + v²/2a.\nAt 0.5 m/s with 60 ms sensor + loop delay: coasting (a = 1 m/s²) needs 3 + 12.5 = 15.5 cm, so it hits a wall 10 cm away. Active H-bridge braking (a = 4 m/s²) needs only 3 + 3.1 = 6.1 cm.\nTwist: at 1 m/s coasting needs 56 cm. Double speed → 3.6× the distance, because of v².\nProject tip: brake actively (both motor pins HIGH or LOW on the driver) and slow down near obstacles.\n\nEngineering in 15 seconds · Part #25. Follow for part #26 🔁\n👇 Does your robot Coast or Brake? Comment A or B\n\n#robotics #arduinorobot #motordriver #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "13:00",
+   "pillar": "AI & machine learning",
+   "topic": "One wrong data point ruins linear regression (outliers)",
+   "format": "Formula comes alive",
+   "hook": "Can one typo fool an AI?",
+   "part": 26,
+   "animation": "animations/day-011-2.html",
+   "video": "videos/day-011-2.mp4",
+   "due_at_berlin": "2026-12-16T08:30:00+01:00",
+   "caption": "Linear regression outlier explained 🧠 Can one typo fool an AI?\n\n8 students: marks = 6.9 × hours + 30.5. Add one typo (85 typed as 8) and least squares gives marks = 2.3 × hours + 44.1.\nThe slope drops 3×, and the prediction for 6 hours of study falls from 72 to 58 marks.\nWhy: errors are squared, so a point 50 marks off counts as 2,500 and pulls the whole line.\nInterview tip: always plot your data first, remove typos, or use a robust loss (Huber) for real outliers.\n\nEngineering in 15 seconds · Part #26. Follow for part #27 🔁\n👇 Fix it with more epochs (A) or clean data (B)? Comment A or B\n\n#machinelearning #linearregression #datascience #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "18:00",
+   "pillar": "Electronics & Arduino",
+   "topic": "PWM dimming an LED",
+   "format": "Slow motion",
+   "hook": "Is analogWrite(128) really 2.5 V?",
+   "part": 27,
+   "animation": "animations/day-011-3.html",
+   "video": "videos/day-011-3.mp4",
+   "due_at_berlin": "2026-12-16T13:30:00+01:00",
+   "caption": "Arduino PWM explained ⚡ Is analogWrite(128) really 2.5 V?\n\nNo. Pin 9 switches 0 V ↔ 5 V 490 times a second. Period 2.04 ms, ON for 128/255 × 2.04 = 1.02 ms.\nOnly the average is 5 × 128/255 = 2.51 V, which is what a multimeter shows. With 220 Ω the LED gets 13.6 mA peaks, 6.8 mA average.\nTwist: your eye is not linear, so 50% power looks about 73% bright.\nProject tip: use a gamma table for smooth LED fades, and add an RC filter if you need a real analog voltage.\n\nEngineering in 15 seconds · Part #27. Follow for part #28 🔁\n👇 Pin 5 runs at 980 Hz. Is the LED brighter? Comment Y or N\n\n#arduino #pwm #electronics #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "21:00",
+   "pillar": "Mechanical & machines",
+   "topic": "Four-stroke engine cycle",
+   "format": "Inside view (X-ray)",
+   "hook": "Does every stroke push the piston?",
+   "part": 28,
+   "animation": "animations/day-011-4.html",
+   "video": "videos/day-011-4.mp4",
+   "due_at_berlin": "2026-12-16T16:30:00+01:00",
+   "caption": "Four-stroke engine explained ⚙️ Does every stroke push the piston?\n\nNo. Only 1 of 4 strokes makes power: intake, compression, POWER, exhaust.\n3000 rpm = 50 rev/s, so each stroke lasts 10 ms and one cycle (720°, 2 turns) takes 40 ms → 25 power strokes per second.\nFor the other 30 ms (75% of the time) the flywheel drives the piston. Without it the engine stalls on compression.\nViva tip: a 4-cylinder engine fires one cylinder every 180°, so there is always a power stroke → smoother.\n\nEngineering in 15 seconds · Part #28. Follow for part #29 🔁\n👇 Does a 1-cylinder bike vibrate more? Comment Y or N\n\n#fourstrokeengine #mechanicalengineering #automobile #engineeringin15seconds #fusionmecto"
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="620" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="grid" stroke="#1A2B52" stroke-width="2"></g>
+    <line x1="110" y1="560" x2="1010" y2="560" stroke="#9FB2D3" stroke-width="3"/>
+    <line x1="110" y1="560" x2="110" y2="40" stroke="#9FB2D3" stroke-width="3"/>
+    <text x="1010" y="605" font-size="26" font-weight="800" fill="#9FB2D3" text-anchor="end">study hours →</text>
+    <text x="60" y="60" font-size="26" font-weight="800" fill="#9FB2D3">marks</text>
+    <g id="ticks" font-size="22" fill="#9FB2D3" font-family="DejaVu Sans Mono"></g>
+    <line id="fitline" stroke="#1EB4FF" stroke-width="7" stroke-linecap="round"/>
+    <line id="goodline" stroke="#22C55E" stroke-width="4" stroke-dasharray="12 10" opacity="0"/>
+    <g id="pts"></g>
+    <circle id="bad" r="16" fill="#EF4444" stroke="#FFF" stroke-width="3"/>
+    <text id="badt" font-size="28" font-weight="800" fill="#EF4444" font-family="DejaVu Sans Mono"></text>
+    <line id="predv" stroke="#FACC15" stroke-width="3" stroke-dasharray="8 8"/>
+    <circle id="predp" r="11" fill="#FACC15"/>
+    <text id="predt" font-size="30" font-weight="800" fill="#FACC15" font-family="DejaVu Sans Mono"></text>
+
+    <rect x="30" y="650" width="1020" height="340" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="c1" x="540" y="720" font-size="36" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c2" x="540" y="790" font-size="36" fill="#1EB4FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c3" x="540" y="865" font-size="38" font-weight="800" fill="#EF4444" text-anchor="middle"></text>
+    <text id="c4" x="540" y="940" font-size="28" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Can one typo|[fool an AI?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.2, text: "Yes: one typo (85 → 8) bends the whole line"},
+  {from: 3.2, to: 7.4, text: "Slope 6.9 → 2.3 marks/hour: 3× wrong"},
+  {from: 7.4, to: 11.0, text: "Fix: plot and clean your data before training"},
+  {from: 11.0, to: 13, text: "More epochs (A) or clean data (B)? Comment 👇"}
+];
+var X = [1,2,3,4,5,6,7,8], Y = [38,43,52,57,66,70,80,85];
+function px(h){ return 110 + h*100; }
+function py(m){ return 560 - m*5; }
+SOUNDS = [{t: 0.9, freq: 1400, dur: 0.06, vol: 0.4}, {t: 2.6, freq: 220, dur: 0.2, vol: 0.6}, {t: 7.6, freq: 1200, dur: 0.1, vol: 0.4}];
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+function ease(k){ return k*k*(3 - 2*k); }
+(function(){
+  var g = '', tk = '';
+  for (var h = 1; h <= 9; h++){ g += '<line x1="' + px(h) + '" y1="40" x2="' + px(h) + '" y2="560"/>'; tk += '<text x="' + px(h) + '" y="590" text-anchor="middle">' + h + '</text>'; }
+  for (var m = 20; m <= 80; m += 20){ g += '<line x1="110" y1="' + py(m) + '" x2="1010" y2="' + py(m) + '"/>'; tk += '<text x="100" y="' + (py(m) + 8) + '" text-anchor="end">' + m + '</text>'; }
+  $('grid').innerHTML = g; $('ticks').innerHTML = tk;
+  var p = '';
+  for (var i = 0; i < 8; i++) p += '<circle id="p' + i + '" cx="' + px(X[i]) + '" cy="' + py(Y[i]) + '" r="14" fill="#E8F1FF"/>';
+  $('pts').innerHTML = p;
+})();
+function fit(xs, ys){
+  var n = xs.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (var i = 0; i < n; i++){ sx += xs[i]; sy += ys[i]; sxx += xs[i]*xs[i]; sxy += xs[i]*ys[i]; }
+  var a = (n*sxy - sx*sy)/(n*sxx - sx*sx); return [a, (sy - a*sx)/n];
+}
+function frame(t){
+  for (var i = 0; i < 8; i++) $('p' + i).setAttribute('opacity', cl((t - i*0.08)/0.15));
+  // the typo point: arrives at (8 h, 85), then drops to 8 (typo) at 0.9-2.6 s; removed at 7.6-8.6 s
+  var yb = 85 - 77*ease(cl((t - 0.9)/1.7));
+  var gone = cl((t - 7.6)/1.0);
+  var w = 1 - gone;             // weight of the bad point while it is being removed
+  var xs = X.slice(), ys = Y.slice();
+  var g0 = fit(X, Y);
+  var f;
+  if (w > 0.999) { xs.push(8); ys.push(yb); f = fit(xs, ys); }
+  else { xs.push(8); ys.push(yb); var fb = fit(xs, ys); f = [fb[0]*w + g0[0]*(1-w), fb[1]*w + g0[1]*(1-w)]; }
+  var show = cl((t - 0.5)/0.4);
+  $('fitline').setAttribute('x1', px(0.5)); $('fitline').setAttribute('y1', py(f[0]*0.5 + f[1]));
+  $('fitline').setAttribute('x2', px(0.5 + 8.5*show)); $('fitline').setAttribute('y2', py(f[0]*(0.5 + 8.5*show) + f[1]));
+  $('bad').setAttribute('cx', px(8)); $('bad').setAttribute('cy', py(yb));
+  $('bad').setAttribute('opacity', (t < 0.9 ? cl((t - 0.7)/0.2) : 1) * w);
+  $('bad').setAttribute('fill', t < 0.9 ? '#E8F1FF' : '#EF4444');
+  $('badt').setAttribute('x', px(8) - 30); $('badt').setAttribute('y', py(yb) + 10);
+  $('badt').setAttribute('text-anchor', 'end');
+  $('badt').textContent = t < 1.0 || w < 0.5 ? '' : 'typo: ' + yb.toFixed(0) + ' marks';
+  var pred = f[0]*6 + f[1];
+  $('predv').setAttribute('x1', px(6)); $('predv').setAttribute('x2', px(6));
+  $('predv').setAttribute('y1', 560); $('predv').setAttribute('y2', py(pred));
+  $('predp').setAttribute('cx', px(6)); $('predp').setAttribute('cy', py(pred));
+  $('predt').setAttribute('x', px(6) + 24); $('predt').setAttribute('y', py(pred) + 44);
+  $('predt').setAttribute('text-anchor', 'start');
+  $('predt').textContent = '6 h → ' + pred.toFixed(0);
+  $('goodline').setAttribute('x1', px(0.5)); $('goodline').setAttribute('y1', py(g0[0]*0.5 + g0[1]));
+  $('goodline').setAttribute('x2', px(9)); $('goodline').setAttribute('y2', py(g0[0]*9 + g0[1]));
+  $('goodline').setAttribute('opacity', t > 2.8 && t < 7.6 ? 0.8 : 0);
+  $('c1').textContent = 'marks = ' + f[0].toFixed(1) + ' × hours + ' + f[1].toFixed(1);
+  if (t < 7.4){
+    $('c2').textContent = 'slope ' + g0[0].toFixed(1) + ' → ' + f[0].toFixed(1) + ' marks per hour';
+    $('c3').textContent = t < 2.6 ? '' : '1 bad point of 9 → slope 3× too small';
+    $('c3').setAttribute('fill', '#EF4444');
+    $('c4').textContent = t < 2.6 ? 'least squares: every point pulls on the line' : 'green dashed = the line without the typo';
+  } else if (t < 11){
+    $('c2').textContent = 'slope back to ' + f[0].toFixed(1) + ' · 6 h → ' + pred.toFixed(0) + ' marks';
+    $('c3').textContent = 'Plot the data → fix the typo ✔';
+    $('c3').setAttribute('fill', '#22C55E');
+    $('c4').textContent = 'Squared error: 50 marks off counts as 50² = 2,500';
+  } else {
+    $('c3').textContent = 'More epochs (A) or clean data (B)? 👇';
+    $('c3').setAttribute('fill', '#1EB4FF');
+    $('c4').textContent = 'Interview tip: say "outliers + least squares"';
+  }
+}
+</script>

@@ -1,0 +1,98 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="640" rx="22" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="55" font-size="26" font-weight="800" fill="#9FB2D3">inside view · 1 cylinder · 3000 rpm</text>
+    <text id="slow" x="1020" y="55" font-size="26" font-weight="800" fill="#1EB4FF" text-anchor="end">SLOW MOTION ×90</text>
+    <!-- cylinder -->
+    <rect x="240" y="140" width="180" height="360" fill="#101F45" stroke="#9FB2D3" stroke-width="6"/>
+    <rect id="gas" x="246" y="152" width="168" height="80" fill="#1EB4FF" opacity="0.35"/>
+    <rect x="230" y="128" width="200" height="22" fill="#9FB2D3"/>
+    <!-- valves -->
+    <g id="vin"><line x1="290" y1="70" x2="290" y2="150" stroke="#1EB4FF" stroke-width="8"/><rect x="266" y="148" width="48" height="10" rx="3" fill="#1EB4FF"/></g>
+    <g id="vex"><line x1="370" y1="70" x2="370" y2="150" stroke="#9CA3AF" stroke-width="8"/><rect x="346" y="148" width="48" height="10" rx="3" fill="#9CA3AF"/></g>
+    <text x="290" y="100" font-size="20" font-weight="800" fill="#1EB4FF" text-anchor="end" dx="-14">in</text>
+    <text x="370" y="100" font-size="20" font-weight="800" fill="#9CA3AF" dx="14">ex</text>
+    <text id="spark" x="330" y="200" font-size="56" text-anchor="middle" opacity="0">⚡</text>
+    <!-- piston, rod, crank -->
+    <rect id="piston" x="248" width="164" height="70" rx="6" fill="#64748B" stroke="#E8F1FF" stroke-width="4"/>
+    <line id="rod" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="330" cy="560" r="62" fill="none" stroke="#F97316" stroke-width="5" stroke-dasharray="10 8" opacity="0.7"/>
+    <line id="crank" x1="330" y1="560" stroke="#F97316" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="330" cy="560" r="14" fill="#E8F1FF"/>
+    <text x="410" y="630" font-size="22" font-weight="800" fill="#F97316">crank + flywheel</text>
+
+    <!-- cycle ring -->
+    <g id="ring"></g>
+    <line id="ptr" x1="790" y1="330" stroke="#E8F1FF" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="790" cy="330" r="10" fill="#E8F1FF"/>
+    <text id="stroke" x="790" y="590" font-size="40" font-weight="800" text-anchor="middle"></text>
+
+    <rect x="30" y="670" width="1020" height="320" rx="28" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="c1" x="540" y="735" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c2" x="540" y="800" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="c3" x="540" y="875" font-size="36" font-weight="800" fill="#F97316" text-anchor="middle"></text>
+    <text id="c4" x="540" y="945" font-size="28" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Does every stroke|[push the piston?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.4, text: "No: only 1 of 4 strokes makes power"},
+  {from: 3.4, to: 7.4, text: "3000 rpm → each stroke lasts just 10 ms"},
+  {from: 7.4, to: 11.0, text: "The flywheel carries it through the other 3"},
+  {from: 11.0, to: 13, text: "More cylinders = smoother? Comment Y or N 👇"}
+];
+var CX = 330, CY = 560, R = 62, L = 220, DEGS = 200;   // 200 deg of crank per video second (real 18,000 deg/s → ×90)
+var SHORT = ['INTAKE', 'COMPRESS', 'POWER', 'EXHAUST'];
+var NAMES = ['INTAKE', 'COMPRESSION', 'POWER', 'EXHAUST'], COLS = ['#1EB4FF', '#A78BFA', '#F97316', '#9CA3AF'];
+SOUNDS = [];
+for (var k = 0; k < 3; k++){ var ts = (360 + 720*k)/DEGS; if (ts < 13) SOUNDS.push({t: ts, freq: 160, dur: 0.18, vol: 0.8}); }
+function $(i){ return document.getElementById(i); }
+function cl(x){ return x<0?0:x>1?1:x; }
+(function(){
+  var h = '', RC = 190;
+  for (var i = 0; i < 4; i++){
+    var a0 = (i*90 - 90)*Math.PI/180, a1 = ((i+1)*90 - 90)*Math.PI/180;
+    var x0 = 790 + RC*Math.cos(a0), y0 = 330 + RC*Math.sin(a0), x1 = 790 + RC*Math.cos(a1), y1 = 330 + RC*Math.sin(a1);
+    h += '<path id="arc' + i + '" d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + RC + ' ' + RC + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" fill="none" stroke="' + COLS[i] + '" stroke-width="34" opacity="0.35"/>';
+    var am = (i*90 + 45 - 90)*Math.PI/180;
+    h += '<text x="' + (790 + 120*Math.cos(am)).toFixed(1) + '" y="' + (338 + 120*Math.sin(am)).toFixed(1) + '" font-size="21" font-weight="800" fill="' + COLS[i] + '" text-anchor="middle">' + (i + 1) + '. ' + SHORT[i] + '</text>';
+  }
+  $('ring').innerHTML = h;
+})();
+function frame(t){
+  var th = (t*DEGS) % 720, a = th*Math.PI/180, st = Math.floor(th/180);
+  var px = CX + R*Math.sin(a), py = CY - R*Math.cos(a);
+  var pinY = CY - (R*Math.cos(a) + Math.sqrt(L*L - R*R*Math.sin(a)*Math.sin(a)));
+  $('crank').setAttribute('x2', px.toFixed(1)); $('crank').setAttribute('y2', py.toFixed(1));
+  $('rod').setAttribute('x1', px.toFixed(1)); $('rod').setAttribute('y1', py.toFixed(1));
+  $('rod').setAttribute('x2', CX); $('rod').setAttribute('y2', pinY.toFixed(1));
+  $('piston').setAttribute('y', (pinY - 35).toFixed(1));
+  $('gas').setAttribute('height', Math.max(0, pinY - 35 - 152).toFixed(1));
+  $('gas').setAttribute('fill', COLS[st]);
+  $('gas').setAttribute('opacity', st == 2 ? (0.85 - 0.5*((th - 360)/180)).toFixed(2) : 0.35);
+  $('vin').setAttribute('transform', st == 0 ? 'translate(0 ' + (22*Math.sin((th)/180*Math.PI)).toFixed(1) + ')' : '');
+  $('vex').setAttribute('transform', st == 3 ? 'translate(0 ' + (22*Math.sin((th - 540)/180*Math.PI)).toFixed(1) + ')' : '');
+  $('spark').setAttribute('opacity', th >= 355 && th < 400 ? 1 : 0);
+  for (var i = 0; i < 4; i++) $('arc' + i).setAttribute('opacity', i == st ? 1 : 0.3);
+  var pa = (th/2 - 90)*Math.PI/180;
+  $('ptr').setAttribute('x2', (790 + 160*Math.cos(pa)).toFixed(1)); $('ptr').setAttribute('y2', (330 + 160*Math.sin(pa)).toFixed(1));
+  $('stroke').textContent = NAMES[st] + (st == 2 ? ' 🔥' : '');
+  $('stroke').setAttribute('fill', COLS[st]);
+  var ms = th/18;   // 3000 rpm = 18 deg per ms
+  if (t < 7.4){
+    $('c1').textContent = 'crank ' + th.toFixed(0) + '° · real time ' + ms.toFixed(1) + ' ms';
+    $('c2').textContent = '3000 rpm = 50 rev/s → 1 stroke = 1/100 s = 10 ms';
+    $('c3').textContent = st == 2 ? 'POWER: gas pushes the piston down ✔' : 'NOT a power stroke: the crank pushes the piston';
+    $('c3').setAttribute('fill', st == 2 ? '#F97316' : '#9FB2D3');
+    $('c4').textContent = 'cycle = 720° = 2 turns = 40 ms → 25 power strokes per second';
+  } else {
+    $('c1').textContent = 'power 10 ms of every 40 ms';
+    $('c2').textContent = 'flywheel drives the other 30 ms (75%)';
+    $('c3').textContent = t < 11 ? 'No flywheel → it stalls on compression' : 'More cylinders = smoother? Comment Y or N 👇';
+    $('c3').setAttribute('fill', t < 11 ? '#EF4444' : '#1EB4FF');
+    $('c4').textContent = '4 cylinders: one fires every 180° → smooth';
+  }
+}
+</script>
