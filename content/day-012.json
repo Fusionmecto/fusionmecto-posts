@@ -14,7 +14,8 @@
    "animation": "animations/day-012-1.html",
    "video": "videos/day-012-1.mp4",
    "due_at_berlin": "2026-12-17T03:30:00+01:00",
-   "caption": "Precision vs recall explained 🧠 Fewer false alarms = a better AI test?\n\nNot always. 40 scans, 10 with cancer. Threshold 0.30: all 10 caught, 18 false alarms → precision 10 ÷ 28 = 36%, recall 100%.\nRaise it to 0.70: false alarms drop to 3 (precision 63%), but 5 cancers are missed → recall 50%.\nPrecision = TP ÷ (TP + FP): how many alarms are real. Recall = TP ÷ (TP + FN): how many real cases you catch.\nViva tip: for cancer or fraud, recall comes first. A false alarm just gets a second test.\n\nEngineering in 15 seconds · Part #29. Follow for part #30 🔁\n👇 Spam filter: Precision or Recall? Comment P or R\n\n#machinelearning #precisionrecall #artificialintelligence #engineeringin15seconds #fusionmecto"
+   "caption": "Precision vs recall explained 🧠 Fewer false alarms = a better AI test?\n\nNot always. 40 scans, 10 with cancer. Threshold 0.30: all 10 caught, 18 false alarms → precision 10 ÷ 28 = 36%, recall 100%.\nRaise it to 0.70: false alarms drop to 3 (precision 63%), but 5 cancers are missed → recall 50%.\nPrecision = TP ÷ (TP + FP): how many alarms are real. Recall = TP ÷ (TP + FN): how many real cases you catch.\nViva tip: for cancer or fraud, recall comes first. A false alarm just gets a second test.\n\nEngineering in 15 seconds · Part #29. Follow for part #30 🔁\n👇 Spam filter: Precision or Recall? Comment P or R\n\n#machinelearning #precisionrecall #artificialintelligence #engineeringin15seconds #fusionmecto",
+   "buffer_post_id": "6b21a98b8d48d3185403a312"
   },
   {
    "slot": "13:00",
@@ -27,7 +28,8 @@
    "animation": "animations/day-012-2.html",
    "video": "videos/day-012-2.mp4",
    "due_at_berlin": "2026-12-17T08:30:00+01:00",
-   "caption": "Potentiometer voltage divider explained ⚡ Knob in the middle = 2.5 V? Not always\n\nA 10 kΩ pot at 50%: Vout = 5 V × 5k ÷ 10k = 2.50 V. Add a 1 kΩ load and R2 becomes 5k ∥ 1k = 833 Ω → Vout = 5 × 833 ÷ 5833 = 0.71 V.\nArduino A0 draws almost no current, so it reads 2.50 V → analogRead = 512.\nRule: the load should be at least 10× the pot value.\nProject tip: a pot sets a signal. Never power a motor or LED through it.\n\nEngineering explained · Part #30. Follow for part #31 🔁\n👇 Is a 100 kΩ load OK on a 10 kΩ pot? Comment Y or N\n\n#arduino #potentiometer #electronics #engineeringin15seconds #fusionmecto"
+   "caption": "Potentiometer voltage divider explained ⚡ Knob in the middle = 2.5 V? Not always\n\nA 10 kΩ pot at 50%: Vout = 5 V × 5k ÷ 10k = 2.50 V. Add a 1 kΩ load and R2 becomes 5k ∥ 1k = 833 Ω → Vout = 5 × 833 ÷ 5833 = 0.71 V.\nArduino A0 draws almost no current, so it reads 2.50 V → analogRead = 512.\nRule: the load should be at least 10× the pot value.\nProject tip: a pot sets a signal. Never power a motor or LED through it.\n\nEngineering explained · Part #30. Follow for part #31 🔁\n👇 Is a 100 kΩ load OK on a 10 kΩ pot? Comment Y or N\n\n#arduino #potentiometer #electronics #engineeringin15seconds #fusionmecto",
+   "buffer_post_id": "6b21a98c4a64895771f099e6"
   },
   {
    "slot": "18:00",
@@ -40,7 +42,8 @@
    "animation": "animations/day-012-3.html",
    "video": "videos/day-012-3.mp4",
    "due_at_berlin": "2026-12-17T13:30:00+01:00",
-   "caption": "Piston speed explained ⚙️ Does a piston move at a steady speed?\n\nNo. At 3000 rpm (50 turns/s) it stops at the top and bottom of every turn: 100 stops per second.\nCrank 40 mm, rod 160 mm: speed swings 0 → 13.0 m/s → 0, average 8.0 m/s.\nStopping at the top: a = rω²(1 + r/l) = 0.04 × 314² × 1.25 = 4,935 m/s² = 503 g. A 0.4 kg piston pulls 1,974 N on the rod.\nTwist: force grows with rpm². At 6000 rpm it is 7,896 N.\n\nEngineering in 15 seconds · Part #31. Follow for part #32 🔁\n👇 Is that why engines have a redline? Comment Y or N\n\n#mechanicalengineering #engine #automobile #engineeringin15seconds #fusionmecto"
+   "caption": "Piston speed explained ⚙️ Does a piston move at a steady speed?\n\nNo. At 3000 rpm (50 turns/s) it stops at the top and bottom of every turn: 100 stops per second.\nCrank 40 mm, rod 160 mm: speed swings 0 → 13.0 m/s → 0, average 8.0 m/s.\nStopping at the top: a = rω²(1 + r/l) = 0.04 × 314² × 1.25 = 4,935 m/s² = 503 g. A 0.4 kg piston pulls 1,974 N on the rod.\nTwist: force grows with rpm². At 6000 rpm it is 7,896 N.\n\nEngineering in 15 seconds · Part #31. Follow for part #32 🔁\n👇 Is that why engines have a redline? Comment Y or N\n\n#mechanicalengineering #engine #automobile #engineeringin15seconds #fusionmecto",
+   "buffer_post_id": "6b21a98c9f30ec2de90d9100"
   },
   {
    "slot": "21:00",
@@ -53,7 +56,8 @@
    "animation": "animations/day-012-4.html",
    "video": "videos/day-012-4.mp4",
    "due_at_berlin": "2026-12-17T16:30:00+01:00",
-   "caption": "Robot arm degrees of freedom explained 🤖 Why do factory arms have 6 joints?\n\nOne joint = one degree of freedom (one independent motion).\nIn a flat plane the gripper needs x, y and an angle → 3 joints. In 3D it needs x, y, z plus roll, pitch, yaw → 6 joints.\nForward kinematics (links 30 + 25 + 10 cm): x = 30·cos θ1 + 25·cos(θ1+θ2) + 10·cos φ, with φ = θ1 + θ2 + θ3.\nViva tip: a 4- or 5-DoF hobby arm can reach a point but cannot hold the gripper at every angle there.\n\nEngineering explained · Part #32. Follow for part #33 🔁\n👇 Your arm has 7 joints. Is the extra one useful? Comment Y or N\n\n#robotics #robotarm #kinematics #engineeringin15seconds #fusionmecto"
+   "caption": "Robot arm degrees of freedom explained 🤖 Why do factory arms have 6 joints?\n\nOne joint = one degree of freedom (one independent motion).\nIn a flat plane the gripper needs x, y and an angle → 3 joints. In 3D it needs x, y, z plus roll, pitch, yaw → 6 joints.\nForward kinematics (links 30 + 25 + 10 cm): x = 30·cos θ1 + 25·cos(θ1+θ2) + 10·cos φ, with φ = θ1 + θ2 + θ3.\nViva tip: a 4- or 5-DoF hobby arm can reach a point but cannot hold the gripper at every angle there.\n\nEngineering explained · Part #32. Follow for part #33 🔁\n👇 Your arm has 7 joints. Is the extra one useful? Comment Y or N\n\n#robotics #robotarm #kinematics #engineeringin15seconds #fusionmecto",
+   "buffer_post_id": "6b21a98c4a64895771f099e8"
   }
  ]
 }
