@@ -1,0 +1,131 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg" font-family="Inter">
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#EF4444"/></marker>
+  </defs>
+
+  <!-- PWM signal -->
+  <g>
+    <rect x="50" y="30" width="520" height="230" rx="22" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="80" y="78" fill="#9FB2D3" font-size="30">Control signal (every 20 ms)</text>
+    <path id="pwm" fill="none" stroke="#1EB4FF" stroke-width="6" stroke-linejoin="round"/>
+    <text id="pulset" x="80" y="240" fill="#E8F1FF" font-size="40" font-weight="700"></text>
+  </g>
+
+  <!-- angle gauge + horn -->
+  <g>
+    <path d="M590 330 A170 170 0 0 1 930 330" fill="none" stroke="#1A2B52" stroke-width="10"/>
+    <text x="575" y="320" fill="#9FB2D3" font-size="26" text-anchor="end">0°</text>
+    <text x="760" y="142" fill="#9FB2D3" font-size="26" text-anchor="middle">90°</text>
+    <text x="945" y="320" fill="#9FB2D3" font-size="26">180°</text>
+    <line id="tgtline" stroke="#F97316" stroke-width="5" stroke-dasharray="12 10"/>
+    <g id="horn"><rect x="0" y="-16" width="160" height="32" rx="16" fill="#E8F1FF"/><circle cx="0" cy="0" r="22" fill="#9FB2D3"/></g>
+    <line id="push" stroke="#EF4444" stroke-width="10" marker-end="url(#ah)" opacity="0"/>
+    <text id="pusht" fill="#EF4444" font-size="32" font-weight="700" opacity="0">PUSH!</text>
+  </g>
+
+  <!-- servo cutaway -->
+  <rect x="140" y="345" width="800" height="420" rx="28" fill="#0A1633" stroke="#1A2B52" stroke-width="4"/>
+  <g id="motor"><circle cx="290" cy="560" r="95" fill="#12224A" stroke="#3B4D75" stroke-width="6"/>
+    <g id="rotor"><line x1="-70" y1="0" x2="70" y2="0" stroke="#1EB4FF" stroke-width="12"/><line x1="0" y1="-70" x2="0" y2="70" stroke="#1EB4FF" stroke-width="12"/></g>
+    <text x="290" y="690" fill="#9FB2D3" font-size="28" text-anchor="middle">DC MOTOR</text></g>
+  <g id="gears"></g>
+  <text id="gearl" x="600" y="420" fill="#9FB2D3" font-size="28" text-anchor="middle">GEARS</text>
+  <g id="pot"><circle cx="790" cy="668" r="46" fill="#12224A" stroke="#3B4D75" stroke-width="5"/>
+    <line id="wiper" x1="0" y1="0" x2="38" y2="0" stroke="#F97316" stroke-width="8" stroke-linecap="round"/>
+    <text x="790" y="745" fill="#9FB2D3" font-size="26" text-anchor="middle">POT (angle sensor)</text></g>
+  <g id="chip"><rect x="390" y="680" width="230" height="64" rx="12" fill="#12224A" stroke="#3B4D75" stroke-width="5"/>
+    <text x="505" y="722" fill="#9FB2D3" font-size="26" text-anchor="middle">CONTROL CHIP</text></g>
+  <rect id="hl" fill="none" stroke="#1EB4FF" stroke-width="7" rx="20" filter="url(#glow)" opacity="0"/>
+
+  <!-- readout -->
+  <g>
+    <rect x="50" y="790" width="980" height="200" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="90" y="845" fill="#9FB2D3" font-size="30">Target</text><text id="tg" x="90" y="900" fill="#F97316" font-size="54" font-weight="700"></text>
+    <text x="380" y="845" fill="#9FB2D3" font-size="30">Actual (pot)</text><text id="ac" x="380" y="900" fill="#1EB4FF" font-size="54" font-weight="700"></text>
+    <text x="700" y="845" fill="#9FB2D3" font-size="30">Error</text><text id="er" x="700" y="900" fill="#E8F1FF" font-size="54" font-weight="700"></text>
+    <text id="calc" x="90" y="960" fill="#C9D6EC" font-size="32" font-family="DejaVu Sans Mono"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "How does a servo hold|[an exact angle?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "You send one tiny pulse. How does the arm stop at exactly 90°?",
+   say: "How does a servo hold an exact angle?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "A servo = DC motor + gears + a pot that measures the angle + a control chip",
+   say: "Inside: a motor, gears, a sensor called a pot, and a control chip."},
+  {from: 8.0, to: 14.0, label: "2 · How it works", text: "Chip compares target vs actual angle and runs the motor until the error is 0",
+   say: "The chip compares target and actual angle, and turns the motor until the error is zero."},
+  {from: 14.0, to: 19.0, label: "3 · The math", text: "Angle ≈ (pulse − 1.0 ms) × 180°. So 1.5 ms → 90°",
+   say: "Pulse minus one millisecond, times one eighty. One point five gives ninety."},
+  {from: 19.0, to: 23.0, label: "4 · Real example", text: "SG90: pulse every 20 ms. Push the arm and the pot sees it: the motor pushes back",
+   say: "Push the arm, and the sensor sees it. The motor pushes back."},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Power servos from a separate 5 V supply, not the Arduino pin. Can it spin 360°? Y/N",
+   say: "Tip: give servos their own five volt supply."}
+];
+var CX = 760, CY = 330, DT = 1/120;
+function target(t){
+  if (t < 8.5) return 30;
+  if (t < 14) return 180;
+  if (t < 15.5) return 180 - 180*(t-14)/1.5;
+  if (t < 18) return 90*(t-15.5)/2.5;
+  return 90;
+}
+// simulate actual angle (deterministic)
+var SIM = []; (function(){ var a = 30, v = 0, rot = 0;
+  for (var i = 0; i <= Math.ceil((DURATION+3)/DT); i++){
+    var t = i*DT, e = target(t) - a;
+    v = Math.max(-600, Math.min(600, 7*e));          // SG90 ≈ 60° per 0.1 s
+    var d = (t > 19.6 && t < 20.6) ? -520 : 0;       // someone pushes the arm
+    a += (v + d)*DT; a = Math.max(0, Math.min(180, a)); rot += v*DT;
+    SIM.push([a, v, rot]);
+  } })();
+function at(t){ return SIM[Math.min(SIM.length-1, Math.max(0, Math.round(t/DT)))]; }
+function gearPath(r, n){ var p = ''; for (var k = 0; k < n*2; k++){ var ang = Math.PI*k/n, rr = (k%2) ? r : r+12;
+  var a1 = ang - Math.PI/(n*2)*0.8, a2 = ang + Math.PI/(n*2)*0.8;
+  p += (k===0?'M':'L') + (rr*Math.cos(a1)).toFixed(1)+' '+(rr*Math.sin(a1)).toFixed(1)+' L'+(rr*Math.cos(a2)).toFixed(1)+' '+(rr*Math.sin(a2)).toFixed(1)+' '; }
+  return p + 'Z'; }
+var GEARS = [{x:450,y:500,r:52,n:12},{x:590,y:560,r:60,n:14},{x:790,y:500,r:78,n:18}];
+document.getElementById('gears').innerHTML = GEARS.map(function(g,i){
+  return '<g id="g'+i+'" transform="translate('+g.x+','+g.y+')"><path d="'+gearPath(g.r,g.n)+'" fill="#1A2B52" stroke="#3B4D75" stroke-width="4"/><circle r="12" fill="#04091C"/><line x1="0" y1="0" x2="'+(g.r-14)+'" y2="0" stroke="#9FB2D3" stroke-width="6"/></g>'; }).join('');
+var HL = [[3.0,4.2,185,455,210,210],[4.2,5.4,385,400,500,240],[5.4,6.6,734,612,112,112],[6.6,8.0,375,668,260,90]];
+function frame(t){
+  var s = at(t), a = s[0], rot = s[2], tg = target(t);
+  // horn: 0° = left, 180° = right
+  var r = a*Math.PI/180;
+  document.getElementById('horn').setAttribute('transform','translate('+CX+','+CY+') rotate('+(180+a).toFixed(1)+')');
+  var tr = tg*Math.PI/180;
+  var L = document.getElementById('tgtline'); L.setAttribute('x1',CX); L.setAttribute('y1',CY);
+  L.setAttribute('x2',(CX-185*Math.cos(tr)).toFixed(1)); L.setAttribute('y2',(CY-185*Math.sin(tr)).toFixed(1));
+  // gears: output gear follows the arm, the others turn faster
+  var ang = [ -a*78/52*2.2, a*78/60, -a ];
+  for (var i=0;i<3;i++) document.getElementById('g'+i).setAttribute('transform','translate('+GEARS[i].x+','+GEARS[i].y+') rotate('+ang[i].toFixed(1)+')');
+  document.getElementById('rotor').setAttribute('transform','translate(290,560) rotate('+(rot*9).toFixed(1)+')');
+  document.getElementById('wiper').setAttribute('transform','translate(790,668) rotate('+(180+a).toFixed(1)+')');
+  // highlights during "what it is"
+  var hl = document.getElementById('hl'), on = 0;
+  HL.forEach(function(h){ if (t>=h[0] && t<h[1]){ on = 1; hl.setAttribute('x',h[2]); hl.setAttribute('y',h[3]); hl.setAttribute('width',h[4]); hl.setAttribute('height',h[5]); } });
+  hl.setAttribute('opacity', on);
+  // push arrow
+  var push = (t > 19.4 && t < 20.8), pa = document.getElementById('push'), pt = document.getElementById('pusht');
+  var tipx = CX - 160*Math.cos(r), tipy = CY - 160*Math.sin(r);
+  pa.setAttribute('x1', (tipx+120).toFixed(1)); pa.setAttribute('y1', (tipy-50).toFixed(1));
+  pa.setAttribute('x2', (tipx+22).toFixed(1)); pa.setAttribute('y2', (tipy-6).toFixed(1));
+  pa.setAttribute('opacity', push?1:0); pt.setAttribute('x',(tipx+90).toFixed(1)); pt.setAttribute('y',(tipy-70).toFixed(1)); pt.setAttribute('opacity', push?1:0);
+  // PWM trace: 3 periods, 20 ms = 160 px, height 90
+  var pw = 1 + tg/180, w = pw/20*160, d = '', x0 = 90, y0 = 190, hgt = 90;
+  for (var k=0;k<3;k++){ var x = x0 + k*160; d += (k===0?'M':'L')+x+' '+y0+' L'+x+' '+(y0-hgt)+' L'+(x+w).toFixed(1)+' '+(y0-hgt)+' L'+(x+w).toFixed(1)+' '+y0+' '; }
+  d += 'L'+(x0+480)+' '+y0;
+  document.getElementById('pwm').setAttribute('d', d);
+  document.getElementById('pulset').textContent = 'Pulse: '+pw.toFixed(2)+' ms → '+tg.toFixed(0)+'°';
+  var err = tg - a;
+  document.getElementById('tg').textContent = tg.toFixed(0)+'°';
+  document.getElementById('ac').textContent = a.toFixed(0)+'°';
+  var E = document.getElementById('er'); E.textContent = (Math.abs(err)<0.5?'0':err.toFixed(0))+'°';
+  E.setAttribute('fill', Math.abs(err)<1 ? '#22C55E' : '#EF4444');
+  document.getElementById('calc').textContent = (t>=14 && t<19)
+    ? '('+pw.toFixed(2)+' − 1.0) × 180° = '+tg.toFixed(0)+'°'
+    : (Math.abs(err)<1 ? 'error 0 → motor stops and holds' : 'error ≠ 0 → motor turns to fix it');
+}
+</script>

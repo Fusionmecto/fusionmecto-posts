@@ -16,6 +16,10 @@ A scene file is an HTML fragment: one <svg id="scene" viewBox="0 0 1080 1000"> p
 The shell adds the FusionMecto header, the hook title, captions, a progress bar and an end card.
 Draw the machine actually working (moving parts, signals, live numbers), not slides of text.
 Music: original synth track from reel.py (no copyrighted audio), mixed with SOUNDS.
+Voiceover (--voice): each caption is spoken with the built-in flite voice, starting at caption.from. Give each caption
+a `say` field with the words to speak (write numbers and symbols as words: "one point five milliseconds", "times",
+"degrees"); without `say` the caption text is spoken after simple symbol replacement. Speech must fit its caption slot
+(it is sped up at most 1.2x; a WARNING is printed if it still does not fit). Music is turned down under the voice.
 """
 import html as H, json, os, re, subprocess, sys, tempfile, wave
 from pathlib import Path
@@ -98,7 +102,41 @@ def sounds_track(sounds, seconds, sr=44100):
         out[st:st + len(seg)] += s.get("vol", 0.5) * env * np.sin(2 * np.pi * s.get("freq", 1800) * seg)
     return out
 
-def main(scene_path, part=None, style="short"):
+SPOKEN = [("°", " degrees"), ("×", " times "), ("÷", " divided by "), ("−", " minus "), ("≈", " about "),
+          ("→", ", so "), (" ms", " milliseconds"), ("%", " percent"), ("Ω", " ohms"), ("µ", " micro"), ("·", " "), ("=", " equals ")]
+
+def speakable(s):
+    for a, b in SPOKEN:
+        s = s.replace(a, b)
+    return " ".join(s.split())
+
+def voice_track(caps, seconds, voice, tmp, sr=44100):
+    out = np.zeros(int(seconds * sr))
+    for i, c in enumerate(caps):
+        text = c.get("say") or speakable(c["text"])
+        tf = tmp / f"say{i}.txt"; tf.write_text(text)
+        raw = tmp / f"say{i}.wav"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                        f"flite=textfile={tf}:voice={voice}", "-ar", str(sr), "-ac", "1", str(raw)], check=True)
+        with wave.open(str(raw)) as w:
+            n = w.getnframes()
+        slot = c["to"] - c["from"] - 0.15
+        speed = max(1.0, (n / sr) / slot) if slot > 0 else 1.0
+        if speed > 1.0:
+            fast = tmp / f"say{i}f.wav"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-filter:a",
+                            f"atempo={min(speed, 1.2):.3f}", "-ar", str(sr), str(fast)], check=True)
+            raw = fast
+            if speed > 1.2:
+                print(f"WARNING voice for caption {i+1} is {n/sr:.1f}s but the slot is {slot:.1f}s: shorten 'say'")
+        with wave.open(str(raw)) as w:
+            a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32767
+        st = int((c["from"] + 0.1) * sr)
+        a = a[:max(0, min(len(a), len(out) - st))]
+        out[st:st + len(a)] += a
+    return out
+
+def main(scene_path, part=None, style="short", voice=None):
     stem = Path(scene_path).stem
     out = ROOT / "videos" / f"{stem}.mp4"; out.parent.mkdir(exist_ok=True)
     tmp = Path(tempfile.mkdtemp())
@@ -106,7 +144,7 @@ def main(scene_path, part=None, style="short"):
         b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
         pg = b.new_page(viewport={"width": W, "height": HGT})
         pg.set_content(build(scene_path, part, style)); pg.wait_for_timeout(300)
-        dur = pg.evaluate("DURATION"); sounds = pg.evaluate("SOUNDS")
+        dur = pg.evaluate("DURATION"); sounds = pg.evaluate("SOUNDS"); caps = pg.evaluate("CAPTIONS")
         over = pg.evaluate("() => { const h=document.getElementById('hook'); return h.getBoundingClientRect().bottom - 460; }")
         if over > 0: print(f"WARNING hook title too long: overlaps the stage by {over:.0f}px")
         lo, hi = (24, 29) if style == "explainer" else (11, 14)
@@ -127,6 +165,11 @@ def main(scene_path, part=None, style="short"):
         base = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32767 * 0.45
     fx = sounds_track(sounds, total)
     mix = base[:len(fx)] + fx[:len(base)]
+    if voice:
+        vo = voice_track(caps, total, voice, tmp)
+        n = min(len(mix), len(vo))
+        duck = np.clip(1 - 3 * np.convolve(np.abs(vo[:n]), np.ones(8820) / 8820, mode="same"), 0.3, 1)
+        mix = mix[:n] * duck + vo[:n] * 1.6
     mix = np.int16(np.clip(mix / max(1, np.abs(mix).max()), -1, 1) * 32767)
     with wave.open(str(tmp / "a.wav"), "w") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(mix.tobytes())
@@ -138,4 +181,5 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(); ap.add_argument("scene"); ap.add_argument("--part", type=int)
     ap.add_argument("--style", choices=["short", "explainer"], default="short")
-    a = ap.parse_args(); main(a.scene, a.part, a.style)
+    ap.add_argument("--voice", choices=["rms", "slt", "awb", "kal16"], help="add a spoken voiceover with this voice")
+    a = ap.parse_args(); main(a.scene, a.part, a.style, a.voice)
