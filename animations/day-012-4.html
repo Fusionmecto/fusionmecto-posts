@@ -1,0 +1,126 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g stroke="#13244A" stroke-width="2"><path id="grid"/></g>
+    <!-- target -->
+    <g id="tgt" opacity="0"><circle r="26" fill="none" stroke="#22C55E" stroke-width="4" stroke-dasharray="8 6"/><circle r="6" fill="#22C55E"/></g>
+    <path id="trail" fill="none" stroke="#F97316" stroke-width="3" opacity="0.5"/>
+    <!-- base -->
+    <rect x="160" y="540" width="120" height="50" rx="10" fill="#1A2B52" stroke="#3B4D75" stroke-width="4"/>
+    <line x1="60" y1="592" x2="1020" y2="592" stroke="#3B4D75" stroke-width="4"/>
+    <line id="l1" stroke="#1EB4FF" stroke-width="30" stroke-linecap="round"/>
+    <line id="l2" stroke="#7DD3FC" stroke-width="24" stroke-linecap="round"/>
+    <g id="grip"><line x1="0" y1="0" x2="44" y2="0" stroke="#F97316" stroke-width="16" stroke-linecap="round"/>
+      <path d="M44 -26 L44 26 M44 -26 L74 -26 M44 26 L74 26" stroke="#F97316" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+    <circle id="j1" r="20" fill="#04091C" stroke="#E8F1FF" stroke-width="6"/>
+    <circle id="j2" r="17" fill="#04091C" stroke="#E8F1FF" stroke-width="6"/>
+    <circle id="j3" r="14" fill="#04091C" stroke="#E8F1FF" stroke-width="6"/>
+    <circle id="hl" r="44" fill="none" stroke="#FACC15" stroke-width="7" filter="url(#glow)" opacity="0"/>
+    <text id="hlt" font-size="30" font-weight="800" fill="#FACC15" stroke="#0B1A3D" stroke-width="8" paint-order="stroke"></text>
+    <text id="j1t" font-size="24" font-weight="800" fill="#9FB2D3">J1</text>
+    <text id="j2t" font-size="24" font-weight="800" fill="#9FB2D3">J2</text>
+    <text id="j3t" font-size="24" font-weight="800" fill="#9FB2D3">J3</text>
+    <!-- angle readout -->
+    <rect x="780" y="40" width="250" height="200" rx="16" fill="#08122B" stroke="#1A2B52" stroke-width="2"/>
+    <text id="a1" x="800" y="90" font-size="30" fill="#1EB4FF" font-family="DejaVu Sans Mono"></text>
+    <text id="a2" x="800" y="145" font-size="30" fill="#7DD3FC" font-family="DejaVu Sans Mono"></text>
+    <text id="a3" x="800" y="200" font-size="30" fill="#F97316" font-family="DejaVu Sans Mono"></text>
+    <text x="905" y="275" font-size="22" fill="#9FB2D3" text-anchor="middle">links 30 + 25 + 10 cm</text>
+
+    <!-- bottom panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="32" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="765" font-size="32" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="840" font-size="42" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="925" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+    <g id="chips" opacity="0"></g>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Why do factory arms|[have 6 joints?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "Factory robot arms almost always have 6 joints. Why not 3?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "Degree of freedom (DoF) = one independent motion. Each motor joint adds 1"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "J1 + J2 put the gripper on the point. J3 turns it. Same point, new angle"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "Forward kinematics: add up each link's x and y. The angles give the tip"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "In 3D: position x, y, z + tilt roll, pitch, yaw = 6 → 6 joints"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Your arm has 7 joints. Is the extra one useful? Comment Y or N 👇"}
+];
+SOUNDS = [{t: 3.0, freq: 900, dur: 0.08, vol: 0.4}, {t: 4.6, freq: 900, dur: 0.08, vol: 0.4}, {t: 6.2, freq: 900, dur: 0.08, vol: 0.4},
+          {t: 8.0, freq: 1300, dur: 0.1, vol: 0.4}, {t: 13.0, freq: 1300, dur: 0.1, vol: 0.4}];
+for (var k = 0; k < 6; k++) SOUNDS.push({t: 18.4 + 0.6*k, freq: 1000 + 120*k, dur: 0.07, vol: 0.35});
+var L1 = 30, L2 = 25, L3 = 10, PX = 8.5, BX = 220, BY = 540, D = Math.PI/180;
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function sx(x){ return BX + PX*x; } function sy(y){ return BY - PX*y; }
+var g = ''; for (var x = 60; x <= 1020; x += 70) g += 'M' + x + ' 30 L' + x + ' 590 '; for (var y = 50; y <= 590; y += 70) g += 'M50 ' + y + ' L1030 ' + y + ' ';
+$('grid').setAttribute('d', g);
+var CH = ['x', 'y', 'z', 'roll', 'pitch', 'yaw'], ch = '';
+CH.forEach(function(c, i){ var cx = 95 + i*160; ch += '<g id="c'+i+'"><rect x="'+(cx - 70)+'" y="870" width="140" height="70" rx="14" fill="#1A2B52" stroke="#3B4D75" stroke-width="3"/><text x="'+cx+'" y="916" font-size="30" font-weight="800" fill="#E8F1FF" text-anchor="middle">'+c+'</text></g>'; });
+$('chips').innerHTML = ch;
+function ik(tx, ty, phi){ // tip (cm) + gripper angle -> joint angles (elbow up)
+  var wx = tx - L3*Math.cos(phi), wy = ty - L3*Math.sin(phi), d2 = wx*wx + wy*wy;
+  var c2 = Math.max(-1, Math.min(1, (d2 - L1*L1 - L2*L2)/(2*L1*L2))), t2 = -Math.acos(c2);
+  var t1 = Math.atan2(wy, wx) - Math.atan2(L2*Math.sin(t2), L1 + L2*Math.cos(t2));
+  return [t1, t2, phi - t1 - t2];
+}
+var TX = 45, TY = 20;
+function angles(t){
+  if (t < 3) return [(70 - 25*Math.sin(t*1.6))*D, (-80 + 30*Math.sin(t*2.1))*D, (20*Math.sin(t*2.6))*D];
+  var b = [45*D, -60*D, 0];
+  if (t < 8){ var a = b.slice(), i = t < 4.6 ? 0 : t < 6.2 ? 1 : 2, s = [3, 4.6, 6.2][i];
+    a[i] += (i === 0 ? 15 : 25)*D*Math.sin(2*Math.PI*(t - s)/1.6); return a; }
+  if (t < 13){ var u = ease((t - 8.4)/1.6), v = ease((t - 10.4)/2.2);
+    var phi = (t < 10.4) ? -60*D : (-60 + 100*v)*D;
+    var q = ik(TX, TY, phi);
+    if (t < 10.4){ var a0 = b; return [a0[0] + (q[0] - a0[0])*u, a0[1] + (q[1] - a0[1])*u, a0[2] + (q[2] - a0[2])*u]; }
+    return q; }
+  var q13 = ik(TX, TY, 40*D);
+  if (t < 18){ var w = ease((t - 13.3)/4.2); return [q13[0] + 20*D*w, q13[1] - 25*D*w, q13[2] + 30*D*w]; }
+  var q18 = [q13[0] + 20*D, q13[1] - 25*D, q13[2] + 30*D], tt = t - 18;
+  return [q18[0] + 12*D*Math.sin(tt*0.9), q18[1] + 15*D*Math.sin(tt*1.1), q18[2] + 20*D*Math.sin(tt*1.3)];
+}
+function deg(a){ var d = Math.round(a/D); return (d >= 0 ? '+' : '') + d + '°'; }
+var TRAIL = [];
+function frame(t){
+  var a = angles(t), t1 = a[0], t12 = a[0] + a[1], phi = t12 + a[2];
+  var x1 = L1*Math.cos(t1), y1 = L1*Math.sin(t1), x2 = x1 + L2*Math.cos(t12), y2 = y1 + L2*Math.sin(t12);
+  var x3 = x2 + L3*Math.cos(phi), y3 = y2 + L3*Math.sin(phi);
+  $('l1').setAttribute('x1', sx(0)); $('l1').setAttribute('y1', sy(0)); $('l1').setAttribute('x2', sx(x1)); $('l1').setAttribute('y2', sy(y1));
+  $('l2').setAttribute('x1', sx(x1)); $('l2').setAttribute('y1', sy(y1)); $('l2').setAttribute('x2', sx(x2)); $('l2').setAttribute('y2', sy(y2));
+  $('grip').setAttribute('transform', 'translate(' + sx(x2).toFixed(1) + ',' + sy(y2).toFixed(1) + ') rotate(' + (-phi/D).toFixed(1) + ')');
+  var J = [[0, 0], [x1, y1], [x2, y2]];
+  ['j1', 'j2', 'j3'].forEach(function(id, i){ $(id).setAttribute('cx', sx(J[i][0])); $(id).setAttribute('cy', sy(J[i][1]));
+    $(id + 't').setAttribute('x', sx(J[i][0]) - 62); $(id + 't').setAttribute('y', sy(J[i][1]) - 22); $(id + 't').setAttribute('opacity', (t >= 3 && t < 8) ? 0 : 1); });
+  $('a1').textContent = 'θ1 ' + deg(a[0]); $('a2').textContent = 'θ2 ' + deg(a[1]); $('a3').textContent = 'θ3 ' + deg(a[2]);
+  // highlight one joint during "what it is"
+  var hl = $('hl'), ht = $('hlt');
+  if (t >= 3 && t < 8){ var i = t < 4.6 ? 0 : t < 6.2 ? 1 : 2;
+    hl.setAttribute('cx', sx(J[i][0])); hl.setAttribute('cy', sy(J[i][1])); hl.setAttribute('opacity', 1);
+    ht.setAttribute('x', sx(J[i][0]) + 50); ht.setAttribute('y', sy(J[i][1]) - 52); ht.textContent = 'J' + (i + 1) + ' = 1 DoF'; }
+  else { hl.setAttribute('opacity', 0); ht.textContent = ''; }
+  // target + tip trail while holding the point
+  $('tgt').setAttribute('transform', 'translate(' + sx(TX) + ',' + sy(TY) + ')');
+  $('tgt').setAttribute('opacity', (t >= 8 && t < 13) ? 1 : 0);
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  $('chips').setAttribute('opacity', (t >= 18) ? 1 : 0);
+  if (t < 3){ m1 = 'tip x = ' + x3.toFixed(1) + ' cm   y = ' + y3.toFixed(1) + ' cm'; m2 = 'gripper angle = ' + Math.round(phi/D) + '°'; m3 = '3 joints moving at once'; m4 = 'a flat arm: 3 joints · a real arm in 3D: 6'; }
+  else if (t < 8){ var n = t < 4.6 ? 1 : t < 6.2 ? 2 : 3; m1 = 'moving only J' + n + ', the others are locked'; m3 = 'DoF so far: ' + n; m4 = 'each motor = one independent motion'; }
+  else if (t < 13){ m1 = 'tip x = ' + x3.toFixed(1) + ' cm   y = ' + y3.toFixed(1) + ' cm'; m2 = 'gripper angle = ' + Math.round(phi/D) + '°';
+    m3 = t < 10.4 ? 'J1 + J2 reach the green point' : 'same point, J3 changes the angle'; m4 = 'flat plane: x + y + angle = 3 DoF → 3 joints'; }
+  else if (t < 18){ m1 = 'x = 30·cos θ1 + 25·cos(θ1+θ2) + 10·cos φ'; m2 = 'y = 30·sin θ1 + 25·sin(θ1+θ2) + 10·sin φ';
+    m3 = 'x = ' + x3.toFixed(1) + ' cm   y = ' + y3.toFixed(1) + ' cm'; m4 = 'φ = θ1 + θ2 + θ3 = ' + Math.round(phi/D) + '°'; }
+  else if (t < 23){ var k = Math.min(6, Math.floor((t - 18.4)/0.6) + 1);
+    for (var c = 0; c < 6; c++){ var on = c < k; $('c'+c).querySelector('rect').setAttribute('fill', on ? (c < 3 ? '#1EB4FF' : '#F97316') : '#1A2B52');
+      $('c'+c).querySelector('text').setAttribute('fill', on ? '#04091C' : '#E8F1FF'); }
+    m1 = 'position: x, y, z = 3'; m2 = 'orientation: roll, pitch, yaw = 3'; m3 = k < 6 ? 'counting… ' + k + ' DoF' : '3 + 3 = 6 joints needed'; m4 = ''; }
+  else { m1 = 'flat plane → 3 DoF · 3D space → 6 DoF'; m2 = 'a 4-DoF hobby arm can’t tilt freely';
+    m3 = 'Your arm: 3 + 1 + 3 = 7 joints'; m4 = '';
+    for (var c2 = 0; c2 < 6; c2++){ $('c'+c2).querySelector('rect').setAttribute('fill', c2 < 3 ? '#1EB4FF' : '#F97316'); $('c'+c2).querySelector('text').setAttribute('fill', '#04091C'); } }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>

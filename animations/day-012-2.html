@@ -1,0 +1,133 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="600" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <!-- rails -->
+    <text x="90" y="80" font-size="32" font-weight="800" fill="#EF4444">+5 V</text>
+    <text x="90" y="575" font-size="32" font-weight="800" fill="#9FB2D3">GND</text>
+    <line x1="180" y1="70" x2="900" y2="70" stroke="#EF4444" stroke-width="6"/>
+    <line x1="180" y1="565" x2="900" y2="565" stroke="#3B4D75" stroke-width="6"/>
+    <!-- pot track: x=300, y 110..520 -->
+    <line x1="300" y1="70" x2="300" y2="110" stroke="#EF4444" stroke-width="6"/>
+    <line x1="300" y1="520" x2="300" y2="565" stroke="#3B4D75" stroke-width="6"/>
+    <rect id="trackTop" x="280" width="40" rx="6" fill="#F97316" opacity="0.85"/>
+    <rect id="trackBot" x="280" width="40" rx="6" fill="#1EB4FF" opacity="0.85"/>
+    <text id="r1t" x="230" font-size="28" font-weight="800" fill="#F97316" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <text id="r2t" x="230" font-size="28" font-weight="800" fill="#1EB4FF" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <text x="300" y="604" font-size="24" fill="#9FB2D3" text-anchor="middle">10 kΩ pot</text>
+    <!-- wiper -->
+    <g id="wiper"><path d="M330 0 L370 -18 L370 18 Z" fill="#FACC15"/><line x1="370" y1="0" x2="560" y2="0" stroke="#FACC15" stroke-width="6"/></g>
+    <line id="wvert" x1="560" x2="560" stroke="#FACC15" stroke-width="6"/>
+    <circle cx="560" cy="300" r="10" fill="#FACC15"/>
+    <text x="580" y="290" font-size="26" font-weight="800" fill="#FACC15">wiper (OUT)</text>
+    <!-- voltmeter -->
+    <line x1="560" y1="300" x2="560" y2="330" stroke="#FACC15" stroke-width="6"/>
+    <rect x="470" y="330" width="180" height="120" rx="16" fill="#FACC15"/>
+    <rect x="485" y="345" width="150" height="60" rx="8" fill="#1F2937"/>
+    <text id="vm" x="625" y="390" font-size="38" font-weight="800" fill="#A3E635" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <text x="560" y="436" font-size="22" font-weight="800" fill="#1F2937" text-anchor="middle">voltmeter</text>
+    <line x1="560" y1="450" x2="560" y2="565" stroke="#3B4D75" stroke-width="6"/>
+    <!-- load branch -->
+    <line x1="560" y1="300" x2="780" y2="300" stroke="#FACC15" stroke-width="6"/>
+    <g id="sw"><line x1="0" y1="0" x2="70" y2="0" stroke="#E8F1FF" stroke-width="7" stroke-linecap="round"/></g>
+    <circle cx="780" cy="300" r="8" fill="#E8F1FF"/><circle cx="860" cy="300" r="8" fill="#E8F1FF"/>
+    <text x="820" y="270" font-size="22" fill="#9FB2D3" text-anchor="middle">switch</text>
+    <line x1="860" y1="300" x2="900" y2="300" stroke="#3B4D75" stroke-width="6"/>
+    <line x1="900" y1="300" x2="900" y2="360" stroke="#3B4D75" stroke-width="6"/>
+    <rect id="loadr" x="860" y="360" width="80" height="130" rx="10" fill="#1A2B52" stroke="#E8F1FF" stroke-width="4"/>
+    <text id="loadt" x="845" y="435" font-size="28" font-weight="800" fill="#E8F1FF" text-anchor="end"></text>
+    <line x1="900" y1="490" x2="900" y2="565" stroke="#3B4D75" stroke-width="6"/>
+    <g id="flow"></g>
+    <!-- knob -->
+    <g transform="translate(940,150)">
+      <circle r="62" fill="#12224A" stroke="#3B4D75" stroke-width="5"/>
+      <g id="knob"><circle r="44" fill="#1A2B52"/><line x1="0" y1="0" x2="0" y2="-40" stroke="#FACC15" stroke-width="8" stroke-linecap="round"/></g>
+      <text y="95" font-size="22" fill="#9FB2D3" text-anchor="middle">knob</text>
+      <text id="knobt" y="122" font-size="24" font-weight="800" fill="#FACC15" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    </g>
+    <rect id="hl" fill="none" stroke="#1EB4FF" stroke-width="7" rx="18" filter="url(#glow)" opacity="0"/>
+
+    <!-- math panel -->
+    <rect x="30" y="630" width="1020" height="360" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="700" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="770" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="850" font-size="46" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="935" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Knob in the middle =|[2.5 V? Not always]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "Knob in the middle shows 2.50 V. Add a 1 kΩ load… 0.71 V! Why?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "A pot = one 10 kΩ resistor track + a sliding contact (the wiper)"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "The wiper splits the track in two: R1 on top, R2 below. Turn = new split"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "Vout = 5 V × R2 ÷ (R1 + R2). A load in parallel makes R2 much smaller"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "Arduino A0 draws almost no current: 2.50 V → analogRead = 512"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Rule: load ≥ 10× the pot. Is a 100 kΩ load OK? Comment Y or N 👇"}
+];
+SOUNDS = [{t: 1.8, freq: 500, dur: 0.12, vol: 0.5}, {t: 15.0, freq: 500, dur: 0.12, vol: 0.5}, {t: 18.0, freq: 900, dur: 0.1, vol: 0.4}, {t: 23.0, freq: 900, dur: 0.1, vol: 0.4}];
+var RP = 10000, TOP = 110, BOT = 520;
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function par(a, b){ return isFinite(b) ? a*b/(a + b) : a; }
+function kfmt(r){ return r >= 1e6 ? (r/1e6).toFixed(0) + ' MΩ' : r >= 1000 ? (r/1000).toFixed(r < 10000 && r % 1000 ? 2 : 1).replace(/\.0+$/, '') + ' kΩ' : r.toFixed(0) + ' Ω'; }
+// wiper position p (0 = bottom/GND, 1 = top/+5 V)
+function pos(t){
+  if (t < 1.2) return 0.2 + 0.3*ease(t/1.2);
+  if (t < 8.0) return 0.5;
+  if (t < 9.6) return 0.5 + 0.5*ease((t - 8.0)/1.6);
+  if (t < 11.6) return 1.0 - 1.0*ease((t - 9.6)/2.0);
+  if (t < 13.0) return 0.5*ease((t - 11.6)/1.4);
+  return 0.5;
+}
+// load: [ohms, label]
+function load(t){
+  if (t >= 1.8 && t < 3.0) return [1000, '1 kΩ'];
+  if (t >= 15.0 && t < 18.0) return [1000, '1 kΩ'];
+  if (t >= 18.0 && t < 23.0) return [1e8, 'A0'];
+  if (t >= 23.0) return [1e5, '100 kΩ'];
+  return [Infinity, t < 15 ? '1 kΩ' : ''];
+}
+var HL = [[3.0, 5.6, 262, 100, 76, 430], [5.6, 8.0, 322, 0, 250, 60]];
+var fh = ''; for (var k = 0; k < 6; k++) fh += '<circle id="d'+k+'" r="8" fill="#FACC15"/>'; $('flow').innerHTML = fh;
+function frame(t){
+  var p = pos(t), L = load(t), RL = L[0], on = isFinite(RL);
+  var R2 = RP*p, R1 = RP - R2, R2e = par(R2, RL), V = 5*R2e/(R1 + R2e);
+  var yW = BOT - p*(BOT - TOP);
+  $('trackTop').setAttribute('y', TOP); $('trackTop').setAttribute('height', Math.max(0, yW - TOP));
+  $('trackBot').setAttribute('y', yW); $('trackBot').setAttribute('height', Math.max(0, BOT - yW));
+  $('r1t').setAttribute('y', Math.max(TOP + 30, (TOP + yW)/2 + 10)); $('r1t').textContent = 'R1 ' + kfmt(R1);
+  $('r2t').setAttribute('y', Math.min(BOT - 6, (yW + BOT)/2 + 10)); $('r2t').textContent = 'R2 ' + kfmt(R2);
+  $('wiper').setAttribute('transform', 'translate(0,' + yW.toFixed(1) + ')');
+  $('wvert').setAttribute('y1', Math.min(yW, 300)); $('wvert').setAttribute('y2', Math.max(yW, 300));
+  $('vm').textContent = V.toFixed(2) + 'V';
+  $('knob').setAttribute('transform', 'rotate(' + (-135 + 270*p).toFixed(1) + ')');
+  $('knobt').textContent = Math.round(100*p) + '%';
+  // switch: open = tilted up
+  $('sw').setAttribute('transform', 'translate(785,300) rotate(' + (on ? 0 : -32) + ')');
+  $('loadt').textContent = L[1];
+  $('loadr').setAttribute('stroke', on ? '#FACC15' : '#3B4D75');
+  // current dots through the load (speed ~ current)
+  var I = on ? V/RL : 0, sp = Math.min(1.5, I*400);
+  for (var k = 0; k < 6; k++){
+    var u = ((k/6) + t*sp) % 1, d = $('d'+k);
+    var x = u < 0.4 ? 860 + 100*u : 900, y = u < 0.4 ? 300 : 300 + (u - 0.4)/0.6*265;
+    d.setAttribute('cx', x.toFixed(1)); d.setAttribute('cy', y.toFixed(1)); d.setAttribute('opacity', sp > 0.05 ? 1 : 0);
+  }
+  var hl = $('hl'), hon = 0;
+  HL.forEach(function(h){ if (t >= h[0] && t < h[1]){ hon = 1; hl.setAttribute('x', h[2]); hl.setAttribute('y', h[4] === 250 ? yW - 30 : h[3]); hl.setAttribute('width', h[4]); hl.setAttribute('height', h[5]); } });
+  hl.setAttribute('opacity', hon);
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  if (t < 3){ m1 = 'knob at ' + Math.round(100*p) + '%'; m3 = on ? 'load ON → ' + V.toFixed(2) + ' V ?!' : 'no load → ' + V.toFixed(2) + ' V'; m4 = 'same knob, different voltage'; }
+  else if (t < 8){ m1 = '3 pins: +5 V · GND · wiper'; m2 = 'track = 10 kΩ, end to end'; m3 = 'wiper = output'; m4 = t < 5.6 ? 'the resistor track' : 'the sliding wiper'; }
+  else if (t < 13){ m1 = 'R1 = ' + kfmt(R1) + '   R2 = ' + kfmt(R2); m2 = 'R1 + R2 = 10 kΩ, always'; m3 = 'Vout = ' + V.toFixed(2) + ' V'; m4 = 'knob ' + Math.round(100*p) + '% → output ' + Math.round(20*V) + '% of 5 V'; }
+  else if (t < 15){ m1 = 'Vout = 5 × R2 ÷ (R1 + R2)'; m2 = '= 5 × 5 k ÷ (5 k + 5 k)'; m3 = '= ' + V.toFixed(2) + ' V (no load)'; m4 = 'now close the switch: 1 kΩ load'; }
+  else if (t < 18){ m1 = 'R2 ∥ 1 k = 5 k × 1 k ÷ 6 k = ' + kfmt(R2e); m2 = 'Vout = 5 × 833 ÷ (5000 + 833)'; m3 = '= ' + V.toFixed(2) + ' V (loaded!)'; m4 = 'current ' + (1000*V/RL).toFixed(2) + ' mA flows through the load'; }
+  else if (t < 23){ m1 = 'A0 input ≈ 100 MΩ ∥ 5 k ≈ 5 k'; m2 = 'Vout = ' + V.toFixed(2) + ' V'; m3 = 'analogRead = ' + Math.round(V/5*1024); m4 = '2.50 ÷ 5 × 1024 = 512 (10-bit ADC)'; }
+  else { m1 = 'R2 ∥ 100 k = ' + kfmt(R2e); m2 = 'Vout = ' + V.toFixed(2) + ' V (only 2.4% low)'; m3 = 'load ≥ 10× pot → fine'; m4 = 'Never run a motor or LED through a pot'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>
