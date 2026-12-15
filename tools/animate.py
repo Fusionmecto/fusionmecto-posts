@@ -1,7 +1,10 @@
 """Render a practical animated reel (1080x1920 MP4) from an animation scene file.
 
-Usage: python3 tools/animate.py animations/day-005-2.html --part 7   ->  videos/day-005-2.mp4
-       (--part N adds the "Engineering in 15s #N" series badge and "Follow for #N+1" on the end card)
+Usage: python3 tools/animate.py animations/day-005-2.html --part 7 [--style explainer]   ->  videos/day-005-2.mp4
+       (--part N adds the series badge and "Follow for #N+1" on the end card.
+        --style short (default): "Engineering in 15s", DURATION 11-14 s.
+        --style explainer: "Engineering explained", DURATION 24-29 s, step-by-step captions with a label each:
+        CAPTIONS = [{from: 0, to: 3, label: "THE QUESTION", text: "..."}, {.., label: "1 · WHAT IT IS"}, ...])
 
 A scene file is an HTML fragment: one <svg id="scene" viewBox="0 0 1080 1000"> plus a <script> that defines
   DURATION = 13;                                   // seconds (11-14). Viewers watch ~6-10 s: show the answer by second 3
@@ -33,8 +36,9 @@ SHELL = """<!doctype html><html><head><meta charset="utf-8"><style>
 #brand{position:absolute;left:80px;top:70px;display:flex;align-items:center;gap:16px;font-size:38px}
 #hook{position:absolute;left:80px;right:80px;top:190px;margin:0;font-size:96px;line-height:1.04}
 #stage{position:absolute;left:0;top:470px;width:1080px;height:1000px}
-#cap{position:absolute;left:70px;right:70px;top:1510px;min-height:220px;padding:34px 40px;border-radius:30px;background:rgba(8,18,43,.92);
- border:3px solid #1A2B52;font-size:54px;line-height:1.3;font-weight:600;display:flex;align-items:center}
+#cap{position:absolute;left:70px;right:70px;top:1490px;min-height:240px;padding:30px 40px;border-radius:30px;background:rgba(8,18,43,.92);
+ border:3px solid #1A2B52;font-size:52px;line-height:1.3;font-weight:600;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#capl{font-family:Anton,sans-serif;font-size:34px;letter-spacing:2px;color:ACCENT;text-transform:uppercase}
 #series{position:absolute;right:80px;top:78px;font-size:34px;letter-spacing:1px;color:#04091C;background:ACCENT;padding:8px 22px;border-radius:999px}
 #bar{position:absolute;left:80px;right:80px;top:1810px;height:10px;border-radius:5px;background:#1A2B52;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:ACCENT}
@@ -45,7 +49,7 @@ SHELL = """<!doctype html><html><head><meta charset="utf-8"><style>
 <h1 id="hook" class="head"></h1>
 @@SERIES@@
 <div id="stage">@@SCENE@@</div>
-<div id="cap"><span id="capt"></span></div>
+<div id="cap"><span id="capl"></span><span id="capt"></span></div>
 <div id="bar"><i id="bari"></i></div>
 <div id="end"><img src="data:image/png;base64,LOGO" style="width:420px;height:386px;object-fit:contain">
 <h2 class="head" style="margin:0;font-size:104px">FOLLOW <span class="a">@FUSIONMECTO</span></h2>
@@ -62,20 +66,22 @@ window.__set=function(t){
   document.getElementById('bari').style.width=(100*Math.min(1,t/DURATION))+'%';
   var c=null; for(var i=0;i<CAPTIONS.length;i++){if(t>=CAPTIONS[i].from&&t<CAPTIONS[i].to)c=CAPTIONS[i];}
   var cap=document.getElementById('cap'), ct=document.getElementById('capt');
+  var cl=document.getElementById('capl'); cl.textContent=(c&&c.label)?c.label:''; cl.style.display=(c&&c.label)?'block':'none';
   if(c){ct.textContent=c.text; cap.style.opacity=Math.min(1,(t-c.from)/0.25,(c.to-t)/0.25);} else cap.style.opacity=0;
   frame(Math.min(t,DURATION));
 };
 </script></body></html>"""
 
-def build(scene_path, part=None):
+def build(scene_path, part=None, style="short"):
     src = Path(scene_path).read_text()
     m = re.search(r"<script>(.*?)</script>", src, re.S)
     if not m:
         sys.exit("scene file needs one <script> block")
     script = m.group(1)
     scene = src[:m.start()] + src[m.end():]
-    series = f'<div id="series" class="head">ENGINEERING IN 15s · #{part}</div>' if part else ""
-    endline = (f"Follow for part #{part + 1} of Engineering in 15 seconds" if part
+    name = "ENGINEERING EXPLAINED" if style == "explainer" else "ENGINEERING IN 15s"
+    series = f'<div id="series" class="head">{name} · #{part}</div>' if part else ""
+    endline = (f"Follow for part #{part + 1}: one engineering idea explained every few hours" if part
                else "Practical AI, electronics, robotics and mechanical lessons every day")
     page = (SHELL.replace("ACCENT", ACCENT).replace("LOGO", LOGO).replace("@@ENDS@@", str(END_S))
             .replace("@@SERIES@@", series).replace("@@ENDLINE@@", endline)
@@ -92,18 +98,19 @@ def sounds_track(sounds, seconds, sr=44100):
         out[st:st + len(seg)] += s.get("vol", 0.5) * env * np.sin(2 * np.pi * s.get("freq", 1800) * seg)
     return out
 
-def main(scene_path, part=None):
+def main(scene_path, part=None, style="short"):
     stem = Path(scene_path).stem
     out = ROOT / "videos" / f"{stem}.mp4"; out.parent.mkdir(exist_ok=True)
     tmp = Path(tempfile.mkdtemp())
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"))
         pg = b.new_page(viewport={"width": W, "height": HGT})
-        pg.set_content(build(scene_path, part)); pg.wait_for_timeout(300)
+        pg.set_content(build(scene_path, part, style)); pg.wait_for_timeout(300)
         dur = pg.evaluate("DURATION"); sounds = pg.evaluate("SOUNDS")
         over = pg.evaluate("() => { const h=document.getElementById('hook'); return h.getBoundingClientRect().bottom - 460; }")
         if over > 0: print(f"WARNING hook title too long: overlaps the stage by {over:.0f}px")
-        if dur > 14: print(f"WARNING DURATION is {dur}s: keep it 11-14 s so the reel is about 15 s")
+        lo, hi = (24, 29) if style == "explainer" else (11, 14)
+        if not lo <= dur <= hi: print(f"WARNING DURATION is {dur}s: a {style} reel should be {lo}-{hi} s")
         total = dur + END_S
         n = int(total * FPS)
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-i", "-",
@@ -130,4 +137,5 @@ def main(scene_path, part=None):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(); ap.add_argument("scene"); ap.add_argument("--part", type=int)
-    a = ap.parse_args(); main(a.scene, a.part)
+    ap.add_argument("--style", choices=["short", "explainer"], default="short")
+    a = ap.parse_args(); main(a.scene, a.part, a.style)

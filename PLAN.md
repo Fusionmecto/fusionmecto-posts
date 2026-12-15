@@ -17,7 +17,27 @@ Pillars: **Electronics & Arduino · Mechanical & machines · Robotics · AI & ma
 Rotate the order every day so each pillar gets the prime evening slots in turn:
 day A = Electronics, Mechanical, Robotics, AI; day B = Mechanical, Robotics, AI, Electronics; and so on.
 
-## What every reel must do
+## Two reel styles every day (from Dec 16)
+| Slot (IST) | Style |
+|---|---|
+| 08:00 | SHORT (~15 s, "Engineering in 15s") |
+| 13:00 | EXPLAINER (~25–30 s, "Engineering explained") |
+| 18:00 | SHORT |
+| 21:00 | EXPLAINER |
+The pillar order still rotates daily, so every pillar gets both styles over the week. Part numbers stay one shared series.
+
+### EXPLAINER reels: explain it like a good teacher, step by step
+Render with `--style explainer`, DURATION 24–29 s. Every caption has a `label`. Structure (adjust timings to the topic):
+- 0–3 s  **THE QUESTION** – the hook, the machine already moving (use LEARNINGS.md hook rules: break a belief).
+- 3–8 s  **1 · WHAT IT IS** – name the part/idea in plain words; highlight it on screen (glow, arrow or outline).
+- 8–13 s **2 · HOW IT WORKS** – show the mechanism moving, one cause → effect at a time, with labels on the parts.
+- 13–18 s **3 · THE MATH** – the formula appears and its numbers fill in live from the animation.
+- 18–23 s **4 · REAL EXAMPLE** – a real product or lab value students know (Arduino part, bike, phone, motor).
+- 23–28 s **5 · TIP** – a common mistake, viva/interview line, or project tip; then the one-tap comment question.
+Captions: max ~90 characters each so they fit in 3 lines; simple words, one idea per caption.
+Visuals must point at what the caption is talking about at that moment (highlight, arrow, zoom or colour change).
+
+## What every reel must do (SHORT reels; explainers follow the structure above)
 1. **Second 0–1:** something already moving + a question or surprising claim as the hook (max ~40 chars).
 2. **By second 3:** show the answer or the key number. Assume most people leave around second 6–10.
 3. **11–14 s of animation** (plus a 1.2 s end card), about 15 s in total.

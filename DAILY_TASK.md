@@ -19,16 +19,18 @@ computed live, a practical tip for labs/projects, a common mistake, or a viva/in
    rotated left by `pillar_offset`. For each pillar take the next unused topic from its PLAN.md backlog
    (check content/ so nothing repeats) and pick a reel format that differs from that pillar's previous reel.
 2. Write `content/day-NNN.json`:
-   {"day": NNN, "reels": [{"slot": "08:00", "pillar": "...", "topic": "...", "format": "...", "part": P,
+   {"day": NNN, "reels": [{"slot": "08:00", "style": "short", "pillar": "...", "topic": "...", "format": "...", "part": P,
      "animation": "animations/day-NNN-1.html", "caption": "..."}, ... 4 entries ...]}
    Parts are consecutive: P = series_part, P+1, P+2, P+3.
    Captions follow PLAN.md "Captions" (keywords first, answer, a number, tip, "Follow for part #P+1",
    a question, 4–5 hashtags incl. #engineeringin15seconds and #fusionmecto).
 3. Write each animation `animations/day-NNN-K.html` (K = 1..4) in the format at the top of `tools/animate.py`.
-   Follow PLAN.md "What every reel must do": moving from frame 1, answer by second 3, DURATION 11–14,
+   Follow PLAN.md: short reels = moving from frame 1, answer by second 3, DURATION 11–14; explainers = DURATION 24–29 with step labels;
    one idea, live numbers. Use `animations/day-001.html` (parking sensor) as the visual quality reference
    (same colors: #04091C background, #1EB4FF accent, #F97316 second signal). Physics and numbers must be correct.
-4. Render each: `python3 tools/animate.py animations/day-NNN-K.html --part P` → `videos/day-NNN-K.mp4`.
+   Styles by slot (PLAN.md "Two reel styles"): 08:00 short, 13:00 explainer, 18:00 short, 21:00 explainer.
+   Explainers follow the 6-step teacher structure in PLAN.md, with a label on every caption.
+4. Render each: `python3 tools/animate.py animations/day-NNN-K.html --part P --style <short|explainer>` → `videos/day-NNN-K.mp4`.
    Fix any WARNING. Extract 3 frames per video with ffmpeg (around 0.5 s, 3 s and 9 s) and look at them:
    fix anything overlapping, cut off, unreadable or physically wrong, then render again.
 5. Commit and push `content/`, `animations/` and `videos/` to main.
