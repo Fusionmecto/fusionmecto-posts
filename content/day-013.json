@@ -1,0 +1,59 @@
+{
+ "day": 13,
+ "date_ist": "2026-12-18",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "topic": "How a multimeter measures current (and why the fuse blows)",
+   "format": "Side by side",
+   "hook": "Why did your multimeter fuse blow?",
+   "part": 33,
+   "caption": "Multimeter current measurement explained ⚡ Why did your multimeter fuse blow?\n\nOn the mA range the meter is almost a wire: a ~1 Ω shunt inside. Put the probes across a 5 V supply and I = 5 V ÷ 1 Ω = 5 A, 25× the 200 mA fuse. Pop.\nRight way: break the circuit and put the meter IN SERIES. 5 V, red LED (2.0 V) and 220 Ω: I = 3.0 ÷ 220 = 13.6 mA. The meter only drops 0.014 V.\nLab tip: voltage = probes across, current = meter in series. Move the red lead back to V after every current test.\n\nEngineering in 15 seconds · Part #33. Follow for part #34 🔁\n👇 Ever blown a meter fuse? Comment Y or N\n\n#multimeter #electronics #arduino #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-013-1.html",
+   "video": "videos/day-013-1.mp4",
+   "due_at_berlin": "2026-12-18T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "explainer",
+   "pillar": "Mechanical & machines",
+   "topic": "Cam and follower: why the follower flies off (valve float)",
+   "format": "Inside view (X-ray)",
+   "hook": "What makes a cam follower fly off?",
+   "part": 34,
+   "caption": "Cam and follower explained ⚙️ What makes a cam follower fly off?\n\nA cam turns rotation into up-down motion. The nose pushes the follower up, but on the way down only the spring keeps it on the cam.\nMath (harmonic cam, 10 mm lift, 120° rise): a_max = (h/2)·(πω/β)². At 3000 cam rpm = 1,110 m/s² (113 g). A 0.2 kg valve train needs F = m·a = 222 N.\nReal example: a car camshaft turns at half engine speed. At 3500 cam rpm (engine 7000) it needs 302 N, but the spring gives 250 N → the valve floats and can hit the piston.\nViva tip: the needed force grows with rpm².\n\nEngineering explained · Part #34. Follow for part #35 🔁\n👇 Better fix: stiffer spring or lighter valve? Comment S or L\n\n#mechanicalengineering #camfollower #engine #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-013-2.html",
+   "video": "videos/day-013-2.mp4",
+   "due_at_berlin": "2026-12-18T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "short",
+   "pillar": "Robotics",
+   "topic": "Stepper motor missed steps (open loop, layer shift)",
+   "format": "What happens if…?",
+   "hook": "Does a stepper motor know where it is?",
+   "part": 35,
+   "caption": "Stepper motor missed steps explained 🤖 Does a stepper motor know where it is?\n\nNo. It only counts the steps the Arduino SENT. Nothing checks them (open loop).\n200 steps/turn and a 20-tooth GT2 pulley (40 mm/turn) → 1 step = 0.2 mm.\nA load spike makes the rotor slip 4 full steps at a time (7.2°) = 0.8 mm. 5 slips = 4 mm off, and the Arduino still thinks 100.0 mm. In a 3D printer that is a layer shift.\nProject tip: home on a limit switch at every start, or add an encoder for closed loop.\n\nEngineering in 15 seconds · Part #35. Follow for part #36 🔁\n👇 Ever had a layer shift? Comment Y or N\n\n#steppermotor #robotics #3dprinting #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-013-3.html",
+   "video": "videos/day-013-3.mp4",
+   "due_at_berlin": "2026-12-18T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "explainer",
+   "pillar": "AI & machine learning",
+   "topic": "K-means clustering points",
+   "format": "Live experiment",
+   "hook": "Can AI learn with no answers?",
+   "part": 36,
+   "caption": "K-means clustering explained 🧠 Can AI learn with no answers?\n\nYes. K-means is unsupervised: no labels, it only looks at distances.\nStep A: every point joins its nearest centre. Step B: every centre moves to the average of its points. Repeat until nothing changes (here 3 rounds).\nMath: d = √(Δh² + Δw²). A 167 cm, 60 kg person is 5.7 from M, 12.6 from S, 26.3 from L → M.\nReal example: 18 customers become a size chart: S 158 cm / 52 kg, M 170 cm / 65 kg, L 182 cm / 81 kg.\nTip: scale your features first and choose K with the elbow method.\n\nEngineering explained · Part #36. Follow for part #37 🔁\n👇 K-means: supervised or unsupervised? Comment S or U\n\n#machinelearning #kmeans #datascience #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-013-4.html",
+   "video": "videos/day-013-4.mp4",
+   "due_at_berlin": "2026-12-18T16:30:00+01:00"
+  }
+ ]
+}

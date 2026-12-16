@@ -1,0 +1,82 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <!-- readouts -->
+    <rect x="60" y="40" width="460" height="130" rx="18" fill="#08122B" stroke="#1EB4FF" stroke-width="3"/>
+    <text x="85" y="88" font-size="28" font-weight="800" fill="#1EB4FF">Arduino thinks</text>
+    <text id="cmd" x="495" y="150" font-size="52" font-weight="800" fill="#1EB4FF" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <rect x="560" y="40" width="460" height="130" rx="18" fill="#08122B" stroke="#22C55E" stroke-width="3"/>
+    <text x="585" y="88" font-size="28" font-weight="800" fill="#22C55E">Real position</text>
+    <text id="real" x="995" y="150" font-size="52" font-weight="800" fill="#22C55E" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+    <text id="steps" x="60" y="215" font-size="28" fill="#9FB2D3" font-family="DejaVu Sans Mono"></text>
+    <text id="err" x="1020" y="215" font-size="30" font-weight="800" fill="#EF4444" text-anchor="end"></text>
+    <!-- axis -->
+    <rect x="60" y="300" width="120" height="140" rx="12" fill="#1A2B52" stroke="#9FB2D3" stroke-width="4"/>
+    <text x="120" y="465" font-size="22" font-weight="800" fill="#9FB2D3" text-anchor="middle">stepper</text>
+    <g id="pul" transform="translate(180,370)"><circle r="34" fill="#CBD5E1"/><circle r="10" fill="#0B1A3D"/><line x1="0" y1="-30" x2="0" y2="-12" stroke="#0B1A3D" stroke-width="6"/></g>
+    <circle cx="990" cy="370" r="30" fill="#3B4D75"/><circle cx="990" cy="370" r="8" fill="#0B1A3D"/>
+    <line x1="180" y1="336" x2="990" y2="340" stroke="#E8F1FF" stroke-width="5"/>
+    <line x1="180" y1="404" x2="990" y2="400" stroke="#E8F1FF" stroke-width="5"/>
+    <line x1="150" y1="430" x2="1020" y2="430" stroke="#3B4D75" stroke-width="10"/>
+    <!-- ruler -->
+    <g id="ruler"></g>
+    <!-- bump -->
+    <g id="bump" opacity="0"><rect x="540" y="250" width="40" height="60" rx="8" fill="#EF4444"/><text x="560" y="240" font-size="24" font-weight="900" fill="#EF4444" text-anchor="middle">load spike</text></g>
+    <!-- ghost (thinks) and real carriage -->
+    <rect id="ghost" y="290" width="90" height="70" rx="10" fill="none" stroke="#1EB4FF" stroke-width="4" stroke-dasharray="10 8"/>
+    <g id="car"><rect x="-45" y="290" width="90" height="70" rx="10" fill="#22C55E"/><rect x="-8" y="250" width="16" height="40" fill="#CBD5E1"/><path d="M-12,250 L12,250 L0,232 Z" fill="#F97316"/></g>
+    <text id="skip" x="560" y="580" font-size="40" font-weight="900" fill="#EF4444" text-anchor="middle" filter="url(#glow)"></text>
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="50" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Does a stepper motor|[know where it is?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "No! It only counts the steps it SENT. Nothing checks them"},
+  {from: 3.0, to: 7.5, text: "Load spike → the rotor slips. Arduino keeps counting anyway"},
+  {from: 7.5, to: 11.0, text: "1 slip = 4 steps = 0.8 mm. 5 slips = 4 mm off: a layer shift!"},
+  {from: 11.0, to: 13.0, text: "Fix: limit-switch homing or an encoder. Ever had a layer shift? Y/N 👇"}
+];
+var X0 = 220, PXMM = 7, MM_STEP = 0.2, SLIPS = [4.7, 4.95, 5.2, 5.45, 5.7];
+SOUNDS = SLIPS.map(function(s){ return {t: s, freq: 220, dur: 0.07, vol: 0.7}; });
+function $(i){ return document.getElementById(i); }
+var rh = '';
+for (var mm = 0; mm <= 100; mm += 5){ var x = X0 + mm*PXMM, big = mm % 10 === 0;
+  rh += '<line x1="' + x + '" y1="455" x2="' + x + '" y2="' + (big ? 485 : 472) + '" stroke="#9FB2D3" stroke-width="3"/>';
+  if (mm % 20 === 0) rh += '<text x="' + x + '" y="515" font-size="22" fill="#9FB2D3" text-anchor="middle">' + mm + '</text>'; }
+rh += '<text x="1030" y="515" font-size="22" fill="#9FB2D3" text-anchor="end">mm</text>';
+$('ruler').innerHTML = rh;
+function cmdPos(t){ return Math.min(100, 100*t/10.5); }
+function lost(t){ var n = 0; SLIPS.forEach(function(s){ if (t >= s) n++; }); return n; }
+function frame(t){
+  var c = cmdPos(t), steps = Math.round(c/MM_STEP), n = lost(t), r = c - n*4*MM_STEP;
+  // shake while slipping
+  var shake = (t > 4.6 && t < 5.85) ? 3*Math.sin(t*90) : 0;
+  $('ghost').setAttribute('x', (X0 + c*PXMM - 45).toFixed(1));
+  $('car').setAttribute('transform', 'translate(' + (X0 + r*PXMM + shake).toFixed(1) + ',0)');
+  $('pul').setAttribute('transform', 'translate(180,370) rotate(' + (r/40*360).toFixed(1) + ')');
+  $('cmd').textContent = c.toFixed(1) + ' mm';
+  $('real').textContent = r.toFixed(1) + ' mm';
+  $('steps').textContent = 'steps sent: ' + steps;
+  $('err').textContent = n ? 'error ' + (n*0.8).toFixed(1) + ' mm' : '';
+  $('bump').setAttribute('opacity', t > 4.2 && t < 6.2 ? 1 : 0);
+  var sk = '';
+  SLIPS.forEach(function(s, i){ if (t >= s && t < s + 0.6) sk = 'SLIP! −4 steps (×' + (i + 1) + ')'; });
+  $('skip').textContent = sk;
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  if (t < 3){ m1 = '200 steps per turn = 1.8° each'; m2 = 'GT2 pulley 20 teeth = 40 mm per turn'; m3 = '1 step = 40 ÷ 200 = 0.2 mm'; m4 = 'open loop: no sensor reads the real position'; }
+  else if (t < 7.5){ m1 = 'steps sent ' + steps + ' × 0.2 = ' + c.toFixed(1) + ' mm'; m2 = 'real carriage: ' + r.toFixed(1) + ' mm'; m3 = n ? 'it lost ' + (n*4) + ' steps, silently' : 'both agree… for now'; m4 = 'torque too low for the load → the rotor slips'; }
+  else if (t < 11){ m1 = '1 slip = 4 full steps = 7.2°'; m2 = '4 × 0.2 mm = 0.8 mm per slip'; m3 = '5 × 0.8 = 4.0 mm off'; m4 = 'Arduino: ' + c.toFixed(1) + ' mm · real: ' + r.toFixed(1) + ' mm'; }
+  else { m1 = 'home on a limit switch every start'; m2 = 'or add an encoder (closed loop)'; m3 = 'and slow down / lower the load'; m4 = 'viva: why 4 steps? one full electrical cycle'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>

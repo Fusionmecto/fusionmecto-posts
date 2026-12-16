@@ -1,0 +1,110 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <!-- LEFT: wrong -->
+    <g id="left">
+      <rect x="30" y="10" width="505" height="610" rx="24" fill="#0B1A3D" stroke="#EF4444" stroke-width="4"/>
+      <text x="282" y="70" font-size="40" font-weight="900" fill="#EF4444" text-anchor="middle">✗ WRONG: across</text>
+      <path id="lp" d="M120,400 V130 H500 V560 H430 V440 H320 V580 H120 V400" fill="none" stroke="#3B4D75" stroke-width="7" stroke-linejoin="round"/>
+      <rect x="60" y="200" width="120" height="200" rx="14" fill="#1A2B52" stroke="#E8F1FF" stroke-width="4"/>
+      <text x="120" y="290" font-size="38" font-weight="900" fill="#E8F1FF" text-anchor="middle">5 V</text>
+      <text x="120" y="330" font-size="22" fill="#9FB2D3" text-anchor="middle">supply</text>
+      <text x="120" y="232" font-size="30" font-weight="900" fill="#EF4444" text-anchor="middle">+</text>
+      <text x="120" y="388" font-size="30" font-weight="900" fill="#9FB2D3" text-anchor="middle">−</text>
+      <rect x="270" y="180" width="200" height="300" rx="22" fill="#FACC15"/>
+      <rect x="285" y="196" width="170" height="70" rx="8" fill="#1F2937"/>
+      <text id="lv" x="445" y="245" font-size="40" font-weight="800" fill="#A3E635" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+      <circle cx="370" cy="330" r="34" fill="#1F2937"/>
+      <line x1="370" y1="330" x2="398" y2="312" stroke="#FACC15" stroke-width="6" stroke-linecap="round"/>
+      <text x="420" y="318" font-size="24" font-weight="900" fill="#1F2937">mA</text>
+      <rect x="290" y="420" width="160" height="40" rx="8" fill="#1F2937"/>
+      <rect id="lfuse" x="345" y="430" width="50" height="20" rx="5" fill="#9FB2D3"/>
+      <line id="lfuseGap" x1="370" y1="426" x2="370" y2="454" stroke="#1F2937" stroke-width="10" opacity="0"/>
+      <text x="370" y="410" font-size="20" font-weight="800" fill="#1F2937" text-anchor="middle">fuse 200 mA</text>
+      <circle cx="320" cy="440" r="12" fill="#111"/><circle cx="430" cy="440" r="12" fill="#B91C1C"/>
+      <g id="ldots"></g>
+      <circle id="boom" cx="370" cy="440" r="10" fill="#FFF7D6" filter="url(#glow)" opacity="0"/>
+      <text id="ltag" x="282" y="608" font-size="28" font-weight="900" fill="#EF4444" text-anchor="middle"></text>
+    </g>
+    <!-- RIGHT: correct -->
+    <g id="right">
+      <rect x="545" y="10" width="505" height="610" rx="24" fill="#0B1A3D" stroke="#22C55E" stroke-width="4"/>
+      <text x="797" y="70" font-size="40" font-weight="900" fill="#22C55E" text-anchor="middle">✓ RIGHT: in series</text>
+      <path id="rp" d="M635,400 V130 H1020 V575 H900 V500 H800 V590 H635 V400" fill="none" stroke="#3B4D75" stroke-width="7" stroke-linejoin="round"/>
+      <rect x="580" y="200" width="110" height="200" rx="14" fill="#1A2B52" stroke="#E8F1FF" stroke-width="4"/>
+      <text x="635" y="290" font-size="36" font-weight="900" fill="#E8F1FF" text-anchor="middle">5 V</text>
+      <text x="635" y="232" font-size="30" font-weight="900" fill="#EF4444" text-anchor="middle">+</text>
+      <text x="635" y="388" font-size="30" font-weight="900" fill="#9FB2D3" text-anchor="middle">−</text>
+      <rect x="740" y="112" width="110" height="36" rx="6" fill="#0B1A3D" stroke="#E8F1FF" stroke-width="4"/>
+      <text x="795" y="182" font-size="26" font-weight="800" fill="#E8F1FF" text-anchor="middle">220 Ω</text>
+      <circle id="ledglow" cx="1020" cy="250" r="44" fill="#EF4444" filter="url(#glow)" opacity="0"/>
+      <path d="M995,225 L1045,225 L1020,272 Z" fill="#EF4444"/>
+      <line x1="995" y1="275" x2="1045" y2="275" stroke="#EF4444" stroke-width="6"/>
+      <text x="985" y="256" font-size="24" font-weight="800" fill="#EF4444" text-anchor="end">LED</text>
+      <rect x="740" y="300" width="200" height="230" rx="22" fill="#FACC15"/>
+      <rect x="755" y="315" width="170" height="64" rx="8" fill="#1F2937"/>
+      <text id="rv" x="915" y="362" font-size="38" font-weight="800" fill="#A3E635" text-anchor="end" font-family="DejaVu Sans Mono"></text>
+      <text x="840" y="430" font-size="26" font-weight="900" fill="#1F2937" text-anchor="middle">mA</text>
+      <circle cx="800" cy="500" r="12" fill="#111"/><circle cx="900" cy="500" r="12" fill="#B91C1C"/>
+      <g id="rdots"></g>
+    </g>
+    <rect id="dim" x="545" y="10" width="505" height="610" rx="24" fill="#04091C" opacity="0.6"/>
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="50" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why did your|[multimeter fuse blow?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "Probes across 5 V on the mA range = a short circuit"},
+  {from: 3.0, to: 7.5, text: "Right way: break the circuit, put the meter IN series"},
+  {from: 7.5, to: 11.0, text: "Inside: a 1\u00a0Ω shunt. 5\u00a0V ÷ 1\u00a0Ω = 5\u00a0A, that's 25× the fuse!"},
+  {from: 11.0, to: 13.0, text: "Ever blown a meter fuse? Comment Y or N 👇"}
+];
+SOUNDS = [{t: 1.6, freq: 180, dur: 0.25, vol: 0.9}, {t: 1.62, freq: 2400, dur: 0.06, vol: 0.5}, {t: 3.2, freq: 900, dur: 0.1, vol: 0.4}, {t: 7.5, freq: 600, dur: 0.12, vol: 0.5}];
+var BLOW = 1.6, ND = 10;
+function $(i){ return document.getElementById(i); }
+var lh = '', rh = '';
+for (var k = 0; k < ND; k++){ lh += '<circle id="ld'+k+'" r="9" fill="#FACC15"/>'; rh += '<circle id="rd'+k+'" r="8" fill="#FACC15"/>'; }
+$('ldots').innerHTML = lh; $('rdots').innerHTML = rh;
+var LP = $('lp'), RPp = $('rp'), LL = LP.getTotalLength(), RL = RPp.getTotalLength();
+function dots(path, len, pre, pos, show){
+  for (var k = 0; k < ND; k++){
+    var d = $(pre + k), u = ((k/ND) + pos) % 1, p = path.getPointAtLength(u*len);
+    d.setAttribute('cx', p.x.toFixed(1)); d.setAttribute('cy', p.y.toFixed(1)); d.setAttribute('opacity', show ? 1 : 0);
+  }
+}
+function frame(t){
+  // LEFT: huge current until the fuse blows
+  var blown = t >= BLOW, Il = blown ? 0 : Math.min(5, 5*t/0.5);
+  dots(LP, LL, 'ld', blown ? 0.3 : 0.3 + 1.1*t, !blown);
+  $('lv').textContent = blown ? (Math.floor(t*4) % 2 ? '0.0' : '  ') : Il.toFixed(2) + 'A';
+  $('lv').setAttribute('fill', blown ? '#9FB2D3' : '#EF4444');
+  var heat = Math.min(1, t/BLOW);
+  $('lfuse').setAttribute('fill', blown ? '#4B5563' : (heat < 0.5 ? '#F97316' : '#FFF7D6'));
+  $('lfuseGap').setAttribute('opacity', blown ? 1 : 0);
+  var bu = (t - BLOW)/0.45;
+  $('boom').setAttribute('opacity', bu > 0 && bu < 1 ? 1 - bu : 0);
+  $('boom').setAttribute('r', (10 + 140*Math.max(0, Math.min(1, bu))).toFixed(0));
+  $('ltag').textContent = blown ? 'FUSE BLOWN 💥' : 'I = ' + Il.toFixed(2) + ' A';
+  // RIGHT: correct, appears at 3 s
+  var on = t >= 3.0, Ir = 13.6;
+  $('dim').setAttribute('opacity', on ? Math.max(0, 0.6 - (t - 3)*1.5) : 0.6);
+  dots(RPp, RL, 'rd', 0.12*t, on);
+  $('rv').textContent = on ? Math.min(Ir, Ir*(t - 3)/0.4).toFixed(1) : '0.0';
+  $('ledglow').setAttribute('opacity', on ? 0.55 : 0);
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  if (t < 3){ m1 = 'meter on mA: probes straight across 5 V'; m2 = 'inside the meter: ~1 Ω'; m3 = blown ? 'fuse gone in milliseconds' : 'I = 5 V ÷ 1 Ω = ' + Il.toFixed(2) + ' A'; m4 = 'nothing limits the current'; }
+  else if (t < 7.5){ m1 = 'LED drops 2.0 V → 3.0 V left'; m2 = 'I = 3.0 V ÷ 220 Ω'; m3 = 'I = 13.6 mA ✓'; m4 = 'meter loses only 13.6 mA × 1 Ω = 0.014 V'; }
+  else if (t < 11){ m1 = 'wrong way: 5 V ÷ 1 Ω = 5 A'; m2 = 'fuse rating 0.2 A'; m3 = '5 A ÷ 0.2 A = 25× too much'; m4 = 'shunt heat: 5² × 1 Ω = 25 W in a tiny resistor'; }
+  else { m1 = 'VOLTAGE → probes across'; m2 = 'CURRENT → meter in series'; m3 = 'red lead: back to V after!'; m4 = 'most blown fuses = leads left in the mA jack'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>

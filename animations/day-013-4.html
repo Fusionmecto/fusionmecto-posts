@@ -1,0 +1,111 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <line x1="100" y1="560" x2="1020" y2="560" stroke="#3B4D75" stroke-width="3"/>
+    <line x1="100" y1="40" x2="100" y2="560" stroke="#3B4D75" stroke-width="3"/>
+    <g id="axes"></g>
+    <text x="1015" y="600" font-size="24" fill="#9FB2D3" text-anchor="end">height (cm) →</text>
+    <text x="60" y="300" font-size="24" fill="#9FB2D3" text-anchor="middle" transform="rotate(-90 60 300)">weight (kg) →</text>
+    <g id="lines"></g>
+    <g id="pts"></g>
+    <g id="dist"></g>
+    <g id="cens"></g>
+    <text id="iter" x="130" y="80" font-size="30" font-weight="800" fill="#FACC15"></text>
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="46" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Can AI learn|[with no answers?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "No labels, no answers. Can AI still sort these 18 people into S, M and L?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "K-means: unsupervised learning. It groups data into K clusters, here K = 3"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "Each point joins its nearest centre. Each centre moves to its group's average. Repeat"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "Distance d = √(Δh² + Δw²) picks the group. New centre = the average of its points"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "The 3 centres become a real size chart: S 158 cm, M 170 cm, L 182 cm"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Scale units first! K‑means: supervised or unsupervised? Comment S or U 👇"}
+];
+SOUNDS = [{t: 8.0, freq: 700, dur: 0.08, vol: 0.4}, {t: 10.7, freq: 700, dur: 0.08, vol: 0.4}, {t: 12.6, freq: 1100, dur: 0.12, vol: 0.5}, {t: 13.0, freq: 900, dur: 0.1, vol: 0.4}, {t: 18.0, freq: 900, dur: 0.1, vol: 0.4}];
+var PTS = [[155,50],[158,54],[160,52],[157,47],[162,55],[154,51],[168,62],[170,66],[172,64],[167,60],[171,69],[174,67],[180,78],[183,84],[178,80],[185,88],[181,75],[187,83]];
+var COL = ['#F97316', '#1EB4FF', '#22C55E'], NAME = ['M', 'S', 'L'];
+var C0 = [[158,72],[166,48],[186,60]];
+function $(i){ return document.getElementById(i); }
+function X(h){ return 100 + (h - 150)*23; }
+function Y(w){ return 560 - (w - 40)*9; }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function d2(p, c){ return (p[0] - c[0])*(p[0] - c[0]) + (p[1] - c[1])*(p[1] - c[1]); }
+function assign(C){ return PTS.map(function(p){ var b = 0; for (var k = 1; k < 3; k++) if (d2(p, C[k]) < d2(p, C[b])) b = k; return b; }); }
+function means(A){ return [0,1,2].map(function(k){ var sx = 0, sy = 0, n = 0; PTS.forEach(function(p, i){ if (A[i] === k){ sx += p[0]; sy += p[1]; n++; } }); return [sx/n, sy/n]; }); }
+var A1 = assign(C0), C1 = means(A1), A2 = assign(C1), C2 = means(A2);
+var ax = '';
+for (var h = 150; h <= 190; h += 10) ax += '<text x="' + X(h) + '" y="590" font-size="22" fill="#9FB2D3" text-anchor="middle">' + h + '</text>';
+for (var w = 50; w <= 90; w += 10) ax += '<text x="92" y="' + (Y(w) + 8) + '" font-size="22" fill="#9FB2D3" text-anchor="end">' + w + '</text>';
+$('axes').innerHTML = ax;
+var ph = '', lh = '', ch = '';
+PTS.forEach(function(p, i){ ph += '<circle id="p' + i + '" r="14" stroke="#04091C" stroke-width="3"/>'; lh += '<line id="l' + i + '" stroke-width="3" opacity="0"/>'; });
+for (var k = 0; k < 3; k++) ch += '<g id="c' + k + '"><path d="M-22,-22 L22,22 M22,-22 L-22,22" stroke="' + COL[k] + '" stroke-width="11" stroke-linecap="round" filter="url(#glow)"/><circle r="26" fill="none" stroke="#E8F1FF" stroke-width="3"/><text id="ct' + k + '" x="' + (k === 2 ? -34 : 34) + '" y="' + (k === 2 ? 10 : -28) + '" text-anchor="' + (k === 2 ? 'end' : 'start') + '" font-size="28" font-weight="900" fill="' + COL[k] + '" stroke="#0B1A3D" stroke-width="8" paint-order="stroke"></text></g>';
+$('pts').innerHTML = ph; $('lines').innerHTML = lh; $('cens').innerHTML = ch;
+$('dist').innerHTML = [0,1,2].map(function(k){ return '<line id="dl' + k + '" stroke="' + COL[k] + '" stroke-width="5" stroke-dasharray="10 8" opacity="0"/><text id="dt' + k + '" font-size="32" font-weight="900" fill="' + COL[k] + '" stroke="#0B1A3D" stroke-width="8" paint-order="stroke" opacity="0"></text>'; }).join('');
+function lerp(a, b, u){ return [a[0] + (b[0] - a[0])*u, a[1] + (b[1] - a[1])*u]; }
+function centres(t){
+  if (t < 1.2) return null;
+  if (t < 2.6){ var u = ease((t - 1.2)/1.4); return C0.map(function(c){ return lerp([170, 70], c, u); }); }
+  if (t < 9.5) return C0;
+  if (t < 10.7) return C0.map(function(c, k){ return lerp(c, C1[k], ease((t - 9.5)/1.2)); });
+  if (t < 12.0) return C1;
+  if (t < 12.8) return C1.map(function(c, k){ return lerp(c, C2[k], ease((t - 12.0)/0.8)); });
+  return C2;
+}
+function labels(t){ if (t < 8) return null; if (t < 10.7) return A1; return A2; }
+var Q = 9;   // the point used for the distance example (167 cm, 60 kg)
+function frame(t){
+  var C = centres(t), A = labels(t);
+  PTS.forEach(function(p, i){
+    var c = $('p' + i), appear = ease((t - i*0.06)/0.3);
+    c.setAttribute('cx', X(p[0])); c.setAttribute('cy', Y(p[1])); c.setAttribute('r', (14*appear).toFixed(1));
+    c.setAttribute('fill', A ? COL[A[i]] : '#9FB2D3');
+    var focus = t >= 13 && t < 15.5;
+    c.setAttribute('opacity', focus && i !== Q ? 0.35 : 1);
+    var l = $('l' + i), show = (t >= 8 && t < 9.5) || (t >= 10.7 && t < 12.0);
+    if (show && C && A){ var cc = C[A[i]]; l.setAttribute('x1', X(p[0])); l.setAttribute('y1', Y(p[1])); l.setAttribute('x2', X(cc[0]).toFixed(1)); l.setAttribute('y2', Y(cc[1]).toFixed(1)); l.setAttribute('stroke', COL[A[i]]); l.setAttribute('opacity', 0.7); }
+    else l.setAttribute('opacity', 0);
+  });
+  for (var k = 0; k < 3; k++){
+    var g = $('c' + k);
+    if (!C){ g.setAttribute('opacity', 0); continue; }
+    var pulse = (t >= 3 && t < 8) ? 1 + 0.15*Math.sin(t*6) : 1;
+    g.setAttribute('opacity', 1); g.setAttribute('transform', 'translate(' + X(C[k][0]).toFixed(1) + ',' + Y(C[k][1]).toFixed(1) + ') scale(' + pulse.toFixed(3) + ')');
+    $('ct' + k).textContent = t >= 18 ? NAME[k] + ' ' + Math.round(C[k][0]) + ' cm, ' + Math.round(C[k][1]) + ' kg' : (t >= 3 && t < 8 ? 'centre ' + (k + 1) : '');
+  }
+  // distances from one point to each centre
+  for (var k = 0; k < 3; k++){
+    var dl = $('dl' + k), dt = $('dt' + k), on = t >= 13 && t < 15.5 && C;
+    if (on){
+      var p = PTS[Q], u = ease((t - 13 - 0.3*k)/0.5), e = lerp(p, C[k], u), dd = Math.sqrt(d2(p, C[k]));
+      dl.setAttribute('x1', X(p[0])); dl.setAttribute('y1', Y(p[1])); dl.setAttribute('x2', X(e[0]).toFixed(1)); dl.setAttribute('y2', Y(e[1]).toFixed(1)); dl.setAttribute('opacity', 1);
+      var mid = lerp(p, C[k], 0.5), lx = k === 0 ? X(p[0]) + 24 : X(mid[0]) + 14, ly = k === 0 ? Y(p[1]) + 48 : Y(mid[1]) - 12;
+      dt.setAttribute('x', lx.toFixed(1)); dt.setAttribute('y', ly.toFixed(1));
+      dt.textContent = dd.toFixed(1); dt.setAttribute('opacity', u >= 1 ? 1 : 0);
+    } else { dl.setAttribute('opacity', 0); dt.setAttribute('opacity', 0); }
+  }
+  $('iter').textContent = t >= 8 && t < 13 ? (t < 10.7 ? 'round 1' : t < 12.8 ? 'round 2' : 'round 3: nothing changes → done') : '';
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  var S = C2[1];
+  if (t < 3){ m1 = '18 customers: height + weight'; m2 = 'no labels, no correct answers'; m3 = 'find 3 groups by itself?'; m4 = 'this is unsupervised learning'; }
+  else if (t < 8){ m1 = 'K = number of groups you want'; m2 = 'start: 3 random centres (✕)'; m3 = 'K-means clustering'; m4 = 'no teacher: it only looks at distances'; }
+  else if (t < 13){ m1 = 'A: each point → nearest centre'; m2 = 'B: centre → average of its points'; m3 = t < 10.7 ? 'round 1: messy groups' : t < 12.8 ? 'round 2: 4 points switch group' : 'round 3: no change = done ✓'; m4 = 'repeat A and B until nothing changes'; }
+  else if (t < 15.5){ m1 = 'd = √(Δh² + Δw²)'; m2 = 'to M: √(3.3² + 4.7²) = 5.7'; m3 = '5.7 < 12.6 < 26.3 → M'; m4 = 'person: 167 cm, 60 kg'; }
+  else if (t < 18){ m1 = 'new S centre = average of its 6 points'; m2 = '(155+158+160+157+162+154) ÷ 6'; m3 = '= ' + S[0].toFixed(1) + ' cm, ' + S[1].toFixed(1) + ' kg'; m4 = 'same for weight: 309 ÷ 6 = 51.5 kg'; }
+  else if (t < 23){ m1 = 'S ' + Math.round(C2[1][0]) + ' cm · M ' + Math.round(C2[0][0]) + ' cm · L ' + Math.round(C2[2][0]) + ' cm'; m2 = 'learned from data, no labels'; m3 = 'a size chart from data'; m4 = 'shops group customers the same way'; }
+  else { m1 = 'cm and kg are different units'; m2 = 'scale them first (e.g. 0 to 1)'; m3 = 'choose K with the elbow method'; m4 = 'viva: K-means = unsupervised clustering'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>

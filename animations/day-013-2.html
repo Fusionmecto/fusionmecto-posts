@@ -1,0 +1,137 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <!-- machine -->
+    <rect x="30" y="10" width="490" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect x="200" y="26" width="140" height="16" rx="4" fill="#3B4D75"/>
+    <path id="spring" fill="none" stroke="#1EB4FF" stroke-width="7" stroke-linejoin="round"/>
+    <rect id="seat" x="225" width="90" height="14" rx="4" fill="#9FB2D3"/>
+    <rect id="stem" x="258" width="24" rx="6" fill="#CBD5E1"/>
+    <rect x="236" y="200" width="14" height="40" fill="#3B4D75"/><rect x="290" y="200" width="14" height="40" fill="#3B4D75"/>
+    <circle id="roller" cx="270" r="18" fill="#E8F1FF" stroke="#9FB2D3" stroke-width="4"/>
+    <g id="camg" transform="translate(270,440)">
+      <path id="cam" fill="#F97316" stroke="#FDBA74" stroke-width="4"/>
+      <circle r="22" fill="#0B1A3D" stroke="#FDBA74" stroke-width="4"/>
+      <line x1="0" y1="0" x2="0" y2="-20" stroke="#FDBA74" stroke-width="5"/>
+    </g>
+    <text x="500" y="595" font-size="28" font-weight="800" fill="#F97316" text-anchor="end">cam ↻</text>
+    <text x="360" y="200" font-size="26" font-weight="800" fill="#CBD5E1">follower</text>
+    <text x="360" y="110" font-size="26" font-weight="800" fill="#1EB4FF">spring</text>
+    <rect id="gapbox" x="60" y="300" width="160" height="70" rx="12" fill="#EF4444" opacity="0"/>
+    <text id="gapt" x="140" y="345" font-size="30" font-weight="900" fill="#FFF" text-anchor="middle" opacity="0">GAP!</text>
+    <text id="rpm" x="55" y="140" font-size="26" font-weight="800" fill="#FACC15" font-family="DejaVu Sans Mono"></text>
+    <rect id="hl" fill="none" stroke="#1EB4FF" stroke-width="7" rx="18" filter="url(#glow)" opacity="0"/>
+
+    <!-- graphs -->
+    <rect x="540" y="10" width="510" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="600" y="70" font-size="28" font-weight="800" fill="#E8F1FF">follower lift (mm)</text>
+    <line x1="600" y1="280" x2="1020" y2="280" stroke="#3B4D75" stroke-width="3"/>
+    <line x1="600" y1="100" x2="600" y2="280" stroke="#3B4D75" stroke-width="3"/>
+    <text x="588" y="122" font-size="22" fill="#9FB2D3" text-anchor="end">10</text>
+    <text x="588" y="286" font-size="22" fill="#9FB2D3" text-anchor="end">0</text>
+    <path id="liftc" fill="none" stroke="#1EB4FF" stroke-width="5"/>
+    <text x="670" y="312" font-size="22" font-weight="800" fill="#9FB2D3" text-anchor="middle">RISE</text>
+    <text x="810" y="312" font-size="22" font-weight="800" fill="#9FB2D3" text-anchor="middle">FALL</text>
+    <text x="950" y="312" font-size="22" font-weight="800" fill="#9FB2D3" text-anchor="middle">DWELL</text>
+    <line x1="740" y1="100" x2="740" y2="280" stroke="#1A2B52" stroke-width="2" stroke-dasharray="6 6"/>
+    <line x1="880" y1="100" x2="880" y2="280" stroke="#1A2B52" stroke-width="2" stroke-dasharray="6 6"/>
+    <circle id="ldot" r="11" fill="#FACC15"/>
+    <g id="accg" opacity="0">
+      <text x="600" y="360" font-size="28" font-weight="800" fill="#E8F1FF">acceleration (m/s²)</text>
+      <line x1="600" y1="470" x2="1020" y2="470" stroke="#3B4D75" stroke-width="3"/>
+      <line x1="600" y1="380" x2="600" y2="560" stroke="#3B4D75" stroke-width="3"/>
+      <path id="accc" fill="none" stroke="#F97316" stroke-width="5"/>
+      <text x="612" y="402" font-size="22" fill="#9FB2D3">+1,110</text>
+      <text x="748" y="590" font-size="24" font-weight="800" fill="#EF4444" text-anchor="middle">−1,110 at the nose</text>
+      <circle id="adot" r="11" fill="#FACC15"/>
+    </g>
+
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "What makes a cam|[follower fly off?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "Spin the cam faster and the follower flies off. Why does that happen?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "A cam is an egg-shaped wheel. It turns rotation into up-down motion"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "The nose pushes the follower up. On the way down, only the spring holds it on"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "At the nose it must slow at 1,110 m/s². Spring force needed: F = m·a = 222 N"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "Car engine valves: at 3500 cam rpm it needs 302 N, but the spring gives only 250 N"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Force grows with rpm². Better fix: stiffer spring or lighter valve? Comment S or L 👇"}
+];
+SOUNDS = [{t: 1.0, freq: 300, dur: 0.08, vol: 0.5}, {t: 2.0, freq: 300, dur: 0.08, vol: 0.5}, {t: 13.0, freq: 900, dur: 0.1, vol: 0.4}, {t: 20.5, freq: 260, dur: 0.15, vol: 0.6}, {t: 21.5, freq: 260, dur: 0.15, vol: 0.6}];
+var CX = 270, CY = 440, R0 = 100, PX = 6, H = 10, RR = 18;
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function s(th){ th = ((th % 360) + 360) % 360;
+  if (th < 120) return H/2*(1 - Math.cos(Math.PI*th/120));
+  if (th < 240) return H/2*(1 + Math.cos(Math.PI*(th - 120)/120));
+  return 0; }
+function acc(th){ th = ((th % 360) + 360) % 360;   // normalised: +1 = +1,110 m/s²
+  if (th < 120) return Math.cos(Math.PI*th/120);
+  if (th < 240) return -Math.cos(Math.PI*(th - 120)/120);
+  return 0; }
+// cam outline in local coordinates
+var P = [], d = '';
+for (var a = 0; a < 360; a += 2){ var r = R0 + PX*s(a), rad = a*Math.PI/180; P.push([r*Math.cos(rad), -r*Math.sin(rad)]); }
+P.forEach(function(p, i){ d += (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); });
+$('cam').setAttribute('d', d + 'Z');
+var gx = function(th){ return 600 + 420*th/360; };
+var lc = '', ac = '';
+for (var a = 0; a <= 360; a += 3){ lc += (a ? 'L' : 'M') + gx(a).toFixed(1) + ',' + (280 - 17*s(a)).toFixed(1); ac += (a ? 'L' : 'M') + gx(a).toFixed(1) + ',' + (470 - 85*acc(a)).toFixed(1); }
+$('liftc').setAttribute('d', lc); $('accc').setAttribute('d', ac);
+// speed in degrees of video rotation per second
+var SEG = [[0, 360], [3, 90], [18, 180], [20.5, 240], [23, 90]];
+function phi(t){ var f = 0; for (var i = 0; i < SEG.length; i++){ var a = SEG[i][0], b = i + 1 < SEG.length ? SEG[i + 1][0] : 1e9; if (t > a) f += (Math.min(t, b) - a)*SEG[i][1]; } return f; }
+function floating(t){ return t < 3 || (t >= 20.5 && t < 23); }
+function frame(t){
+  var f = phi(t), rad = f*Math.PI/180, c = Math.cos(rad), sn = Math.sin(rad);
+  $('camg').setAttribute('transform', 'translate(' + CX + ',' + CY + ') rotate(' + f.toFixed(2) + ')');
+  // roller contact: highest roller centre that touches the rotated outline
+  var top = R0;
+  for (var i = 0; i < P.length; i++){
+    var x = P[i][0]*c - P[i][1]*sn, y = P[i][0]*sn + P[i][1]*c;   // SVG rotate(f)
+    if (Math.abs(x) < RR){ var h = -y + Math.sqrt(RR*RR - x*x) - RR; if (h > top) top = h; }
+  }
+  var th = ((90 + f) % 360 + 360) % 360, gap = 0;
+  if (floating(t) && th > 120 && th < 210) gap = 38*Math.sin(Math.PI*(th - 120)/90);
+  var ry = CY - top - RR - gap, stemTop = ry - 150;
+  $('roller').setAttribute('cy', ry.toFixed(1));
+  $('stem').setAttribute('y', stemTop.toFixed(1)); $('stem').setAttribute('height', 150);
+  $('seat').setAttribute('y', (stemTop - 14).toFixed(1));
+  var y0 = 42, y1 = stemTop - 14, n = 8, sp = 'M270,' + y0;
+  for (var k = 1; k <= n; k++){ var yy = y0 + (y1 - y0)*(k - 0.5)/n; sp += 'L' + (k % 2 ? 305 : 235) + ',' + yy.toFixed(1); }
+  sp += 'L270,' + y1.toFixed(1); $('spring').setAttribute('d', sp);
+  $('gapbox').setAttribute('opacity', gap > 6 ? 0.9 : 0); $('gapt').setAttribute('opacity', gap > 6 ? 1 : 0);
+  var camRpm = t < 3 ? 3500 : (t >= 18 && t < 20.5 ? 3000 : (t >= 20.5 && t < 23 ? 3500 : 0));
+  $('rpm').textContent = camRpm ? camRpm + ' rpm' : 'slow-mo';
+  $('ldot').setAttribute('cx', gx(th).toFixed(1)); $('ldot').setAttribute('cy', (280 - 17*s(th)).toFixed(1));
+  $('accg').setAttribute('opacity', t >= 13 ? Math.min(1, (t - 13)/0.4) : 0);
+  $('adot').setAttribute('cx', gx(th).toFixed(1)); $('adot').setAttribute('cy', (470 - 85*acc(th)).toFixed(1));
+  var hl = $('hl'), on = 1;
+  if (t >= 3 && t < 5.5){ hl.setAttribute('x', 100); hl.setAttribute('y', 270); hl.setAttribute('width', 340); hl.setAttribute('height', 340); }
+  else if (t >= 5.5 && t < 8){ hl.setAttribute('x', 236); hl.setAttribute('y', stemTop - 24); hl.setAttribute('width', 68); hl.setAttribute('height', 216); }
+  else if (t >= 10.5 && t < 13){ hl.setAttribute('x', 215); hl.setAttribute('y', 18); hl.setAttribute('width', 110); hl.setAttribute('height', stemTop - 10); }
+  else on = 0;
+  hl.setAttribute('opacity', on);
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  if (t < 3){ m1 = 'cam spinning fast…'; m2 = 'follower can\'t keep up'; m3 = 'it flies off the cam!'; m4 = 'in engines this is called "valve float"'; }
+  else if (t < 8){ m1 = 'cam: turns ↻ (rotation)'; m2 = 'follower: moves ↕ (up–down)'; m3 = 'rotation → straight motion'; m4 = t < 5.5 ? 'this is the cam' : 'this is the follower riding on it'; }
+  else if (t < 13){ var ph = th < 120 ? 'RISE: the nose pushes it up' : th < 240 ? 'FALL: only the spring pulls it down' : 'DWELL: resting on the round part';
+    m1 = 'lift now: ' + s(th).toFixed(1) + ' mm'; m2 = ph; m3 = 'spring keeps it on the cam'; m4 = 'lift 10 mm · rise 120° · fall 120°'; }
+  else if (t < 18){ m1 = 'a_max = (h/2) × (π·ω/β)²'; m2 = '= 0.005 × (π × 314 ÷ 2.09)²'; m3 = '= 1,110 m/s² (113 g)';
+    m4 = t < 15.5 ? 'camshaft 3000 rpm → ω = 314 rad/s' : 'F = m·a = 0.2 kg × 1,110 = 222 N'; }
+  else if (t < 20.5){ m1 = 'engine 6000 rpm → camshaft 3000'; m2 = 'needs 222 N < spring 250 N'; m3 = 'follower stays on ✓'; m4 = 'a camshaft turns at half engine speed'; }
+  else if (t < 23){ m1 = 'engine 7000 rpm → camshaft 3500'; m2 = 'a = 1,110 × (3500/3000)² = 1,511'; m3 = 'needs 302 N > 250 N ✗'; m4 = 'valve float: the valve can hit the piston'; }
+  else { m1 = 'max = 3000 × √(250 ÷ 222)'; m2 = '= 3,180 cam rpm (engine ≈ 6,370)'; m3 = 'force grows with rpm²'; m4 = 'viva: valve float = spring too weak for the rpm'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>
