@@ -1,0 +1,59 @@
+{
+ "day": 14,
+ "date_ist": "2026-12-19",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "topic": "Hydraulic press (Pascal's law): force ×25, distance ÷25",
+   "format": "Myth vs fact",
+   "hook": "Does a hydraulic jack give free force?",
+   "part": 37,
+   "caption": "Hydraulic jack Pascal's law explained ⚙️ Does a hydraulic jack give free force?\n\nNo. 200 N on a Ø20 mm piston (3.14 cm²) makes p = 6.4 bar. The same 6.4 bar on a Ø100 mm piston (78.5 cm²) gives 5,000 N: 25× the force, enough for 510 kg.\nThe catch: the small piston moves 25 mm per pump, the big one only 1 mm. Work in = 200 N × 0.025 m = 5 J = 5,000 N × 0.001 m = work out.\nViva tip: hydraulics trade distance for force. Lifting a car 5 cm takes 50 pumps.\n\nEngineering in 15 seconds · Part #37. Follow for part #38 🔁\n👇 Did you think it was free energy? Comment Y or N\n\n#hydraulics #pascalslaw #mechanicalengineering #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-014-1.html",
+   "video": "videos/day-014-1.mp4",
+   "due_at_berlin": "2026-12-19T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "topic": "Gripper types: why a friction gripper drops things (grip force)",
+   "format": "Live experiment",
+   "hook": "Why does a robot gripper drop things?",
+   "part": 38,
+   "caption": "Robot gripper force explained 🤖 Why does a robot gripper drop things?\n\nA 2-finger gripper holds by friction, not by squeezing. Each pad gives μ·N, so the grip is 2·μ·N and it must beat the weight.\nMath: lifting a 0.5 kg bottle at 5 m/s² needs 2·μ·N ≥ m·(g + a) → with plastic fingers (μ 0.3): N ≥ 7.4 ÷ 0.6 = 12.3 N.\nReal example: an SG90 servo (1.8 kg·cm) on a 3 cm finger squeezes only 5.9 N → it drops. An MG996R (9.4 kg·cm) gives 30.7 N → it holds, even with 2× safety.\nProject tip: rubber pads (μ 0.8) cut the force needed to 4.6 N.\n\nEngineering explained · Part #38. Follow for part #39 🔁\n👇 Your fix: bigger servo or rubber pads? Comment S or R\n\n#robotics #robotarm #servomotor #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-014-2.html",
+   "video": "videos/day-014-2.mp4",
+   "due_at_berlin": "2026-12-19T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "topic": "Classification boundary: one neuron cannot learn XOR",
+   "format": "Side by side",
+   "hook": "Can one neuron learn any rule?",
+   "part": 39,
+   "caption": "Perceptron XOR problem explained 🧠 Can one neuron learn any rule?\n\nNo. One neuron draws one straight line. AND works: w1 = w2 = 1, b = −1.5 → (1,1) gives 0.5 > 0 → 1, all 4 points right.\nXOR (1 only when the inputs differ) has its 1s on opposite corners. Every possible line gets at most 3 of 4 right = 75%.\nFix: a hidden layer. h1 = OR, h2 = AND, XOR = h1 AND NOT h2 → 4 of 4. That is why neural networks have hidden layers (Minsky & Papert, 1969).\nViva tip: XOR is not linearly separable.\n\nEngineering in 15 seconds · Part #39. Follow for part #40 🔁\n👇 Can 1 neuron learn OR? Comment Y or N\n\n#machinelearning #neuralnetworks #deeplearning #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-014-3.html",
+   "video": "videos/day-014-3.mp4",
+   "due_at_berlin": "2026-12-19T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "explainer",
+   "pillar": "Electronics & Arduino",
+   "topic": "Pull-up resistor and a button (floating input)",
+   "format": "What happens if…?",
+   "hook": "Why does your button read random values?",
+   "part": 40,
+   "caption": "Pull-up resistor explained ⚡ Why does your button read random values?\n\nA pin connected to nothing is \"floating\": it picks up noise and digitalRead gives 1, 0, 1, 1, 0…\nFix: a 10 kΩ pull-up from the pin to 5 V. Released → the pin sits at 5 V → reads 1. Pressed → the pin goes to GND → reads 0.\nMath: pressed, I = 5 V ÷ 10 kΩ = 0.5 mA. A plain wire instead of the resistor would short 5 V to GND.\nReal example: the Uno has one inside. pinMode(2, INPUT_PULLUP) turns on a 20–50 kΩ pull-up (≈0.14 mA).\nTip: with a pull-up, pressed = LOW. Check digitalRead(2) == LOW.\n\nEngineering explained · Part #40. Follow for part #41 🔁\n👇 Pull-up or pull-down in your project? Comment U or D\n\n#arduino #pullupresistor #electronics #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-014-4.html",
+   "video": "videos/day-014-4.mp4",
+   "due_at_berlin": "2026-12-19T16:30:00+01:00"
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <!-- LEFT: the robot gripper -->
+    <clipPath id="lc"><rect x="30" y="10" width="490" height="610" rx="24"/></clipPath><rect x="30" y="10" width="490" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect x="50" y="580" width="450" height="20" rx="6" fill="#3B4D75"/>
+    <g id="bottle">
+      <rect x="220" y="0" width="110" height="230" rx="22" fill="#1EB4FF" opacity="0.35" stroke="#1EB4FF" stroke-width="4"/>
+      <rect x="250" y="-26" width="50" height="30" rx="6" fill="#1EB4FF" opacity="0.7"/>
+      <text x="275" y="140" font-size="28" font-weight="900" fill="#E8F1FF" text-anchor="middle">0.5 kg</text>
+    </g>
+    <g clip-path="url(#lc)"><g id="grip">
+      <rect x="268" y="-400" width="14" height="330" fill="#9FB2D3"/>
+      <rect x="160" y="-80" width="230" height="44" rx="10" fill="#CBD5E1"/>
+      <rect id="fl" y="-40" width="24" height="170" rx="6" fill="#E8F1FF"/>
+      <rect id="fr" y="-40" width="24" height="170" rx="6" fill="#E8F1FF"/>
+      <rect id="pl" y="40" width="10" height="80" rx="3" fill="#9FB2D3"/>
+      <rect id="pr" y="40" width="10" height="80" rx="3" fill="#9FB2D3"/>
+    </g></g>
+    <text id="drop" x="505" y="62" font-size="36" font-weight="900" fill="#EF4444" text-anchor="end" opacity="0">DROPPED ✗</text>
+    <text id="ok" x="505" y="62" font-size="36" font-weight="900" fill="#22C55E" text-anchor="end" opacity="0">HOLDS ✓</text>
+    <rect id="hl" fill="none" stroke="#FACC15" stroke-width="6" rx="10" filter="url(#glow)" opacity="0"/>
+
+    <!-- RIGHT: forces -->
+    <rect x="540" y="10" width="510" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect x="740" y="190" width="110" height="250" rx="22" fill="#1EB4FF" opacity="0.2" stroke="#1EB4FF" stroke-width="3"/>
+    <g id="fN">
+      <line id="nl1" y1="315" y2="315" x2="728" stroke="#F97316" stroke-width="9"/><path d="M740,315 L722,302 L722,328Z" fill="#F97316"/>
+      <line id="nl2" y1="315" y2="315" x2="862" stroke="#F97316" stroke-width="9"/><path d="M850,315 L868,302 L868,328Z" fill="#F97316"/>
+      <text id="nt" x="795" y="140" font-size="28" font-weight="900" fill="#F97316" text-anchor="middle"></text>
+    </g>
+    <g id="fF">
+      <line id="ff1" x1="725" x2="725" y1="400" stroke="#22C55E" stroke-width="9"/><path id="fh1" fill="#22C55E"/>
+      <line id="ff2" x1="865" x2="865" y1="400" stroke="#22C55E" stroke-width="9"/><path id="fh2" fill="#22C55E"/>
+      <text id="ft" x="795" y="175" font-size="28" font-weight="900" fill="#22C55E" text-anchor="middle"></text>
+    </g>
+    <g id="fW">
+      <line id="wl" x1="795" x2="795" y1="440" stroke="#EF4444" stroke-width="9"/><path id="wh" fill="#EF4444"/>
+      <text id="wt" x="945" y="540" font-size="24" font-weight="900" fill="#EF4444" text-anchor="middle"></text>
+    </g>
+    <text id="who" x="795" y="58" font-size="30" font-weight="900" fill="#FACC15" text-anchor="middle"></text>
+    <text id="verdict" x="795" y="100" font-size="32" font-weight="900" text-anchor="middle"></text>
+
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Why does a robot|[gripper drop things?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "The servo squeezes hard. So why does the bottle slip out when the arm lifts?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "A 2-finger gripper holds by FRICTION. Squeeze force N gives grip μ·N at each pad"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "Friction pushes up, weight pulls down. Friction must beat weight, or it slips"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "Lifting at 5\u00a0m/s²: 2·μ·N ≥ m·(g+a), so N ≥ 0.5 × 14.8 ÷ 0.6 = 12.3\u00a0N"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "SG90 servo on a 3\u00a0cm finger: 5.9\u00a0N ✗ drops. MG996R: 30.7\u00a0N ✓ holds"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Rubber pads (μ\u00a00.8) cut it to 4.6\u00a0N. Fix: bigger servo or pads? Comment S or R 👇"}
+];
+SOUNDS = [{t: 1.45, freq: 160, dur: 0.25, vol: 0.9}, {t: 19.45, freq: 160, dur: 0.25, vol: 0.9}, {t: 13.0, freq: 900, dur: 0.1, vol: 0.4}, {t: 22.0, freq: 1200, dur: 0.1, vol: 0.4}, {t: 27.0, freq: 1200, dur: 0.1, vol: 0.4}];
+var M = 0.5, G = 9.81, TABLE = 580, BH = 230, BTOP0 = TABLE - BH, GRIP0 = BTOP0 + 40; // grip body y when holding
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+// a lift trial starting at ts: returns {rise, bottleRise, dropped}
+function trial(t, ts, holds){
+  var tau = t - ts, rise = 230*ease((tau - 0.2)/1.3);
+  if (holds) return {rise: rise, b: rise, dropped: false};
+  var tslip = 0.75, r0 = 230*ease((tslip - 0.2)/1.3);
+  if (tau < tslip) return {rise: rise, b: rise*0.75, dropped: false};
+  var fall = r0*0.75 - 0.5*2600*(tau - tslip)*(tau - tslip);
+  return {rise: rise, b: Math.max(0, fall), dropped: fall <= 0};
+}
+function arrowUp(id, hid, x, y0, len){ $(id).setAttribute('y2', (y0 - len + 14).toFixed(1)); $(hid).setAttribute('d', 'M' + (x - 13) + ',' + (y0 - len + 16).toFixed(1) + ' L' + (x + 13) + ',' + (y0 - len + 16).toFixed(1) + ' L' + x + ',' + (y0 - len - 4).toFixed(1) + 'Z'); }
+function frame(t){
+  // phase values: squeeze N, friction coefficient mu, acceleration a, motion
+  var N = 5.9, mu = 0.3, a = 5, rise = 0, b = 0, open = 0, who = 'SG90 servo · 5.9 N', dropped = false, ok = false, pads = false;
+  if (t < 3){ var r = trial(t, 0, false); rise = r.rise; b = r.b; dropped = r.dropped; }
+  else if (t < 8){ who = 'closing…'; a = 0;
+    if (t < 4.5){ rise = 230*(1 - ease((t - 3)/1.5)); open = 1; }
+    else { rise = 0; open = 1 - ease((t - 4.5)/1.5); }
+    N = 10*(1 - open); }
+  else if (t < 13){ who = 'squeeze 10 N · holding still'; N = 10; a = 0; rise = 180*ease((t - 8)/1.5); b = rise; ok = t > 9.5; }
+  else if (t < 18){ who = 'needed squeeze N'; N = 12.3; a = 5; var w = 180 + 40*ease(((t - 13) % 2.5)/1.2) - 40*ease(((t - 13) % 2.5 - 1.25)/1.2); rise = w; b = w; }
+  else if (t < 20.5){ var r2 = trial(t, 18, false); rise = r2.rise; b = r2.b; dropped = r2.dropped; }
+  else if (t < 23){ who = 'MG996R servo · 30.7 N'; N = 30.7; var r3 = trial(t, 20.5, true); rise = r3.rise; b = r3.b; ok = t > 22; }
+  else { who = 'SG90 + rubber pads · μ 0.8'; mu = 0.8; pads = true; var r4 = trial(t, 23, true); rise = r4.rise; b = r4.b; ok = t > 24.5; }
+  $('who').textContent = who;
+  var gy = GRIP0 - rise, gap = 55 + 40*open;
+  $('grip').setAttribute('transform', 'translate(0,' + gy.toFixed(1) + ')');
+  $('fl').setAttribute('x', (275 - gap - 24).toFixed(1)); $('fr').setAttribute('x', (275 + gap).toFixed(1));
+  $('pl').setAttribute('x', (275 - gap - 10).toFixed(1)); $('pr').setAttribute('x', (275 + gap).toFixed(1));
+  var pc = pads ? '#111827' : '#9FB2D3';
+  $('pl').setAttribute('fill', pc); $('pr').setAttribute('fill', pc);
+  $('bottle').setAttribute('transform', 'translate(0,' + (BTOP0 - b).toFixed(1) + ')');
+  $('drop').setAttribute('opacity', dropped ? 1 : 0); $('ok').setAttribute('opacity', ok && !dropped ? 1 : 0);
+  // forces
+  var need = M*(G + a), fmax = 2*mu*N, holds = fmax >= need;
+  var nlen = Math.min(150, 5*N);
+  $('nl1').setAttribute('x1', (740 - 14 - nlen).toFixed(1)); $('nl2').setAttribute('x1', (850 + 14 + nlen).toFixed(1));
+  $('nt').textContent = 'squeeze N = ' + N.toFixed(1) + ' N each side';
+  var flen = Math.min(170, 20*mu*N);
+  arrowUp('ff1', 'fh1', 725, 400, flen); arrowUp('ff2', 'fh2', 865, 400, flen);
+  $('ft').textContent = 'grip 2·μ·N = ' + fmax.toFixed(1) + ' N';
+  var wlen = 20*need;
+  $('wl').setAttribute('y2', (440 + wlen - 14).toFixed(1));
+  $('wh').setAttribute('d', 'M782,' + (440 + wlen - 16).toFixed(1) + ' L808,' + (440 + wlen - 16).toFixed(1) + ' L795,' + (440 + wlen + 4).toFixed(1) + 'Z');
+  $('wt').textContent = (a ? 'm·(g+a) = ' : 'm·g = ') + need.toFixed(1) + ' N';
+  var vd = $('verdict');
+  if (t >= 3 && t < 8 && N < 0.1){ vd.textContent = ''; }
+  else { vd.textContent = holds ? 'grip ≥ weight ✓' : 'grip < weight ✗ slips'; vd.setAttribute('fill', holds ? '#22C55E' : '#EF4444'); }
+  $('fF').setAttribute('opacity', t >= 3 && t < 5.5 ? 0.25 : 1);
+  // highlight
+  var hl = $('hl'), on = 1;
+  if (t >= 5.5 && t < 8){ hl.setAttribute('x', 275 - gap - 22); hl.setAttribute('y', gy + 30); hl.setAttribute('width', 2*gap + 44); hl.setAttribute('height', 100); }
+  else if (t >= 8 && t < 10.5){ hl.setAttribute('x', 700); hl.setAttribute('y', 130); hl.setAttribute('width', 190); hl.setAttribute('height', 290); }
+  else if (t >= 10.5 && t < 13){ hl.setAttribute('x', 760); hl.setAttribute('y', 430); hl.setAttribute('width', 70); hl.setAttribute('height', wlen + 20); }
+  else on = 0;
+  hl.setAttribute('opacity', on);
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  if (t < 3){ m1 = 'squeeze 5.9 N · plastic fingers μ = 0.3'; m2 = 'grip = 2 × 0.3 × 5.9 = 3.5 N'; m3 = '3.5 N < 7.4 N needed → slips'; m4 = 'squeezing is not the same as holding'; }
+  else if (t < 8){ m1 = 'squeeze force N → presses on the bottle'; m2 = 'friction at each pad = μ × N'; m3 = 'grip = 2 × μ × N'; m4 = t < 5.5 ? 'μ: how sticky the pads are' : 'these two pads do all the holding'; }
+  else if (t < 13){ m1 = 'friction up: 2 × 0.3 × 10 = 6.0 N max'; m2 = 'weight down: 0.5 × 9.81 = 4.9 N'; m3 = '6.0 ≥ 4.9 → holds still ✓'; m4 = 'but lifting fast adds more force'; }
+  else if (t < 18){ m1 = '2·μ·N ≥ m·(g + a)'; m2 = '2 × 0.3 × N ≥ 0.5 × (9.81 + 5)'; m3 = 'N ≥ 7.4 ÷ 0.6 = 12.3 N'; m4 = 'with 2× safety → 25 N'; }
+  else if (t < 20.5){ m1 = 'SG90: 1.8 kg·cm = 0.177 N·m'; m2 = 'F = τ ÷ r = 0.177 ÷ 0.03 m'; m3 = '5.9 N < 12.3 N ✗'; m4 = 'the most common hobby servo is too weak'; }
+  else if (t < 23){ m1 = 'MG996R: 9.4 kg·cm = 0.922 N·m'; m2 = 'F = 0.922 ÷ 0.03 m'; m3 = '30.7 N > 25 N ✓'; m4 = 'enough even with 2× safety'; }
+  else { m1 = 'rubber pads: μ 0.3 → 0.8'; m2 = 'N ≥ 7.4 ÷ (2 × 0.8) = 4.6 N'; m3 = 'force needed ÷ 2.7'; m4 = 'project tip: pads first, bigger servo second'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>

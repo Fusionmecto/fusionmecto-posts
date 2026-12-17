@@ -1,0 +1,148 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <!-- LEFT: circuit -->
+    <rect x="30" y="10" width="560" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <line x1="60" y1="70" x2="560" y2="70" stroke="#EF4444" stroke-width="7"/>
+    <text x="70" y="55" font-size="26" font-weight="900" fill="#EF4444">5 V</text>
+    <line x1="60" y1="580" x2="560" y2="580" stroke="#9FB2D3" stroke-width="7"/>
+    <text x="70" y="610" font-size="26" font-weight="900" fill="#9FB2D3">GND</text>
+    <!-- Arduino -->
+    <rect x="60" y="200" width="230" height="260" rx="18" fill="#0E6E7E" stroke="#22D3EE" stroke-width="4"/>
+    <text x="150" y="250" font-size="30" font-weight="900" fill="#E8F1FF" text-anchor="middle">Arduino</text>
+    <text x="150" y="285" font-size="24" fill="#CFFAFE" text-anchor="middle">UNO</text>
+    <g id="inR" opacity="0">
+      <line x1="255" y1="70" x2="255" y2="215" stroke="#EF4444" stroke-width="5"/>
+      <rect x="240" y="215" width="30" height="70" rx="5" fill="#0B1A3D" stroke="#FACC15" stroke-width="4" stroke-dasharray="7 5"/>
+      <line x1="255" y1="285" x2="255" y2="340" stroke="#FACC15" stroke-width="5"/>
+      <text x="175" y="420" font-size="22" font-weight="800" fill="#FACC15" text-anchor="middle">inside: 20–50 kΩ</text>
+    </g>
+    <circle cx="290" cy="340" r="10" fill="#FACC15"/>
+    <text x="250" y="380" font-size="26" font-weight="900" fill="#FACC15" text-anchor="end">D2</text>
+    <line x1="290" y1="340" x2="440" y2="340" stroke="#3B4D75" stroke-width="7"/>
+    <!-- pull-up resistor -->
+    <g id="extR">
+      <line x1="440" y1="70" x2="440" y2="150" stroke="#3B4D75" stroke-width="7"/>
+      <rect x="418" y="150" width="44" height="110" rx="8" fill="#0B1A3D" stroke="#FACC15" stroke-width="5"/>
+      <text x="480" y="215" font-size="28" font-weight="900" fill="#FACC15">10 kΩ</text>
+      <line x1="440" y1="260" x2="440" y2="340" stroke="#3B4D75" stroke-width="7"/>
+    </g>
+    <text id="noR" x="425" y="215" font-size="26" text-anchor="end" font-weight="900" fill="#EF4444">no resistor</text>
+    <circle cx="440" cy="340" r="9" fill="#E8F1FF"/>
+    <!-- button -->
+    <line x1="440" y1="340" x2="440" y2="430" stroke="#3B4D75" stroke-width="7"/>
+    <line x1="440" y1="500" x2="440" y2="580" stroke="#3B4D75" stroke-width="7"/>
+    <circle cx="440" cy="430" r="7" fill="#E8F1FF"/><circle cx="440" cy="500" r="7" fill="#E8F1FF"/>
+    <g id="btn">
+      <line id="lever" x1="440" y1="500" stroke="#E8F1FF" stroke-width="7" stroke-linecap="round"/>
+      <rect id="cap" width="60" height="22" rx="6" fill="#F97316"/>
+    </g>
+    <text id="bt" x="480" y="475" font-size="24" font-weight="800" fill="#F97316"></text>
+    <g id="dots"></g>
+    <path id="ip" d="M440,70 V340 V580" fill="none"/>
+    <text id="vt" x="300" y="322" font-size="30" font-weight="900" fill="#E8F1FF" font-family="DejaVu Sans Mono"></text>
+    <rect id="hl" fill="none" stroke="#FACC15" stroke-width="6" rx="12" filter="url(#glow)" opacity="0"/>
+    <!-- RIGHT: serial monitor + scope -->
+    <rect x="610" y="10" width="440" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="830" y="55" font-size="26" font-weight="800" fill="#E8F1FF" text-anchor="middle">pin D2 voltage</text>
+    <rect x="640" y="75" width="380" height="180" fill="#08122B"/>
+    <line x1="640" y1="95" x2="1020" y2="95" stroke="#1A2B52" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="1012" y="112" font-size="18" fill="#9FB2D3" text-anchor="end">5 V</text>
+    <text x="1012" y="248" font-size="18" fill="#9FB2D3" text-anchor="end">0 V</text>
+    <path id="scope" fill="none" stroke="#1EB4FF" stroke-width="4"/>
+    <text x="830" y="300" font-size="26" font-weight="800" fill="#E8F1FF" text-anchor="middle">Serial: digitalRead(2)</text>
+    <rect x="640" y="315" width="380" height="285" rx="10" fill="#020617"/>
+    <g id="ser" font-family="DejaVu Sans Mono" font-size="30"></g>
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Why does your button|[read random values?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "Nobody is pressing the button, but the Arduino reads 1, 0, 1, 1, 0… Why?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "A pull-up resistor: 10\u00a0kΩ from the pin to 5\u00a0V. It gives the pin a default: HIGH"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "Released: the resistor pulls the pin up to 5\u00a0V → 1. Pressed: pin goes to GND → 0"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "Pressed: I = 5\u00a0V ÷ 10\u00a0kΩ = 0.5\u00a0mA. A plain wire instead would short 5\u00a0V to GND"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "The Uno has one inside: pinMode(2, INPUT_PULLUP) turns on a 20–50\u00a0kΩ pull-up"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "With a pull-up, pressed = LOW. Pull-up or pull-down in your project? Comment U or D 👇"}
+];
+var PRESS = [[9, 10.5], [11.5, 12.5], [13, 18], [19, 20], [21.2, 22.2], [24, 25], [26, 27]];
+SOUNDS = [];
+PRESS.forEach(function(p){ SOUNDS.push({t: p[0], freq: 1400, dur: 0.05, vol: 0.5}); SOUNDS.push({t: p[1], freq: 1000, dur: 0.05, vol: 0.4}); });
+function $(i){ return document.getElementById(i); }
+function pressed(t){ for (var i = 0; i < PRESS.length; i++) if (t >= PRESS[i][0] && t < PRESS[i][1]) return true; return false; }
+function rOhm(t){ return t < 3 ? 0 : (t < 18 ? 10000 : 35000); }
+function volts(t){
+  if (pressed(t)) return 0;
+  var R = rOhm(t);
+  if (!R){ // floating pin: picks up noise from mains and your hand
+    var v = 2.5 + 1.3*Math.sin(2*Math.PI*3.1*t) + 0.9*Math.sin(2*Math.PI*7.3*t + 1) + 0.6*Math.sin(2*Math.PI*13.7*t + 2);
+    return Math.max(0, Math.min(5, v)); }
+  return 5 - 1e-6*R;   // 1 µA pin leakage through the pull-up
+}
+function bit(v){ return v > 2.5 ? 1 : 0; }
+var ND = 7, dh = '';
+for (var k = 0; k < ND; k++) dh += '<circle id="d' + k + '" r="8" fill="#FACC15"/>';
+$('dots').innerHTML = dh;
+var IP = $('ip'), IL = IP.getTotalLength();
+function frame(t){
+  var pr = pressed(t), v = volts(t), R = rOhm(t);
+  $('extR').setAttribute('opacity', t < 3 ? 0 : (t < 18 ? Math.min(1, (t - 3)/0.5) : 0.15));
+  $('noR').setAttribute('opacity', t < 3 ? 1 : 0);
+  $('inR').setAttribute('opacity', t >= 18 ? Math.min(1, (t - 18)/0.5) : 0);
+  // button
+  var ang = pr ? 0 : -28, rad = ang*Math.PI/180, L = 70;
+  var lx = 440 + L*Math.sin(-rad), ly = 500 - L*Math.cos(rad);
+  $('lever').setAttribute('x2', lx.toFixed(1)); $('lever').setAttribute('y2', ly.toFixed(1));
+  $('cap').setAttribute('x', (lx - 30).toFixed(1)); $('cap').setAttribute('y', (ly - 30).toFixed(1));
+  $('bt').textContent = pr ? 'PRESSED' : 'released';
+  // current dots only when a resistor is there and the button is pressed
+  var flow = pr && R > 0;
+  var path = t >= 18 ? null : IP;
+  for (var k = 0; k < ND; k++){
+    var d = $('d' + k), u = (k/ND + 0.35*t) % 1;
+    if (flow && path){ var p = IP.getPointAtLength(u*IL); d.setAttribute('cx', p.x.toFixed(1)); d.setAttribute('cy', p.y.toFixed(1)); d.setAttribute('opacity', 1); }
+    else if (flow){ // through the internal resistor: 255,70 → 255,340 → 440,340 → 440,580
+      var s = u*(270 + 185 + 240), x, y;
+      if (s < 270){ x = 255; y = 70 + s; } else if (s < 455){ x = 255 + (s - 270); y = 340; } else { x = 440; y = 340 + (s - 455); }
+      d.setAttribute('cx', x.toFixed(1)); d.setAttribute('cy', y.toFixed(1)); d.setAttribute('opacity', 1); }
+    else d.setAttribute('opacity', 0);
+  }
+  $('vt').textContent = v.toFixed(2) + ' V';
+  $('vt').setAttribute('fill', R ? (pr ? '#9FB2D3' : '#22C55E') : '#EF4444');
+  // scope: last 3 s
+  var sp = '';
+  for (var i = 0; i <= 120; i++){ var tt = t - 3 + 3*i/120; var vv = tt < 0 ? volts(0) : volts(tt);
+    sp += (i ? 'L' : 'M') + (640 + 380*i/120).toFixed(1) + ',' + (240 - 29*vv).toFixed(1); }
+  $('scope').setAttribute('d', sp);
+  // serial monitor: one reading every 0.25 s, newest at the bottom
+  var sh = '', n = Math.floor(t/0.25);
+  for (var j = 0; j < 7; j++){ var idx = n - 6 + j; if (idx < 0) continue; var tv = idx*0.25, b = bit(volts(tv));
+    sh += '<text x="660" y="' + (355 + 38*j) + '" fill="' + (b ? '#A3E635' : '#F97316') + '">' + (tv).toFixed(2) + 's → ' + b + '</text>'; }
+  $('ser').innerHTML = sh;
+  // highlight
+  var hl = $('hl'), on = 1;
+  if (t >= 3.5 && t < 8){ hl.setAttribute('x', 405); hl.setAttribute('y', 135); hl.setAttribute('width', 70); hl.setAttribute('height', 140); }
+  else if (t >= 13 && t < 15.5){ hl.setAttribute('x', 405); hl.setAttribute('y', 135); hl.setAttribute('width', 70); hl.setAttribute('height', 140); }
+  else if (t >= 18 && t < 20.5){ hl.setAttribute('x', 228); hl.setAttribute('y', 200); hl.setAttribute('width', 54); hl.setAttribute('height', 100); }
+  else on = 0;
+  hl.setAttribute('opacity', on);
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  if (t < 3){ m1 = 'pin D2 is connected to nothing'; m2 = 'pin voltage: ' + v.toFixed(2) + ' V'; m3 = 'reads ' + bit(v) + ' … random!'; m4 = 'a "floating" pin acts like an antenna'; }
+  else if (t < 8){ m1 = '10 kΩ from the pin to 5 V = pull-up'; m2 = 'pin voltage: ' + v.toFixed(2) + ' V'; m3 = 'released → reads 1, always'; m4 = 'the resistor gives the pin a default value'; }
+  else if (t < 13){ m1 = pr ? 'pressed: pin wired straight to GND' : 'released: resistor pulls the pin to 5 V'; m2 = 'pin voltage: ' + v.toFixed(2) + ' V';
+    m3 = pr ? 'reads 0 (LOW)' : 'reads 1 (HIGH)'; m4 = pr ? 'current: 5 V → 10 kΩ → button → GND' : 'no current, so no voltage drop'; }
+  else if (t < 18){ m1 = 'I = V ÷ R = 5 V ÷ 10,000 Ω'; m2 = 'P = 5 V × 0.5 mA = 2.5 mW'; m3 = 'I = 0.5 mA when pressed'; m4 = 'a wire instead of the resistor = a short circuit!'; }
+  else if (t < 23){ m1 = 'pinMode(2, INPUT_PULLUP);'; m2 = 'built-in pull-up: 20–50 kΩ'; m3 = 'I = 5 V ÷ 35 kΩ ≈ 0.14 mA'; m4 = 'no extra resistor needed on the Uno'; }
+  else { m1 = 'if (digitalRead(2) == LOW) {'; m2 = '  // button is pressed  }'; m3 = 'pull-up: pressed = LOW'; m4 = 'common mistake: checking for HIGH'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>

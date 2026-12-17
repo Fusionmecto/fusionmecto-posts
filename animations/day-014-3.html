@@ -1,0 +1,115 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cA"><rect x="70" y="110" width="410" height="410"/></clipPath>
+    <clipPath id="cX"><rect x="600" y="110" width="410" height="410"/></clipPath>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="500" height="610" rx="24" fill="#0B1A3D" stroke="#22C55E" stroke-width="4"/>
+    <rect x="550" y="10" width="500" height="610" rx="24" fill="#0B1A3D" stroke="#F97316" stroke-width="4"/>
+    <text x="280" y="70" font-size="40" font-weight="900" fill="#22C55E" text-anchor="middle">AND</text>
+    <text x="800" y="70" font-size="40" font-weight="900" fill="#F97316" text-anchor="middle">XOR</text>
+    <rect x="70" y="110" width="410" height="410" fill="#08122B"/>
+    <rect x="600" y="110" width="410" height="410" fill="#08122B"/>
+    <path id="bandX" clip-path="url(#cX)" fill="#1EB4FF" opacity="0"/>
+    <g clip-path="url(#cA)"><line id="lineA" stroke="#FACC15" stroke-width="7"/></g>
+    <g clip-path="url(#cX)"><line id="lineX" stroke="#FACC15" stroke-width="7"/><line id="lineX2" stroke="#FACC15" stroke-width="7" opacity="0"/></g>
+    <g id="ptsA"></g><g id="ptsX"></g>
+    <text x="275" y="560" font-size="24" fill="#9FB2D3" text-anchor="middle">x1 →  (x2 ↑)</text>
+    <text x="805" y="560" font-size="24" fill="#9FB2D3" text-anchor="middle">x1 →  (x2 ↑)</text>
+    <text id="sA" x="280" y="605" font-size="32" font-weight="900" fill="#22C55E" text-anchor="middle"></text>
+    <text id="sX" x="800" y="605" font-size="32" font-weight="900" fill="#F97316" text-anchor="middle"></text>
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="34" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Can one neuron|[learn any rule?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "AND: one straight line splits it. XOR: never!"},
+  {from: 3.0, to: 8.0, text: "Every line gets at most 3 of 4 right: 75%"},
+  {from: 8.0, to: 11.0, text: "Add a hidden layer: 2 neurons, 2 lines → 4 of 4 ✓"},
+  {from: 11.0, to: 13.0, text: "Can 1 neuron learn OR? Comment Y or N 👇"}
+];
+SOUNDS = [{t: 2.0, freq: 1200, dur: 0.1, vol: 0.4}, {t: 8.6, freq: 1500, dur: 0.12, vol: 0.5}];
+var PTS = [[0,0],[1,0],[0,1],[1,1]], AND = [0,0,0,1], XOR = [0,1,1,0];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+// data space -0.5..1.5 mapped to the 410 px box
+function px(ox, x){ return ox + 410*(x + 0.5)/2; }
+function py(y){ return 110 + 410*(1.5 - y)/2; }
+function build(id, ox, lab){
+  var h = '';
+  for (var i = 0; i < 4; i++){
+    var x = px(ox, PTS[i][0]), y = py(PTS[i][1]);
+    h += '<circle id="' + id + 'r' + i + '" cx="' + x + '" cy="' + y + '" r="40" fill="none" stroke-width="6"/>';
+    h += '<circle cx="' + x + '" cy="' + y + '" r="26" fill="' + (lab[i] ? '#1EB4FF' : '#EF4444') + '"/>';
+    h += '<text x="' + x + '" y="' + (y + 10) + '" font-size="28" font-weight="900" fill="#04091C" text-anchor="middle">' + lab[i] + '</text>';
+  }
+  $(id).innerHTML = h;
+}
+build('ptsA', 70, AND); build('ptsX', 600, XOR);
+// line w1*x1 + w2*x2 + b = 0, drawn across the box
+function drawLine(id, ox, w1, w2, b){
+  var p = [];
+  if (Math.abs(w2) > 1e-6){ p = [[-1, (-b + w1)/w2], [2, (-b - 2*w1)/w2]]; }
+  else { var x = -b/w1; p = [[x, -1], [x, 2]]; }
+  $(id).setAttribute('x1', px(ox, p[0][0]).toFixed(1)); $(id).setAttribute('y1', py(p[0][1]).toFixed(1));
+  $(id).setAttribute('x2', px(ox, p[1][0]).toFixed(1)); $(id).setAttribute('y2', py(p[1][1]).toFixed(1));
+}
+function score(lab, w1, w2, b, pre){
+  var c = 0, pred = [];
+  for (var i = 0; i < 4; i++){ pred[i] = (w1*PTS[i][0] + w2*PTS[i][1] + b > 0) ? 1 : 0; if (pred[i] === lab[i]) c++; }
+  var flip = c < 2;               // a neuron can also use the opposite sign
+  if (flip){ c = 4 - c; for (var j = 0; j < 4; j++) pred[j] = 1 - pred[j]; }
+  for (var k = 0; k < 4; k++){ var r = $(pre + 'r' + k); r.setAttribute('stroke', pred[k] === lab[k] ? '#22C55E' : '#EF4444'); }
+  return c;
+}
+function frame(t){
+  // AND: the line settles onto x1 + x2 - 1.5 = 0
+  var u = ease(t/2), ang = (100 - 55*u)*Math.PI/180, bA = -0.4 - 1.1*u;
+  var w1 = Math.cos(ang) + (1/Math.SQRT2 - Math.cos(ang))*u, w2 = Math.sin(ang) + (1/Math.SQRT2 - Math.sin(ang))*u;
+  var n = Math.sqrt(w1*w1 + w2*w2); w1 /= n; w2 /= n; var b = bA/Math.SQRT2*(u > 0.999 ? 1 : 1);
+  if (u > 0.999){ w1 = 1; w2 = 1; b = -1.5; }
+  drawLine('lineA', 70, w1, w2, b);
+  var cA = score(AND, w1, w2, b, 'ptsA');
+  $('sA').textContent = cA + ' of 4 correct' + (cA === 4 ? ' ✓' : '');
+  // XOR: one line sweeps every angle and offset, best score never above 3
+  var best = 0;
+  if (t < 8){
+    var a = t*1.7, off = 0.5 + 0.75*Math.sin(t*2.3);
+    var xw1 = Math.cos(a), xw2 = Math.sin(a), xb = -(xw1*0.5 + xw2*0.5) - off*0.6 + 0.3;
+    drawLine('lineX', 600, xw1, xw2, xb);
+    var c = score(XOR, xw1, xw2, xb, 'ptsX');
+    for (var s = 0; s <= t; s += 0.05){ var aa = s*1.7, oo = 0.5 + 0.75*Math.sin(s*2.3), q1 = Math.cos(aa), q2 = Math.sin(aa), qb = -(q1*0.5 + q2*0.5) - oo*0.6 + 0.3, cc = 0;
+      for (var i = 0; i < 4; i++){ if (((q1*PTS[i][0] + q2*PTS[i][1] + qb > 0) ? 1 : 0) === XOR[i]) cc++; }
+      best = Math.max(best, cc, 4 - cc); }
+    $('sX').textContent = 'now ' + c + '/4 · best ' + best + '/4 ✗';
+    $('lineX2').setAttribute('opacity', 0); $('bandX').setAttribute('opacity', 0);
+  } else {
+    // hidden layer: h1 = x1 + x2 - 0.5 > 0 (OR), h2 = x1 + x2 - 1.5 > 0 (AND), XOR = h1 AND NOT h2
+    var v = ease((t - 8)/0.8);
+    drawLine('lineX', 600, 1, 1, -0.5); drawLine('lineX2', 600, 1, 1, -1.5);
+    $('lineX2').setAttribute('opacity', v);
+    var p1 = [px(600, -0.5), py(1.0)], p2 = [px(600, 1.0), py(-0.5)], p3 = [px(600, 1.5), py(0.0)], p4 = [px(600, 0.0), py(1.5)];
+    $('bandX').setAttribute('d', 'M' + p1 + ' L' + p2 + ' L' + p3 + ' L' + p4 + 'Z');
+    $('bandX').setAttribute('opacity', 0.25*v);
+    for (var k = 0; k < 4; k++) $('ptsXr' + k).setAttribute('stroke', '#22C55E');
+    $('sX').textContent = '2 neurons: 4 of 4 ✓';
+    $('sX').setAttribute('fill', '#22C55E');
+  }
+  if (t < 8) $('sX').setAttribute('fill', '#F97316');
+  var m1 = '', m2 = '', m3 = '', m4 = '';
+  if (t < 3){ m1 = 'neuron: y = step(w1·x1 + w2·x2 + b)'; m2 = 'AND: w1 = w2 = 1, b = −1.5';
+    m3 = u > 0.999 ? '(1,1): 1 + 1 − 1.5 = 0.5 > 0 → 1 ✓' : 'searching for a line…'; m4 = '(1,0): 1 + 0 − 1.5 = −0.5 → 0 ✓'; }
+  else if (t < 8){ m1 = 'XOR = 1 only when inputs differ'; m2 = 'one neuron = one straight line'; m3 = 'best ever: ' + best + '/4 = ' + (best*25) + '%'; m4 = 'the 1s sit on opposite corners'; }
+  else if (t < 11){ m1 = 'h1 = step(x1 + x2 − 0.5)  → OR'; m2 = 'h2 = step(x1 + x2 − 1.5)  → AND'; m3 = 'XOR = h1 AND NOT h2 → 4/4'; m4 = 'that is why networks have hidden layers'; }
+  else { m1 = 'Minsky & Papert, 1969:'; m2 = 'one neuron cannot learn XOR'; m3 = 'Can 1 neuron learn OR?'; m4 = 'viva: XOR is not linearly separable'; }
+  $('m1').textContent = m1; $('m2').textContent = m2; $('m3').textContent = m3; $('m4').textContent = m4;
+}
+</script>
