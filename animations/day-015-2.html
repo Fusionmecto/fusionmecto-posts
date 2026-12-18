@@ -1,0 +1,116 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <!-- LEFT plot -->
+    <rect x="30" y="10" width="510" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="285" y="52" font-size="28" font-weight="900" fill="#E8F1FF" text-anchor="middle">16 motors</text>
+    <circle cx="125" cy="80" r="10" fill="#22C55E"/><text x="143" y="89" font-size="25" font-weight="800" fill="#22C55E">healthy</text>
+    <path d="M317,71 l18,18 m0,-18 l-18,18" stroke="#EF4444" stroke-width="6"/><text x="346" y="89" font-size="25" font-weight="800" fill="#EF4444">faulty</text>
+    <rect id="zR" fill="#EF4444" opacity="0"/><rect id="zT" fill="#EF4444" opacity="0"/><rect id="zG" fill="#22C55E" opacity="0"/>
+    <line x1="100" y1="110" x2="100" y2="540" stroke="#9FB2D3" stroke-width="4"/><line x1="100" y1="540" x2="520" y2="540" stroke="#9FB2D3" stroke-width="4"/>
+    <g font-size="22" font-weight="700" fill="#9FB2D3"><text x="90" y="548" text-anchor="end">40</text><text x="90" y="341" text-anchor="end">70</text><text x="90" y="134" text-anchor="end">100</text>
+      <text x="100" y="568" text-anchor="middle">0</text><text x="310" y="568" text-anchor="middle">4</text><text x="510" y="568" text-anchor="middle">8</text></g>
+    <text x="310" y="603" font-size="25" font-weight="800" fill="#E8F1FF" text-anchor="middle">vibration (mm/s)</text>
+    <text transform="translate(57,325) rotate(-90)" font-size="25" font-weight="800" fill="#E8F1FF" text-anchor="middle">temperature (°C)</text>
+    <g id="pts"></g>
+    <line id="sv" y1="110" y2="540" stroke="#FACC15" stroke-width="6" filter="url(#glow)" opacity="0"/>
+    <line id="sh" x1="100" y1="264" y2="264" stroke="#1EB4FF" stroke-width="6" filter="url(#glow)" opacity="0"/>
+    <circle id="np" r="19" fill="none" stroke="#FACC15" stroke-width="7" filter="url(#glow)" opacity="0"/>
+    <!-- RIGHT tree -->
+    <rect x="560" y="10" width="490" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text id="tt" x="805" y="52" font-size="28" font-weight="900" fill="#E8F1FF" text-anchor="middle"></text>
+    <g id="b1"><path d="M805,170 L690,290 M805,170 L940,290" stroke="#9FB2D3" stroke-width="6" fill="none"/>
+      <text x="705" y="222" font-size="26" font-weight="900" fill="#9FB2D3" text-anchor="middle">NO</text><text x="912" y="222" font-size="26" font-weight="900" fill="#9FB2D3" text-anchor="middle">YES</text></g>
+    <g id="b2"><path d="M700,370 L650,480 M700,370 L835,480" stroke="#9FB2D3" stroke-width="6" fill="none"/>
+      <text x="638" y="430" font-size="26" font-weight="900" fill="#9FB2D3" text-anchor="middle">NO</text><text x="808" y="430" font-size="26" font-weight="900" fill="#9FB2D3" text-anchor="middle">YES</text></g>
+    <g id="q1"><rect id="q1r" x="670" y="85" width="270" height="90" rx="18" fill="#08122B" stroke="#FACC15" stroke-width="5"/>
+      <text x="805" y="122" font-size="27" font-weight="900" fill="#FACC15" text-anchor="middle">vibration</text><text id="q1t" x="805" y="158" font-size="27" font-weight="900" fill="#FACC15" text-anchor="middle">&gt; 4.5 mm/s ?</text></g>
+    <g id="leafA"><rect x="860" y="290" width="172" height="84" rx="18" fill="#EF4444"/><text x="946" y="325" font-size="27" font-weight="900" fill="#fff" text-anchor="middle">FAULTY</text><text x="946" y="358" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">5 of 5</text></g>
+    <g id="mix"><rect x="590" y="290" width="200" height="84" rx="18" fill="#08122B" stroke="#9FB2D3" stroke-width="4"/><text x="690" y="325" font-size="26" font-weight="900" fill="#E8F1FF" text-anchor="middle">still mixed</text><text x="690" y="358" font-size="23" font-weight="800" fill="#9FB2D3" text-anchor="middle">8 ok · 3 faulty</text></g>
+    <g id="q2"><rect x="585" y="290" width="225" height="90" rx="18" fill="#08122B" stroke="#1EB4FF" stroke-width="5"/><text x="697" y="326" font-size="27" font-weight="900" fill="#1EB4FF" text-anchor="middle">temperature</text><text x="697" y="362" font-size="27" font-weight="900" fill="#1EB4FF" text-anchor="middle">&gt; 80 °C ?</text></g>
+    <g id="leafB"><rect x="575" y="480" width="172" height="84" rx="18" fill="#16A34A"/><text x="661" y="515" font-size="27" font-weight="900" fill="#fff" text-anchor="middle">HEALTHY</text><text x="661" y="548" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">8 of 8</text></g>
+    <g id="leafC"><rect x="765" y="480" width="172" height="84" rx="18" fill="#EF4444"/><text x="851" y="515" font-size="27" font-weight="900" fill="#fff" text-anchor="middle">FAULTY</text><text x="851" y="548" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">3 of 3</text></g>
+    <circle id="ball" r="20" fill="#FACC15" stroke="#04091C" stroke-width="4" filter="url(#glow)" opacity="0"/>
+    <!-- math panel -->
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Does AI always need|[a neural network?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "Can 2 yes/no questions find every faulty motor? Watch"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "A DECISION TREE: each box asks one yes/no question, each end gives an answer"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "It tries every cut line and keeps the one that leaves the least mixed groups"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "Gini = how mixed a group is. 0.5 = half and half, 0 = pure. Lower is better"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "New motor: 3.1\u00a0mm/s and 92\u00a0°C. Follow the answers down the tree: FAULTY"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Too many questions = memorising. Tree or neural net? Comment T or N 👇"}
+];
+SOUNDS = [{t: 0.9, freq: 900, dur: 0.1, vol: 0.4}, {t: 1.9, freq: 1200, dur: 0.1, vol: 0.4}, {t: 11.8, freq: 1200, dur: 0.14, vol: 0.5}, {t: 16.4, freq: 1200, dur: 0.12, vol: 0.4}, {t: 19.4, freq: 800, dur: 0.1, vol: 0.4}, {t: 20.7, freq: 1000, dur: 0.1, vol: 0.4}, {t: 22.0, freq: 300, dur: 0.25, vol: 0.6}];
+// [vibration mm/s, temperature C, faulty]
+var D = [[1.0,50,0],[1.6,62,0],[2.1,48,0],[2.6,71,0],[3.0,57,0],[3.5,66,0],[1.4,74,0],[3.9,52,0],
+         [1.8,88,1],[2.7,95,1],[3.6,86,1],[5.1,60,1],[5.8,74,1],[6.3,52,1],[6.9,67,1],[7.4,90,1]];
+var NS = 'http://www.w3.org/2000/svg';
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function px(v){ return 100 + v*52; } function py(T){ return 540 - (T - 40)*6.9; }
+D.forEach(function(d, i){ var e;
+  if (d[2]){ e = document.createElementNS(NS, 'path'); e.setAttribute('d', 'M-10,-10 L10,10 M10,-10 L-10,10'); e.setAttribute('stroke', '#EF4444'); e.setAttribute('stroke-width', 7); e.setAttribute('stroke-linecap', 'round'); }
+  else { e = document.createElementNS(NS, 'circle'); e.setAttribute('r', 11); e.setAttribute('fill', '#22C55E'); }
+  e.id = 'p' + i; $('pts').appendChild(e); });
+function gini(ok, bad){ var n = ok + bad; return n ? 1 - (ok/n)*(ok/n) - (bad/n)*(bad/n) : 0; }
+function split(c){ var a = [0, 0], b = [0, 0]; D.forEach(function(d){ (d[0] > c ? b : a)[d[2]]++; });
+  return {a: a, b: b, g: (gini(a[0], a[1])*(a[0] + a[1]) + gini(b[0], b[1])*(b[0] + b[1]))/16}; }
+function zone(id, x, y, w, h, o){ var z = $(id); z.setAttribute('x', x); z.setAttribute('y', y); z.setAttribute('width', Math.max(0, w)); z.setAttribute('height', Math.max(0, h)); z.setAttribute('opacity', o); }
+function op(id, o){ $(id).setAttribute('opacity', Math.max(0, Math.min(1, o)).toFixed(2)); }
+var PATH = [[805,130],[700,250],[697,335],[775,430],[851,522]];
+function frame(t){
+  // motors "vibrate": faulty ones shake more
+  D.forEach(function(d, i){ var A = d[2] ? 3 : 0.8, pop = t < 0.6 ? 0.6 + 0.4*ease(t/0.6) : 1;
+    $('p' + i).setAttribute('transform', 'translate(' + (px(d[0]) + A*Math.sin(40*t + i)).toFixed(1) + ',' + (py(d[1]) + A*Math.cos(33*t + 2*i)).toFixed(1) + ') scale(' + pop.toFixed(2) + ')'); });
+  var cut = 4.5, s1 = 1, s2 = 1;       // s1, s2: progress of question 1 and 2
+  if (t < 3){ s1 = ease((t - 0.4)/0.6); s2 = ease((t - 1.5)/0.6); }
+  else if (t < 8){ s1 = ease((t - 3.0)/0.8); s2 = ease((t - 5.6)/0.8); }
+  else if (t < 13){ s1 = 1; s2 = 0; cut = t < 11 ? 0.6 + 7.2*(t - 8)/3 : 7.8 - 3.3*ease((t - 11)/0.8); }
+  else if (t < 18){ s1 = 1; s2 = ease((t - 16.2)/0.6); }
+  var sweeping = t >= 8 && t < 11.8, R = split(cut);
+  var X = px(cut);
+  $('sv').setAttribute('x1', X); $('sv').setAttribute('x2', X); $('sv').setAttribute('y1', 540 - 430*s1); op('sv', s1 > 0 ? 1 : 0);
+  $('sh').setAttribute('x2', (100 + (px(4.5) - 100)*s2).toFixed(1)); op('sh', s2 > 0 ? 1 : 0);
+  zone('zR', X, 110, 520 - X, 430, sweeping ? 0 : 0.16*s1);
+  zone('zT', 100, 110, px(4.5) - 100, 154, 0.16*s2);
+  zone('zG', 100, 264, px(4.5) - 100, 276, 0.14*s2);
+  op('q1', s1); op('b1', sweeping ? 0 : s1); op('leafA', sweeping ? 0 : s1); op('mix', sweeping ? 0 : s1*(1 - 2.5*s2));
+  op('q2', (s2 - 0.4)/0.6); op('b2', s2); op('leafB', s2); op('leafC', s2);
+  $('q1t').textContent = '> ' + cut.toFixed(1) + ' mm/s ?';
+  $('tt').textContent = sweeping ? 'testing cuts…' : s2 > 0.9 ? 'the decision tree' : 'building the tree';
+  // new motor
+  var on = t >= 18 && t < 23, b = 0;
+  op('np', on ? 1 : 0); op('ball', on ? 1 : 0);
+  $('np').setAttribute('cx', px(3.1)); $('np').setAttribute('cy', py(92)); $('np').setAttribute('r', (19 + 4*Math.sin(6*t)).toFixed(1));
+  if (on){ b = t < 18.8 ? 0 : t < 19.4 ? (t - 18.8)/0.6 : t < 19.9 ? 1 + (t - 19.4)/0.5 : t < 20.7 ? 2 : t < 21.3 ? 2 + (t - 20.7)/0.6 : t < 22 ? 3 + (t - 21.3)/0.7 : 4;
+    var i0 = Math.min(3, Math.floor(b)), f = ease(b - i0);
+    var bx = PATH[i0][0] + (PATH[i0 + 1][0] - PATH[i0][0])*f, by = PATH[i0][1] + (PATH[i0 + 1][1] - PATH[i0][1])*f;
+    // sit beside the box text, not on top of it
+    var side = [[680,85],[700,250],[592,292],[775,430],[851,470]];
+    bx = side[i0][0] + (side[i0 + 1][0] - side[i0][0])*f; by = side[i0][1] + (side[i0 + 1][1] - side[i0][1])*f;
+    $('ball').setAttribute('cx', bx.toFixed(1)); $('ball').setAttribute('cy', by.toFixed(1)); }
+  var m = ['', '', '', ''];
+  if (t < 3) m = ['question 1: vibration > 4.5 mm/s ?', 'question 2: temperature > 80 °C ?', t < 2.1 ? 'checking 16 motors…' : '16 of 16 motors correct', 'no neural network used'];
+  else if (t < 5.6) m = ['1 question cuts the data in 2 groups', 'vibration > 4.5 → 5 motors, all faulty', 'one group is already pure', 'the other group still has 3 faulty'];
+  else if (t < 8) m = ['ask again, only inside the mixed group', 'temperature > 80 °C → 3 faulty', 'every end box is pure', 'red = faulty, green = healthy'];
+  else if (t < 13) m = ['cut at ' + cut.toFixed(1) + ' mm/s', 'left ' + R.a[0] + ' ok + ' + R.a[1] + ' bad | right ' + R.b[0] + ' ok + ' + R.b[1] + ' bad', 'mixed score = ' + R.g.toFixed(2), sweeping ? 'lower = better cut' : 'the lowest score wins: 4.5 mm/s'];
+  else if (t < 14.6) m = ['Gini = 1 − p(ok)² − p(bad)²', 'start: 8 ok, 8 bad → 1 − 0.5² − 0.5²', 'Gini = 0.50', 'the worst possible mix'];
+  else if (t < 16.4) m = ['left: 1 − (8/11)² − (3/11)² = 0.40', 'right: all 5 faulty = pure → 0.00', '(11 × 0.40 + 5 × 0) ÷ 16 = 0.27', 'after question 1'];
+  else if (t < 18) m = ['after question 2:', 'all 3 end boxes are pure', 'Gini 0.50 → 0.27 → 0', 'nothing left to ask, so it stops'];
+  else if (t < 23) m = [t < 19 ? 'new motor: 3.1 mm/s, 92 °C' : '3.1 > 4.5 ?  NO → go left', t < 20.6 ? '…' : '92 > 80 ?  YES → go right', t < 22 ? 'answer = ?' : 'FAULTY: check the bearing', 'on an Arduino this is just 2 if-lines'];
+  else m = ['DecisionTreeClassifier(max_depth=3)', 'deep tree: 100% in training, weak on new data', 'fewer questions = safer', 'viva: many trees voting = random forest'];
+  for (var i = 0; i < 4; i++) $('m' + (i + 1)).textContent = m[i];
+}
+</script>

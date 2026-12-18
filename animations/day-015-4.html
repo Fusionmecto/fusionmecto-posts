@@ -1,0 +1,126 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="500" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect x="550" y="10" width="500" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="505" y="58" font-size="34" font-weight="900" fill="#1EB4FF" text-anchor="end">PUSH</text>
+    <text x="1025" y="58" font-size="34" font-weight="900" fill="#F97316" text-anchor="end">PULL</text>
+    <text id="vA" x="505" y="100" font-size="28" font-weight="900" text-anchor="end"></text>
+    <text id="vB" x="1025" y="100" font-size="28" font-weight="900" text-anchor="end"></text>
+    <!-- PUSH: cylinder stands on the floor -->
+    <rect x="50" y="592" width="460" height="14" rx="5" fill="#3B4D75"/>
+    <rect id="airA" fill="#1EB4FF"/><g id="dotA"></g>
+    <rect id="rodA" fill="#9FB2D3"/><rect id="pisA" height="26" rx="4" fill="#E8F1FF"/>
+    <path id="barA" fill="none" stroke="#CBD5E1" stroke-width="8"/>
+    <rect id="boxA" x="95" width="190" height="84" rx="12" fill="#F97316"/><text id="boxAt" x="190" font-size="32" font-weight="900" fill="#04091C" text-anchor="middle"></text>
+    <!-- PULL: cylinder hangs from the top -->
+    <rect x="570" y="76" width="280" height="14" rx="5" fill="#3B4D75"/><rect x="570" y="592" width="460" height="14" rx="5" fill="#3B4D75"/>
+    <rect id="airB" fill="#1EB4FF"/><g id="dotB"></g>
+    <rect id="rodB" fill="#9FB2D3"/><rect id="pisB" height="26" rx="4" fill="#E8F1FF"/>
+    <path id="barB" fill="none" stroke="#CBD5E1" stroke-width="8"/>
+    <rect id="boxB" x="615" width="190" height="84" rx="12" fill="#F97316"/><text id="boxBt" x="710" font-size="32" font-weight="900" fill="#04091C" text-anchor="middle"></text>
+    <!-- air ports -->
+    <g id="portA"><path d="M0,0 l-34,-16 v32Z" fill="#1EB4FF"/><text x="44" y="-30" font-size="24" font-weight="900" fill="#1EB4FF" text-anchor="middle">6 bar air</text><line x1="-34" x2="-4" y1="0" y2="0" stroke="#1EB4FF" stroke-width="10"/></g>
+    <!-- area discs -->
+    <text x="410" y="228" font-size="24" font-weight="800" fill="#9FB2D3" text-anchor="middle">air pushes on</text>
+    <text x="940" y="228" font-size="24" font-weight="800" fill="#9FB2D3" text-anchor="middle">air pushes on</text>
+    <circle id="dA" cx="410" cy="330" fill="#1EB4FF" stroke="#E8F1FF" stroke-width="4"/>
+    <circle id="dB" cx="940" cy="330" fill="#1EB4FF" stroke="#E8F1FF" stroke-width="4"/>
+    <circle id="dBr" cx="940" cy="330" fill="#9FB2D3" stroke="#E8F1FF" stroke-width="3"/><text id="rt" x="940" y="338" font-size="21" font-weight="900" fill="#04091C" text-anchor="middle">rod</text>
+    <text id="aA" x="410" y="460" font-size="28" font-weight="900" fill="#E8F1FF" text-anchor="middle"></text>
+    <text id="aB" x="940" y="460" font-size="28" font-weight="900" fill="#E8F1FF" text-anchor="middle"></text>
+    <text id="fA" x="410" y="515" font-size="40" font-weight="900" fill="#FACC15" text-anchor="middle"></text>
+    <text id="fB" x="940" y="515" font-size="40" font-weight="900" fill="#FACC15" text-anchor="middle"></text>
+    <text id="bA" x="410" y="560" font-size="24" font-weight="800" fill="#9FB2D3" text-anchor="middle"></text>
+    <text id="bB" x="940" y="560" font-size="24" font-weight="800" fill="#9FB2D3" text-anchor="middle"></text>
+    <rect id="hl" fill="none" stroke="#FACC15" stroke-width="6" rx="14" filter="url(#glow)" opacity="0"/>
+    <rect id="hl2" fill="none" stroke="#FACC15" stroke-width="6" rx="14" filter="url(#glow)" opacity="0"/>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Same air pressure:|[why is pull weaker?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, label: "The question", text: "Same cylinder, same 6\u00a0bar. Pushing lifts 45\u00a0kg, pulling fails. Why?"},
+  {from: 3.0, to: 8.0, label: "1 · What it is", text: "A PNEUMATIC CYLINDER: compressed air moves a piston, the rod carries the force out"},
+  {from: 8.0, to: 13.0, label: "2 · How it works", text: "Pushing: air hits the full piston. Pulling: the rod covers part of that area"},
+  {from: 13.0, to: 18.0, label: "3 · The math", text: "F = p × A. Less area, less force: push 483\u00a0N, pull only 415\u00a0N (−14%)"},
+  {from: 18.0, to: 23.0, label: "4 · Real example", text: "45\u00a0kg needs 441\u00a0N. Ø32 cylinder: 483\u00a0N lifts it, 415\u00a0N leaves it on the floor"},
+  {from: 23.0, to: 28.0, label: "5 · Tip", text: "Size it for the PULL side: Ø40 gives 633\u00a0N. Did you know this? Comment Y or N 👇"}
+];
+SOUNDS = [{t: 0.2, freq: 320, dur: 0.3, vol: 0.4}, {t: 1.6, freq: 150, dur: 0.25, vol: 0.8}, {t: 13.0, freq: 900, dur: 0.1, vol: 0.4}, {t: 18.3, freq: 320, dur: 0.3, vol: 0.4}, {t: 20.5, freq: 150, dur: 0.25, vol: 0.8}, {t: 23.4, freq: 320, dur: 0.3, vol: 0.4}, {t: 25.6, freq: 1200, dur: 0.12, vol: 0.4}];
+var K = 4.2, CA = 190, CB = 710, P = 0.6, NS = 'http://www.w3.org/2000/svg';   // px per mm, MPa
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function set(id, o){ for (var k in o) $(id).setAttribute(k, typeof o[k] == 'number' ? o[k].toFixed(1) : o[k]); }
+['A', 'B'].forEach(function(s){ for (var i = 0; i < 14; i++){ var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 5); c.setAttribute('fill', '#E8F1FF'); c.id = 'q' + s + i; $('dot' + s).appendChild(c); } });
+function cyc(t, t0, T){ var u = ((t - t0) % T)/T; return u < 0.55 ? ease(u/0.5) : 1 - ease((u - 0.6)/0.35); }
+function dots(s, x, w, y0, y1, t, hole){ for (var i = 0; i < 14; i++){ var h = y1 - y0, fx = ((i*0.618 + 0.06*Math.sin(3*t + i)) % 1 + 1) % 1, fy = Math.abs(((i*0.377 + t*(0.5 + 0.05*i)) % 2) - 1);
+  var xx = x - w/2 + 8 + fx*(w - 16); if (hole){ var side = (w - hole)/2 - 14; xx = i % 2 ? x - w/2 + 8 + fx*side : x + hole/2 + 8 + fx*side; }
+  var e = $('q' + s + i); e.setAttribute('cx', xx.toFixed(1)); e.setAttribute('cy', (y0 + 7 + fy*Math.max(0, h - 14)).toFixed(1)); e.setAttribute('opacity', h > 18 ? 0.9 : 0); } }
+function box(id, x, y, w, h, o){ set(id, {x: x, y: y, width: w, height: h}); $(id).setAttribute('opacity', o); }
+function frame(t){
+  var D = 32, d = 12, kg = 45, a = 0, b = 0, shake = 0;
+  if (t < 3){ a = ease((t - 0.1)/1.5); b = 0; shake = 1; }
+  else if (t < 13){ kg = 20; a = cyc(t, 3, 2.5); b = a; }
+  else if (t < 18){ kg = 20; a = cyc(t, 13, 2.5); b = a; }
+  else if (t < 23){ a = ease((t - 18.3)/2.2); b = 0; shake = t > 18.3 ? 1 : 0; }
+  else { D = 40; d = 16; a = ease((t - 23.4)/2.2); b = a; }
+  var areaA = Math.PI*D*D/4, areaB = areaA - Math.PI*d*d/4, FA = P*areaA, FB = P*areaB, W = kg*9.81;
+  var w = D*K, rw = d*K;
+  // push side: piston travels 558 -> 438, load sits on the rod
+  var pa = 548 - 120*a;
+  set('airA', {x: CA - w/2, y: pa + 26, width: w, height: 588 - pa - 26}); $('airA').setAttribute('opacity', 0.55);
+  set('pisA', {x: CA - w/2 + 3, y: pa, width: w - 6}); set('rodA', {x: CA - rw/2, y: pa - 228, width: rw, height: 230});
+  $('barA').setAttribute('d', 'M' + (CA - rw/2 - 5) + ',340 H' + (CA - w/2) + ' V590 H' + (CA + w/2) + ' V340 H' + (CA + rw/2 + 5));
+  set('boxA', {y: pa - 228 - 84}); $('boxAt').setAttribute('y', (pa - 228 - 31).toFixed(1)); $('boxAt').textContent = kg + ' kg';
+  dots('A', CA, w, pa + 26, 588, t, 0);
+  // pull side: piston travels 290 -> 170 upwards, air under it (rod side)
+  var sh = shake ? 1.6*Math.sin(45*t) : 0, pb = 284 - 120*b;
+  set('airB', {x: CB - w/2, y: pb + 26, width: w, height: 340 - pb - 26}); $('airB').setAttribute('opacity', 0.55);
+  set('pisB', {x: CB - w/2 + 3, y: pb, width: w - 6}); set('rodB', {x: CB - rw/2, y: pb + 24, width: rw, height: 202});
+  $('barB').setAttribute('d', 'M' + (CB - rw/2 - 5) + ',340 H' + (CB - w/2) + ' V92 H' + (CB + w/2) + ' V340 H' + (CB + rw/2 + 5));
+  set('boxB', {y: pb + 224, x: 615 + sh}); $('boxBt').setAttribute('y', (pb + 277).toFixed(1)); $('boxBt').setAttribute('x', (710 + sh).toFixed(1)); $('boxBt').textContent = kg + ' kg';
+  dots('B', CB, w, pb + 26, 338, t, rw);
+  $('portA').setAttribute('opacity', 0);
+  // discs
+  var r = D*2.3; $('dA').setAttribute('r', r); $('dB').setAttribute('r', r); $('dBr').setAttribute('r', d*2.3); $('rt').setAttribute('font-size', d*1.55);
+  var pulse = 0.75 + 0.2*Math.sin(5*t); $('dA').setAttribute('opacity', pulse.toFixed(2)); $('dB').setAttribute('opacity', pulse.toFixed(2));
+  $('aA').textContent = (areaA/100).toFixed(2) + ' cm²'; $('aB').textContent = (areaB/100).toFixed(2) + ' cm²';
+  var showF = t < 3 || t >= 13, u = t >= 13 && t < 15 ? ease((t - 13)/1.6) : 1, u2 = t >= 13 && t < 16 ? ease((t - 14.2)/1.4) : 1;
+  $('fA').textContent = showF ? Math.round(FA*u) + ' N' : ''; $('fB').textContent = showF ? Math.round(FB*u2) + ' N' : '';
+  $('bA').textContent = 'bore Ø' + D + ' mm'; $('bB').textContent = 'rod Ø' + d + ' mm';
+  var lift = t < 3 || t >= 18, okA = FA >= W, okB = FB >= W, vis = t < 1.2 || (t >= 18 && t < 19.4) || (t >= 23 && t < 24.4);
+  $('vA').textContent = lift && !vis ? (okA ? 'LIFTS ✓' : 'STUCK ✗') : ''; $('vB').textContent = lift && !vis ? (okB ? 'LIFTS ✓' : 'STUCK ✗') : '';
+  $('vA').setAttribute('fill', okA ? '#22C55E' : '#EF4444'); $('vB').setAttribute('fill', okB ? '#22C55E' : '#EF4444');
+  // highlights
+  box('hl', 0, 0, 1, 1, 0); box('hl2', 0, 0, 1, 1, 0);
+  if (t >= 3 && t < 4.7){ box('hl', CA - w/2 - 12, pa + 22, w + 24, 600 - pa - 26, 1); box('hl2', CB - w/2 - 12, pb + 22, w + 24, 350 - pb - 22, 1); }
+  else if (t >= 4.7 && t < 6.4){ box('hl', CA - w/2 - 12, pa - 8, w + 24, 42, 1); box('hl2', CB - w/2 - 12, pb - 8, w + 24, 42, 1); }
+  else if (t >= 6.4 && t < 8){ box('hl', CA - rw/2 - 12, pa - 232, rw + 24, 226, 1); box('hl2', CB - rw/2 - 12, pb + 32, rw + 24, 190, 1); }
+  else if (t >= 8 && t < 10.5) box('hl', 320, 242, 180, 176, 1);
+  else if (t >= 10.5 && t < 13) box('hl', 850, 242, 180, 176, 1);
+  else if (t >= 13 && t < 14.4) box('hl', 320, 472, 180, 58, 1);
+  else if (t >= 14.4 && t < 18) box('hl', 850, 472, 180, 58, 1);
+  else if (t >= 20.5 && t < 23 || t >= 25.6) box('hl', 850, 472, 180, 58, 1);
+  var m;
+  if (t < 3) m = ['push: 6 bar → 483 N', 'pull: 6 bar → 415 N', '45 kg needs 441 N', 'where did 68 N go?'];
+  else if (t < 4.7) m = ['1. compressed AIR (blue)', '6 bar = 0.6 N on every mm²', 'air fills the chamber', 'left: below the piston · right: rod side'];
+  else if (t < 6.4) m = ['2. the PISTON', 'air pressure pushes this disc', 'pressure → force', 'a seal keeps the air on one side'];
+  else if (t < 8) m = ['3. the ROD', 'it connects the piston to the load', 'force goes out here', 'doors, presses and grippers use this'];
+  else if (t < 10.5) m = ['pushing: air on the FULL disc', 'A = π × 32² ÷ 4 = 804 mm²', 'full area works', 'the rod is on the other side'];
+  else if (t < 13) m = ['pulling: the rod is in the way', 'A = 804 − π × 12² ÷ 4 = 691 mm²', 'only the ring works', 'the rod steals 113 mm²'];
+  else if (t < 14.4) m = ['F = p × A   (6 bar = 0.6 N/mm²)', 'push = 0.6 × 804', 'push = ' + Math.round(FA*u) + ' N', ''];
+  else if (t < 18) m = ['push = 0.6 × 804 = 483 N', 'pull = 0.6 × 691', 'pull = ' + Math.round(FB*u2) + ' N', t > 16 ? '68 N less = −14%' : ''];
+  else if (t < 23) m = ['weight = 45 × 9.81 = 441 N', t < 19.4 ? 'can Ø32 at 6 bar lift it?' : 'push 483 > 441 ✓', t < 20.5 ? 'pull = ?' : 'pull 415 < 441 ✗', 'same cylinder, only turned around'];
+  else m = ['Ø40 bore, Ø16 rod, 6 bar', 'pull = 0.6 × (1257 − 201) = 633 N', '441 ÷ 633 = 70% load ✓', 'rule of thumb: stay at or below 70%'];
+  for (var i = 0; i < 4; i++) $('m' + (i + 1)).textContent = m[i];
+}
+</script>

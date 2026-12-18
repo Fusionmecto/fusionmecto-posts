@@ -1,0 +1,59 @@
+{
+ "day": 15,
+ "date_ist": "2026-12-20",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Robotics",
+   "topic": "Forward kinematics of a 2-link arm: why 1° of servo error misses the target",
+   "format": "Formula comes alive",
+   "hook": "Why do robot arms miss the target?",
+   "part": 41,
+   "caption": "Forward kinematics explained 🤖 Why do robot arms miss the target?\n\nA tiny joint error grows with distance. Two 200 mm links, target 346 mm from the shoulder: the servo stops at 59° instead of 60° → the tip misses by 346 × 0.01745 = 6.0 mm.\nThe same 1° at the elbow only moves the last link: 200 × 0.01745 = 3.5 mm.\nFormula: x = L1·cos(θ1) + L2·cos(θ1+θ2), y = L1·sin(θ1) + L2·sin(θ1+θ2).\nProject tip: put your best servo at the shoulder and keep the links short.\n\nEngineering in 15 seconds · Part #41. Follow for part #42 🔁\n👇 Better servo at the shoulder or elbow? Comment S or E\n\n#robotics #robotarm #kinematics #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-015-1.html",
+   "video": "videos/day-015-1.mp4",
+   "due_at_berlin": "2026-12-20T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "explainer",
+   "pillar": "AI & machine learning",
+   "topic": "Decision tree splitting (Gini)",
+   "format": "Build it step by step",
+   "hook": "Does AI always need a neural network?",
+   "part": 42,
+   "caption": "Decision tree explained 🧠 Does AI always need a neural network?\n\nNo. A decision tree only asks yes/no questions. Example data: 16 motors, 8 healthy and 8 faulty.\nQ1: vibration > 4.5 mm/s? Yes → 5 of 5 faulty. Q2: temperature > 80 °C? Yes → 3 of 3 faulty, no → 8 of 8 healthy.\nMath: Gini = 1 − p(ok)² − p(bad)². It goes 0.50 → 0.27 → 0 (pure). The tree tests the possible cuts and keeps the lowest score.\nReal example: a new motor with 3.1 mm/s and 92 °C → faulty. On an Arduino that is 2 if-lines.\nTip: a very deep tree memorises the training data. Limit it, e.g. max_depth=3.\n\nEngineering explained · Part #42. Follow for part #43 🔁\n👇 Small dataset: tree or neural net? Comment T or N\n\n#machinelearning #decisiontree #datascience #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-015-2.html",
+   "video": "videos/day-015-2.mp4",
+   "due_at_berlin": "2026-12-20T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "topic": "Debouncing a button (contact bounce)",
+   "format": "Slow motion",
+   "hook": "You pressed once. Why did it count four?",
+   "part": 43,
+   "caption": "Button debounce Arduino explained ⚡ You pressed once. Why did it count four?\n\nMetal contacts bounce. In this example the contact hits, jumps and hits again for 3 ms, so the pin goes 5 V → 0 V four times. Your eye can't see it, the Arduino can.\nFix: after the first edge, ignore the pin for 30 ms: if (millis() - last > 30) { count++; last = millis(); }\nWhy 30 ms? Longer than the bounce (3 ms), shorter than fast tapping (~100 ms).\nLab tip: the release can bounce too, so also check that the pin is still LOW after the wait.\n\nEngineering in 15 seconds · Part #43. Follow for part #44 🔁\n👇 Fix it in software or hardware? Comment S or H\n\n#arduino #debounce #electronics #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-015-3.html",
+   "video": "videos/day-015-3.mp4",
+   "due_at_berlin": "2026-12-20T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "explainer",
+   "pillar": "Mechanical & machines",
+   "topic": "Pneumatic cylinder: why the pull stroke is weaker than the push",
+   "format": "Inside view (X-ray)",
+   "hook": "Same air pressure: why is pull weaker?",
+   "part": 44,
+   "caption": "Pneumatic cylinder force explained ⚙️ Same air pressure: why is pull weaker?\n\nPushing, the air acts on the full piston. Pulling, the rod covers part of that area.\nMath (Ø32 bore, Ø12 rod, 6 bar = 0.6 N/mm²): push = 0.6 × 804 = 483 N, pull = 0.6 × 691 = 415 N. That is 14% less.\nReal example: 45 kg needs 441 N. Pushing lifts it, pulling leaves it on the floor.\nDesign tip: size for the pull side and stay at or below about 70% load. Ø40 bore with Ø16 rod pulls 633 N → 441 ÷ 633 = 70%. (Friction ignored.)\nViva line: F = p × A, and the rod side has less A.\n\nEngineering explained · Part #44. Follow for part #45 🔁\n👇 Did you know pull is weaker? Comment Y or N\n\n#pneumatics #mechanicalengineering #automation #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-015-4.html",
+   "video": "videos/day-015-4.mp4",
+   "due_at_berlin": "2026-12-20T16:30:00+01:00"
+  }
+ ]
+}

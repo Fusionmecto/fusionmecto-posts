@@ -1,0 +1,101 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="zc"><circle cx="890" cy="430" r="132"/></clipPath>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect x="50" y="575" width="620" height="14" rx="6" fill="#3B4D75"/>
+    <path d="M80,575 L180,575 L160,530 L100,530Z" fill="#3B4D75"/>
+    <path id="trail" fill="none" stroke="#1EB4FF" stroke-width="4" stroke-dasharray="4 10" opacity="0.6"/>
+    <!-- ideal arm -->
+    <g id="ghost" opacity="0.28"><polyline id="gl" fill="none" stroke="#E8F1FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 24"/></g>
+    <!-- target -->
+    <g stroke="#22C55E" stroke-width="5" fill="none"><circle cx="730" cy="193.6" r="26"/><line x1="730" x2="730" y1="155" y2="232"/><line x1="692" x2="768" y1="193.6" y2="193.6"/></g>
+    <text x="730" y="140" font-size="28" font-weight="900" fill="#22C55E" text-anchor="middle">target</text>
+    <line id="l1" stroke="#1EB4FF" stroke-width="30" stroke-linecap="round"/>
+    <line id="l2" stroke="#F97316" stroke-width="24" stroke-linecap="round"/>
+    <path id="arc1" fill="none" stroke="#FACC15" stroke-width="5"/>
+    <circle id="hs" cx="130" cy="540" r="44" fill="none" stroke="#FACC15" stroke-width="7" filter="url(#glow)" opacity="0"/>
+    <circle id="he" r="40" fill="none" stroke="#FACC15" stroke-width="7" filter="url(#glow)" opacity="0"/>
+    <circle cx="130" cy="540" r="22" fill="#CBD5E1"/><circle cx="130" cy="540" r="8" fill="#04091C"/>
+    <circle id="el" r="19" fill="#CBD5E1"/><circle id="tip" r="11" fill="#EF4444"/>
+    <text id="t1" x="215" y="564" font-size="32" font-weight="900" fill="#FACC15"></text>
+    <text id="t2" font-size="30" font-weight="900" fill="#F97316"></text>
+    <!-- zoom -->
+    <g id="zoom"><line x1="757" y1="212" x2="838" y2="308" stroke="#9FB2D3" stroke-width="3" stroke-dasharray="8 8"/>
+    <circle cx="890" cy="430" r="132" fill="#08122B"/>
+    <g clip-path="url(#zc)">
+      <g stroke="#22C55E" stroke-width="4"><line x1="758" x2="1022" y1="385" y2="385"/><line x1="880" x2="880" y1="298" y2="562"/></g>
+      <line id="zl" x1="880" y1="385" stroke="#EF4444" stroke-width="6"/>
+      <circle id="zt" r="15" fill="#EF4444"/>
+    </g>
+    <circle cx="890" cy="430" r="132" fill="none" stroke="#9FB2D3" stroke-width="5"/>
+    <text x="890" y="596" font-size="26" font-weight="800" fill="#9FB2D3" text-anchor="middle">zoom on the tip</text></g>
+    <text id="miss" x="1030" y="62" font-size="38" font-weight="900" fill="#EF4444" text-anchor="end"></text>
+    <text id="who" x="60" y="62" font-size="32" font-weight="900" fill="#FACC15"></text>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="32" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="32" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why do robot arms|[miss the target?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "The code says 60°, the servo stops at 59°. The tip misses by 6\u00a0mm"},
+  {from: 3.0, to: 7.0, text: "Forward kinematics: joint angles in, tip position out"},
+  {from: 7.0, to: 10.5, text: "1° off at the shoulder = 6.0\u00a0mm. 1°\u00a0off at the elbow = 3.5\u00a0mm"},
+  {from: 10.5, to: 13.0, text: "Where would you put the better servo? Comment S or E 👇"}
+];
+SOUNDS = [{t: 0.9, freq: 180, dur: 0.18, vol: 0.8}, {t: 2.5, freq: 180, dur: 0.18, vol: 0.8}, {t: 7.0, freq: 900, dur: 0.1, vol: 0.4}, {t: 8.75, freq: 1100, dur: 0.1, vol: 0.4}, {t: 11.6, freq: 180, dur: 0.18, vol: 0.6}];
+var L = 200, S = 2, BX = 130, BY = 540, TX = 300, TY = 173.205;   // mm, px per mm
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function fk(a, b){ var r = Math.PI/180, ex = L*Math.cos(a*r), ey = L*Math.sin(a*r);
+  return {ex: ex, ey: ey, x: ex + L*Math.cos((a + b)*r), y: ey + L*Math.sin((a + b)*r)}; }
+function X(x){ return (BX + S*x).toFixed(1); } function Y(y){ return (BY - S*y).toFixed(1); }
+function pose(t){   // returns actual joint angles
+  if (t < 1.6) { var u = ease(t/0.9); return [88 + (59 - 88)*u, -105 + 45*u]; }
+  if (t < 3) { var v = t < 1.9 ? 1 - ease((t - 1.6)/0.4)*0.6 : 0.4 + 0.6*ease((t - 1.95)/0.55); if (t >= 1.9 && t < 1.95) v = 0.4; return [88 - 29*v, -105 + 45*v]; }
+  if (t < 7) { var w = t < 5 ? ease((t - 3)/1.9) : 1 - ease((t - 5)/1.8); return [59 - 34*w + (t > 5 ? 1 - w : 0), -60 + 35*w]; }
+  if (t < 8.75) { var p = Math.min(1, Math.abs(((t - 7) % 0.875)/0.4375 - 1)); return [59 + ease(p), -60]; }
+  if (t < 10.5) { var q = Math.min(1, Math.abs(((t - 8.75) % 0.875)/0.4375 - 1)); return [60, -61 + ease(q)]; }
+  var z = t < 11 ? 1 - 0.8*ease((t - 10.5)/0.5) : 0.2 + 0.8*ease((t - 11)/0.6); return [88 - 28*z, -105 + 45*z];
+}
+function frame(t){
+  var a = pose(t), k = fk(a[0], a[1]), g = fk(60, -60);
+  $('l1').setAttribute('x1', BX); $('l1').setAttribute('y1', BY); $('l1').setAttribute('x2', X(k.ex)); $('l1').setAttribute('y2', Y(k.ey));
+  $('l2').setAttribute('x1', X(k.ex)); $('l2').setAttribute('y1', Y(k.ey)); $('l2').setAttribute('x2', X(k.x)); $('l2').setAttribute('y2', Y(k.y));
+  ['el','he'].forEach(function(i){ $(i).setAttribute('cx', X(k.ex)); $(i).setAttribute('cy', Y(k.ey)); });
+  $('tip').setAttribute('cx', X(k.x)); $('tip').setAttribute('cy', Y(k.y));
+  $('gl').setAttribute('points', BX + ',' + BY + ' ' + X(g.ex) + ',' + Y(g.ey) + ' ' + X(g.x) + ',' + Y(g.y));
+  $('ghost').setAttribute('opacity', t >= 3 && t < 7 ? 0 : 0.35);
+  var r = a[0]*Math.PI/180;
+  $('arc1').setAttribute('d', 'M210,540 A80,80 0 0 0 ' + (130 + 80*Math.cos(r)).toFixed(1) + ',' + (540 - 80*Math.sin(r)).toFixed(1));
+  $('t1').textContent = 'θ1 = ' + a[0].toFixed(1) + '°';
+  $('t2').setAttribute('x', (BX + S*k.ex - 20).toFixed(1)); $('t2').setAttribute('y', (BY - S*k.ey - 42).toFixed(1)); $('t2').textContent = 'θ2 = ' + a[1].toFixed(1) + '°';
+  $('zoom').setAttribute('opacity', t < 3 ? 1 : t < 7 ? Math.max(0, 1 - (t - 3)/0.3, (t - 6.7)/0.3) : 1);
+  // trail
+  var d = '';
+  if (t >= 3 && t < 7) for (var s = 3; s <= t; s += 0.05){ var c = pose(s), q = fk(c[0], c[1]); d += (d ? ' L' : 'M') + X(q.x) + ',' + Y(q.y); }
+  $('trail').setAttribute('d', d || 'M0,0');
+  // zoom at 14 px/mm
+  var dx = k.x - TX, dy = k.y - TY, e = Math.sqrt(dx*dx + dy*dy), zx = 880 + 14*dx, zy = 385 - 14*dy, near = e < 14 && !(t >= 10.5 && t < 11.58);
+  $('zt').setAttribute('cx', zx.toFixed(1)); $('zt').setAttribute('cy', zy.toFixed(1));
+  $('zl').setAttribute('x2', zx.toFixed(1)); $('zl').setAttribute('y2', zy.toFixed(1)); $('zl').setAttribute('opacity', near ? 1 : 0);
+  var ms = $('miss'), hit = e < 0.15;
+  ms.textContent = near ? (hit ? 'on target ✓' : 'miss ' + e.toFixed(1) + ' mm') : ''; ms.setAttribute('fill', hit ? '#22C55E' : '#EF4444');
+  $('who').textContent = t < 3 ? 'wanted 60°, got 59°' : t < 7 ? 'two links, 200 mm each' : t < 8.75 ? '1° error at the SHOULDER' : t < 10.5 ? '1° error at the ELBOW' : 'good servo: no error';
+  $('hs').setAttribute('opacity', t >= 7 && t < 8.75 || t >= 10.5 ? 1 : 0); $('he').setAttribute('opacity', t >= 8.75 && t < 10.5 ? 1 : 0);
+  var m = ['', '', '', ''];
+  if (t < 3) m = ['distance shoulder → tip = 346 mm', '1° = 0.01745 rad', '346 × 0.01745 = 6.0 mm', 'a small angle becomes a big miss'];
+  else if (t < 7) m = ['x = 200·cos(θ1) + 200·cos(θ1+θ2)', 'y = 200·sin(θ1) + 200·sin(θ1+θ2)', 'x = ' + k.x.toFixed(0) + ' mm   y = ' + k.y.toFixed(0) + ' mm', 'computed live from the two angles'];
+  else if (t < 8.75) m = ['miss = distance × angle in rad', 'shoulder → tip: 346 mm', '346 × 0.01745 = 6.0 mm', 'the shoulder swings the whole arm'];
+  else if (t < 10.5) m = ['miss = distance × angle in rad', 'elbow → tip: 200 mm', '200 × 0.01745 = 3.5 mm', 'the elbow only swings the last link'];
+  else m = ['arm fully stretched: 400 mm', '400 × 0.01745 = 7.0 mm per degree', 'longer arm = bigger miss', 'project tip: shorter links, best servo first'];
+  for (var i = 0; i < 4; i++) $('m' + (i + 1)).textContent = m[i];
+}
+</script>

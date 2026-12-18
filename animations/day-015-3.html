@@ -1,0 +1,101 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g font-family="Inter">
+    <!-- switch -->
+    <rect x="30" y="10" width="640" height="290" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="55" y="55" font-size="28" font-weight="900" fill="#E8F1FF">inside the button</text>
+    <text id="mode" x="55" y="98" font-size="28" font-weight="900" fill="#FACC15"></text>
+    <rect x="60" y="262" width="580" height="16" rx="6" fill="#3B4D75"/>
+    <rect x="90" y="200" width="60" height="62" fill="#3B4D75"/>
+    <line id="blade" x1="110" y1="196" stroke="#F97316" stroke-width="14" stroke-linecap="round"/>
+    <circle id="mc" r="17" fill="#FACC15"/>
+    <rect x="470" y="232" width="70" height="30" rx="6" fill="#FACC15"/>
+    <g id="cap1"><rect x="445" y="-50" width="120" height="42" rx="12" fill="#1EB4FF"/><rect x="497" y="-10" width="16" height="36" fill="#1EB4FF"/></g>
+    <g id="spark" opacity="0"><path d="M470,215 l-34,-16 M480,200 l-20,-30 M540,215 l34,-16 M530,200 l20,-30" stroke="#FACC15" stroke-width="6" stroke-linecap="round"/></g>
+    <text id="ct" x="300" y="245" font-size="28" font-weight="900" text-anchor="middle"></text>
+    <!-- counter -->
+    <rect x="690" y="10" width="360" height="290" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text x="870" y="55" font-size="28" font-weight="900" fill="#9FB2D3" text-anchor="middle">Arduino counted</text>
+    <text id="cnt" x="870" y="195" font-size="140" font-weight="900" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="real" x="870" y="265" font-size="30" font-weight="900" fill="#E8F1FF" text-anchor="middle"></text>
+    <!-- scope -->
+    <rect x="30" y="320" width="1020" height="300" rx="24" fill="#061024" stroke="#1A2B52" stroke-width="3"/>
+    <g stroke="#13264D" stroke-width="2"><line x1="140" x2="1020" y1="400" y2="400"/><line x1="140" x2="1020" y1="470" y2="470"/><line x1="140" x2="1020" y1="540" y2="540"/><line x1="360" x2="360" y1="385" y2="560"/><line x1="580" x2="580" y1="385" y2="560"/><line x1="800" x2="800" y1="385" y2="560"/></g>
+    <text x="55" y="362" font-size="26" font-weight="900" fill="#E8F1FF">pin 2</text>
+    <text x="125" y="409" font-size="25" font-weight="800" fill="#9FB2D3" text-anchor="end">5 V</text><text x="125" y="549" font-size="25" font-weight="800" fill="#9FB2D3" text-anchor="end">0 V</text>
+    <rect id="win" y="385" height="170" fill="#22C55E" opacity="0"/>
+    <text id="wint" y="477" font-size="32" font-weight="900" fill="#22C55E" text-anchor="middle"></text>
+    <path id="tr" fill="none" stroke="#1EB4FF" stroke-width="6" stroke-linejoin="round"/>
+    <g id="marks"></g>
+    <g id="ax" font-size="24" font-weight="700" fill="#9FB2D3" text-anchor="middle"><text id="x0" x="140" y="598"></text><text id="x1" x="360" y="598"></text><text id="x2" x="580" y="598"></text><text id="x3" x="800" y="598"></text><text id="x4" x="992" y="598"></text></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "You pressed once. Why|[did it count four?]";
+CAPTIONS = [
+  {from: 0.0, to: 3.0, text: "One press, four counts. The metal contact BOUNCES"},
+  {from: 3.0, to: 7.0, text: "1000× slower: it hits, jumps and hits again for 3\u00a0ms"},
+  {from: 7.0, to: 10.5, text: "Fix: after the first edge, ignore the pin for 30\u00a0ms"},
+  {from: 10.5, to: 13.0, text: "Fix it in software or hardware? Comment S or H 👇"}
+];
+SOUNDS = [];
+[0.4, 1.9].forEach(function(s){ for (var i = 0; i < 4; i++) SOUNDS.push({t: s + i*0.05, freq: 1500, dur: 0.03, vol: 0.5}); });
+[3.5, 4.4, 5.4, 6.5].forEach(function(s){ SOUNDS.push({t: s, freq: 700, dur: 0.09, vol: 0.6}); });
+SOUNDS.push({t: 7.4, freq: 1200, dur: 0.12, vol: 0.5}, {t: 10.9, freq: 1500, dur: 0.05, vol: 0.5}, {t: 12.1, freq: 1500, dur: 0.05, vol: 0.5});
+// contact closed intervals in ms after first touch; last one stays closed
+var C = [[0, 0.4], [0.9, 1.5], [1.9, 2.8], [3.0, 1e9]], EDGE = [0, 0.9, 1.9, 3.0], NS = 'http://www.w3.org/2000/svg';
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function closed(ms){ return C.some(function(c){ return ms >= c[0] && ms < c[1]; }); }
+function gap(ms){   // contact height in px during the bounce (parabolic hops)
+  if (ms < 0) return Math.min(85, -ms*170);
+  for (var i = 0; i < 3; i++){ var a = C[i][1], b = C[i + 1][0]; if (ms >= a && ms < b){ var u = (ms - a)/(b - a); return [60, 46, 24][i]*4*u*(1 - u); } }
+  return 0; }
+for (var i = 0; i < 4; i++){ var g = document.createElementNS(NS, 'g'); g.id = 'k' + i; g.innerHTML = '<circle r="21" fill="#EF4444"/><text y="10" font-size="28" font-weight="900" fill="#fff" text-anchor="middle">' + (i + 1) + '</text>'; $('marks').appendChild(g); }
+function frame(t){
+  var mode, ms = -9, t0, span, cnt, real, h, press;
+  if (t < 3){ // real time: presses at 0.4 and 1.9, held 0.6 s
+    mode = 'real speed'; span = 3000; t0 = 0;
+    var n = t >= 1.9 ? 2 : t >= 0.4 ? 1 : 0, s = n == 2 ? t - 1.9 : t - 0.4; cnt = 4*n; real = n;
+    var held = n > 0 && s < 0.6; h = held ? 0 : 85*(n ? ease((s - 0.6)/0.12) : 1 - ease((t - 0.25)/0.15)); if (!held && n == 1 && t > 1.75) h = 85*(1 - ease((t - 1.75)/0.15)); press = 1 - h/85;
+  } else if (t < 7){ mode = '1000× slower'; ms = t - 3.5; t0 = -0.5; span = 4; h = gap(ms); cnt = EDGE.filter(function(e){ return ms >= e; }).length; real = 1; press = 1 - (ms < 0 ? h/85 : 0);
+  } else if (t < 10.5){ mode = 'with the fix'; var v = t - 7; ms = v < 0.4 ? -1 + v*2.5 : (v - 0.4)*14; t0 = -2; span = 40; h = gap(ms); cnt = ms >= 0 ? 1 : 0; real = 1; press = 1 - (ms < 0 ? h/85 : 0);
+  } else { mode = 'real speed + fix'; t0 = 10500; span = 2500; var n2 = t >= 12.1 ? 2 : t >= 10.9 ? 1 : 0, s2 = n2 == 2 ? t - 12.1 : t - 10.9; cnt = n2; real = n2;
+    var hd = n2 > 0 && s2 < 0.6; h = hd ? 0 : 85*(n2 ? ease((s2 - 0.6)/0.12) : 1 - ease((t - 10.75)/0.15)); if (!hd && n2 == 1 && t > 11.95) h = 85*(1 - ease((t - 11.95)/0.15)); press = 1 - h/85; }
+  var cy = 215 - h;
+  $('blade').setAttribute('x2', 505); $('blade').setAttribute('y2', (cy - 14).toFixed(1)); $('mc').setAttribute('cx', 505); $('mc').setAttribute('cy', cy.toFixed(1));
+  $('cap1').setAttribute('transform', 'translate(0,' + (Math.min(cy, 215 - 85*(1 - press)) - 32 + (h > 0 && press == 1 ? -0 : 0)).toFixed(1) + ')');
+  var touch = h < 0.5; $('ct').textContent = touch ? 'TOUCHING → 0 V' : 'OPEN → 5 V'; $('ct').setAttribute('fill', touch ? '#22C55E' : '#F97316');
+  var sp = 0; if (t >= 3 && t < 7) EDGE.forEach(function(e){ if (ms >= e && ms < e + 0.14) sp = 1; }); $('spark').setAttribute('opacity', sp);
+  $('mode').textContent = mode;
+  $('cnt').textContent = cnt; $('cnt').setAttribute('fill', cnt == real ? '#22C55E' : '#EF4444'); $('real').textContent = 'real presses: ' + real;
+  // trace
+  var x0 = 140, W = 880, hi = 400, lo = 540, pts = [], px = function(m){ return x0 + (m - t0)/span*W; };
+  var now, lv;
+  if (t < 3 || t >= 10.5){ now = t*1000; var starts = t < 3 ? [400, 1900] : [10900, 12100];
+    lv = [[t0, hi]]; starts.forEach(function(s){ EDGE.forEach(function(e, i){ lv.push([s + e, lo]); if (i < 3) lv.push([s + C[i][1], hi]); }); lv.push([s + 600, hi]); });
+  } else { now = ms; lv = [[t0, hi]]; EDGE.forEach(function(e, i){ lv.push([e, lo]); if (i < 3) lv.push([C[i][1], hi]); }); }
+  var d = 'M' + x0 + ',' + hi, y = hi;
+  lv.forEach(function(p, i){ if (p[0] <= now && i){ d += ' L' + px(p[0]).toFixed(1) + ',' + y + ' L' + px(p[0]).toFixed(1) + ',' + p[1]; y = p[1]; } });
+  d += ' L' + Math.max(x0, Math.min(x0 + W, px(now))).toFixed(1) + ',' + y; $('tr').setAttribute('d', d);
+  for (var i = 0; i < 4; i++){ var vis = t >= 3 && t < 7 && ms >= EDGE[i]; $('k' + i).setAttribute('opacity', vis ? 1 : 0); $('k' + i).setAttribute('transform', 'translate(' + px(EDGE[i]).toFixed(1) + ',368)'); }
+  var w = t >= 7.4 && t < 10.5; $('win').setAttribute('opacity', w ? 0.2 : 0); $('wint').textContent = w ? (ms < 30 ? 'ignore' : 'ignored 30 ms ✓') : '';
+  if (w){ $('win').setAttribute('x', px(0)); $('win').setAttribute('width', Math.max(0, px(Math.min(30, ms)) - px(0))); $('wint').setAttribute('x', px(15)); }
+  var ax = t < 3 ? ['0 s', '0.75', '1.5', '2.25', '3 s'] : t < 7 ? ['−0.5', '0.5', '1.5', '2.5', '3.5 ms'] : t < 10.5 ? ['−2', '8', '18', '28', '38 ms'] : ['', '', '', '', ''];
+  for (var q = 0; q < 5; q++) $('x' + q).textContent = ax[q];
+  var m;
+  if (t < 3) m = ['you: ' + real + ' press' + (real == 1 ? '' : 'es'), 'Arduino: ' + cnt + ' falling edges', 'one press = 4 edges', 'too fast for your eye, not for a 16 MHz chip'];
+  else if (t < 7) m = ['time since first touch: ' + Math.max(0, ms).toFixed(1) + ' ms', 'edges seen: ' + cnt, cnt < 4 ? 'still bouncing…' : 'settled after 3.0 ms', 'each 5 V → 0 V edge counts as one press'];
+  else if (t < 10.5) m = ['if (millis() - last > 30) {', '  count++;  last = millis();  }', '1 press = 1 count ✓', 'bounce 3 ms < wait 30 ms < fast tapping ~100 ms'];
+  else m = ['S: ignore the pin for 30 ms', 'H: resistor + capacitor on the pin', 'count = ' + cnt + ', presses = ' + real, 'tip: delay(30) works too, but it freezes your loop'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
