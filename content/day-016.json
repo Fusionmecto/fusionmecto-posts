@@ -14,7 +14,8 @@
    "caption": "Confusion matrix explained 🧠 Two AIs, same score: why is one useless?\n\n100 parts, 10 are cracked. Both AIs are 90% right, but they make different mistakes.\nAI A: catches 2, misses 8, 2 false alarms. AI B: catches all 10, 10 false alarms.\nExample costs: missed part ₹5,000, false alarm ₹100 → A costs ₹40,200, B costs ₹1,000. That is 40×.\nProject tip: never report only accuracy. Show the 4 boxes: caught (TP), missed (FN), false alarm (FP), correctly passed (TN).\nViva line: accuracy = (TP + TN) ÷ total, so it hides which error you make.\n\nEngineering in 15 seconds · Part #45. Follow for part #46 🔁\n👇 Which AI do you pick? Comment A or B\n\n#machinelearning #confusionmatrix #datascience #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-016-1.html",
    "video": "videos/day-016-1.mp4",
-   "due_at_berlin": "2026-12-21T03:30:00+01:00"
+   "due_at_berlin": "2026-12-21T03:30:00+01:00",
+   "buffer_post_id": "6b26ee9acdca2b4c2a3a2d1d"
   },
   {
    "slot": "13:00",
@@ -27,7 +28,8 @@
    "caption": "Arduino analogRead explained ⚡ It got warmer: why did Arduino miss it?\n\nThe ADC turns a voltage into a whole number from 0 to 1023, like stairs. Between two stairs nothing changes.\nMath (Uno, 5 V reference): one stair = 5 V ÷ 1024 = 4.88 mV.\nReal example: an LM35 gives 10 mV per °C, so one stair = 0.49 °C. 25.0 °C → 51.2 → 51 and 25.3 °C → 51.8 → 51. Same reading!\nTip: analogReference(INTERNAL) uses about 1.1 V on the Uno. One stair = 1.07 mV = 0.11 °C, so you read 232 and 235.\nCareful: the input must then stay below 1.1 V (110 °C with an LM35).\n\nEngineering explained · Part #46. Follow for part #47 🔁\n👇 Did you know this trick? Comment Y or N\n\n#arduino #adc #electronics #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-016-2.html",
    "video": "videos/day-016-2.mp4",
-   "due_at_berlin": "2026-12-21T08:30:00+01:00"
+   "due_at_berlin": "2026-12-21T08:30:00+01:00",
+   "buffer_post_id": "6b26ee9ac7a6e541bdebaf91"
   },
   {
    "slot": "18:00",
@@ -40,7 +42,8 @@
    "caption": "Hooke's law explained ⚙️ Cut a spring in half: softer or stiffer?\n\nStiffer, exactly 2×. Every coil stretches the same amount, so half the coils give half the stretch.\nExample with 1 kg (9.81 N): full spring 200 N/m → 49 mm. Half spring 400 N/m → 24.5 mm.\nBoth halves side by side: 400 + 400 = 800 N/m → 12.3 mm. 4× stiffer from the same metal!\nFormula: k = G·d⁴ ÷ (8·D³·n). n = number of active coils.\nExam tip: springs side by side (parallel) add up, springs in a line (series) get softer.\n\nEngineering in 15 seconds · Part #47. Follow for part #48 🔁\n👇 What did you guess? Comment A (softer) or B (stiffer)\n\n#hookeslaw #mechanicalengineering #springs #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-016-3.html",
    "video": "videos/day-016-3.mp4",
-   "due_at_berlin": "2026-12-21T13:30:00+01:00"
+   "due_at_berlin": "2026-12-21T13:30:00+01:00",
+   "buffer_post_id": "6b26ee9b544619e160beea99"
   },
   {
    "slot": "21:00",
@@ -53,7 +56,8 @@
    "caption": "Inverse kinematics explained 🤖 One target point: why two answers?\n\nYou give the point (x, y), the robot finds its joint angles. Link 1, link 2 and the distance d make a triangle, and a triangle can be flipped: elbow up or elbow down.\nMath: cos θ2 = (d² − L1² − L2²) ÷ (2·L1·L2). With two 200 mm links and target (200, 200): cos θ2 = 0 → θ2 = +90° or −90°.\nReal example: cup at (300, 100) mm. Elbow down puts the elbow 66 mm under the table. Elbow up works: 56° and −76°.\nProject tip: check d ≤ L1 + L2 before acos(), or your code gets NaN.\n\nEngineering explained · Part #48. Follow for part #49 🔁\n👇 Would you choose elbow up or down? Comment U or D\n\n#robotics #inversekinematics #robotarm #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-016-4.html",
    "video": "videos/day-016-4.mp4",
-   "due_at_berlin": "2026-12-21T16:30:00+01:00"
+   "due_at_berlin": "2026-12-21T16:30:00+01:00",
+   "buffer_post_id": "6b26ee9bc7a6e541bdebaf92"
   }
  ]
 }
