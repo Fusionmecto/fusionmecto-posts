@@ -1,0 +1,79 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <rect x="30" y="10" width="500" height="765" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <rect x="550" y="10" width="500" height="765" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <text x="60" y="68" font-size="42" font-weight="900" fill="#F97316">AI A</text>
+    <text x="580" y="68" font-size="42" font-weight="900" fill="#1EB4FF">AI B</text>
+    <text id="accA" x="500" y="68" font-size="38" font-weight="900" fill="#E8F1FF" text-anchor="end"></text>
+    <text id="accB" x="1020" y="68" font-size="38" font-weight="900" fill="#E8F1FF" text-anchor="end"></text>
+    <g id="gA"></g><g id="gB"></g>
+    <rect id="scA" x="50" width="460" height="6" rx="3" fill="#22D3EE"/><rect id="scB" x="570" width="460" height="6" rx="3" fill="#22D3EE"/>
+    <g id="mA"></g><g id="mB"></g>
+    <rect x="30" y="793" width="1020" height="197" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="b1" x="540" y="842" font-size="31" font-weight="700" fill="#9FB2D3" text-anchor="middle"></text>
+    <text id="bA" x="280" y="920" font-size="62" font-weight="900" text-anchor="middle"></text>
+    <text id="bB" x="800" y="920" font-size="62" font-weight="900" text-anchor="middle"></text>
+    <text id="cA" x="280" y="968" font-size="27" font-weight="600" fill="#9FB2D3" text-anchor="middle"></text>
+    <text id="cB" x="800" y="968" font-size="27" font-weight="600" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13.5;
+HOOK = "Two AIs, same score:|[why is one useless?]";
+CAPTIONS = [
+  {from: 0, to: 2.6, text: "100 parts, 10 are cracked. Two AIs check them all"},
+  {from: 2.6, to: 5.4, text: "Both 90% right, but AI A lets 8 cracked parts through!"},
+  {from: 5.4, to: 8, text: "AI B catches all 10. Its errors are only false alarms"},
+  {from: 8, to: 10.8, text: "Say a missed part costs ₹5,000, a false alarm ₹100"},
+  {from: 10.8, to: 13.5, text: "Same accuracy, 40× the cost. Which do you pick? A or B 👇"}
+];
+SOUNDS = [{t: 2.6, freq: 220, dur: 0.3, vol: 0.6}, {t: 5.4, freq: 1200, dur: 0.12, vol: 0.4}, {t: 10.6, freq: 1500, dur: 0.15, vol: 0.4}];
+for (var i = 0; i < 12; i++) SOUNDS.push({t: 0.1 + i*0.2, freq: 1700, dur: 0.03, vol: 0.2});
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+var BAD = [7, 14, 23, 31, 38, 46, 59, 65, 82, 90];
+var FLAG = {A: [14, 65, 27, 73], B: BAD.concat([3, 19, 27, 34, 50, 56, 61, 73, 88, 95])};
+var X0 = {A: 62, B: 582}, MX = {A: 45, B: 565};
+function frame(t){
+  var n = Math.max(0, Math.min(100, Math.floor((t + 0.35)/2.8*100)));
+  var pulse = 0.5 + 0.5*Math.sin(9*t);
+  ['A', 'B'].forEach(function(s){
+    var h = '', tp = 0, fn = 0, fp = 0, tn = 0;
+    for (var i = 0; i < 100; i++){
+      var cx = X0[s] + (i % 10)*43.6 + 22, cy = 92 + Math.floor(i/10)*43.6 + 22;
+      var bad = BAD.indexOf(i) >= 0, fl = FLAG[s].indexOf(i) >= 0, seen = i < n;
+      if (seen){ if (bad && fl) tp++; else if (bad) fn++; else if (fl) fp++; else tn++; }
+      var miss = seen && bad && !fl, fa = seen && !bad && fl, dim = 1;
+      if (t >= 2.6 && t < 5.4) dim = bad ? 1 : 0.3;
+      if (t >= 5.4 && t < 8) dim = fl ? 1 : 0.3;
+      h += '<g transform="translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ')" opacity="' + dim + '">';
+      if (miss && t >= 2.6) h += '<circle r="' + (19 + 3*pulse).toFixed(1) + '" fill="#EF4444" opacity="0.55"/>';
+      h += '<circle r="14" fill="' + (seen ? (bad ? '#FCA5A5' : '#9FB2D3') : '#4A5D85') + '"/><circle r="5" fill="#0B1A3D"/>';
+      if (bad) h += '<path d="M-13,-7 L-5,-1 L-9,4 L-2,12" fill="none" stroke="#991B1B" stroke-width="3.5"/>';
+      if (seen && fl) h += '<rect x="-19" y="-19" width="38" height="38" rx="6" fill="none" stroke="' + (bad ? '#22C55E' : '#FACC15') + '" stroke-width="4"/>';
+      h += '</g>';
+    }
+    $('g' + s).innerHTML = h;
+    $('sc' + s).setAttribute('y', (92 + 436*Math.min(1, (t + 0.35)/2.8)).toFixed(1));
+    $('sc' + s).setAttribute('opacity', n < 100 ? 1 : 0);
+    $('acc' + s).textContent = (n ? Math.round(100*(tp + tn)/n) : 0) + '% right';
+    var cells = [['caught', tp, '#22C55E', 0, 0], ['missed', fn, '#EF4444', 1, 0], ['false alarm', fp, '#FACC15', 0, 1], ['good, passed', tn, '#9FB2D3', 1, 1]], m = '';
+    cells.forEach(function(c){
+      var x = MX[s] + c[3]*237, y = 548 + c[4]*110;
+      var on = (t >= 2.6 && t < 5.4 && c[0] == 'missed') || (t >= 5.4 && t < 8 && c[0] == 'false alarm') || (t >= 8 && (c[0] == 'missed' || c[0] == 'false alarm'));
+      m += '<rect x="' + x + '" y="' + y + '" width="230" height="103" rx="12" fill="' + c[2] + '" fill-opacity="' + (on ? 0.32 : 0.1) + '" stroke="' + c[2] + '" stroke-width="' + (on ? 5 : 2) + '"/>'
+        + '<text x="' + (x + 115) + '" y="' + (y + 56) + '" font-size="50" font-weight="900" fill="#E8F1FF" text-anchor="middle">' + c[1] + '</text>'
+        + '<text x="' + (x + 115) + '" y="' + (y + 89) + '" font-size="25" font-weight="700" fill="' + c[2] + '" text-anchor="middle">' + c[0] + '</text>';
+    });
+    $('m' + s).innerHTML = m;
+  });
+  var u = ease((t - 8.4)/2.1);
+  if (t < 2.6){ $('b1').textContent = 'parts checked'; $('bA').textContent = n + ' / 100'; $('bB').textContent = n + ' / 100'; $('cA').textContent = $('cB').textContent = 'green box = crack found'; }
+  else if (t < 5.4){ $('b1').textContent = 'cracked parts sent to the customer'; $('bA').textContent = '8 of 10'; $('bB').textContent = '0 of 10'; $('cA').textContent = 'dangerous errors'; $('cB').textContent = 'nothing slips through'; }
+  else if (t < 8){ $('b1').textContent = 'good parts checked again for nothing'; $('bA').textContent = '2'; $('bB').textContent = '10'; $('cA').textContent = 'few false alarms'; $('cB').textContent = 'annoying, but safe'; }
+  else { $('b1').textContent = 'missed × ₹5,000 + false alarm × ₹100'; $('bA').textContent = '₹' + Math.round(40200*u).toLocaleString('en-US'); $('bB').textContent = '₹' + Math.round(1000*u).toLocaleString('en-US');
+    $('cA').textContent = '8 × 5,000 + 2 × 100'; $('cB').textContent = '0 × 5,000 + 10 × 100'; }
+  $('bA').setAttribute('fill', (t >= 2.6 && t < 5.4) || t >= 8 ? '#EF4444' : '#E8F1FF');
+  $('bB').setAttribute('fill', (t >= 2.6 && t < 5.4) || t >= 8 ? '#22C55E' : '#E8F1FF');
+}
+</script>

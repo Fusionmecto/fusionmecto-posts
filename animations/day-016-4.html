@@ -1,0 +1,94 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="670" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="grid"></g><g id="sc"></g>
+    <rect x="720" y="10" width="330" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="side"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "One target point:|[why two answers?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "The robot arm can reach the same point in two ways. Which one is right?"},
+  {from: 3, to: 8, label: "1 · What it is", text: "INVERSE KINEMATICS: you give the point (x, y), the robot finds its joint angles"},
+  {from: 8, to: 13, label: "2 · How it works", text: "Link 1, link 2 and the distance d make a triangle. Flip it: that is answer two"},
+  {from: 13, to: 18, label: "3 · The math", text: "Three known sides give the elbow angle (cosine rule): here +90° or −90°"},
+  {from: 18, to: 23, label: "4 · Real example", text: "Picking up a cup: elbow-down would hit the table, so the robot takes elbow-up"},
+  {from: 23, to: 28, label: "5 · Tip", text: "Check d ≤ L1 + L2 first, or acos() gives NaN. Elbow up or down? Comment U or D 👇"}
+];
+SOUNDS = [{t: 1.1, freq: 1300, dur: 0.1, vol: 0.4}, {t: 2.5, freq: 1300, dur: 0.1, vol: 0.4}, {t: 10.6, freq: 900, dur: 0.1, vol: 0.4}, {t: 16, freq: 1100, dur: 0.1, vol: 0.4}, {t: 19.8, freq: 180, dur: 0.3, vol: 0.8}, {t: 21.8, freq: 1300, dur: 0.12, vol: 0.4}, {t: 25.2, freq: 200, dur: 0.3, vol: 0.7}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function mix(a, b, u){ return a + (b - a)*u; }
+var L = 200, S = 1.15, BX = 130, BY = 500, R = Math.PI/180;
+function px(x){ return BX + S*x; } function py(y){ return BY - S*y; }
+// elbow 'up' -> theta2 negative, 'down' -> theta2 positive. null when out of reach
+function ik(x, y, up){ var d2 = x*x + y*y, c = (d2 - 2*L*L)/(2*L*L); if (c > 1) return null; var a = Math.acos(c)*(up ? -1 : 1);
+  return [Math.atan2(y, x) - Math.atan2(L*Math.sin(a), L + L*Math.cos(a)), a]; }
+function arm(q, c1, c2, op, dash){ var ex = L*Math.cos(q[0]), ey = L*Math.sin(q[0]), tx = ex + L*Math.cos(q[0] + q[1]), ty = ey + L*Math.sin(q[0] + q[1]), d = dash ? ' stroke-dasharray="4 26"' : '';
+  var g = '<g opacity="' + op + '"><path d="M' + px(0) + ',' + py(0) + ' L' + px(ex).toFixed(1) + ',' + py(ey).toFixed(1) + '" stroke="' + c1 + '" stroke-width="30" stroke-linecap="round"/><path d="M' + px(ex).toFixed(1) + ',' + py(ey).toFixed(1) + ' L' + px(tx).toFixed(1) + ',' + py(ty).toFixed(1) + '" stroke="' + c2 + '" stroke-width="22" stroke-linecap="round"/>'
+    + '<circle cx="' + px(ex).toFixed(1) + '" cy="' + py(ey).toFixed(1) + '" r="20" fill="#04091C" stroke="#E8F1FF" stroke-width="6"/><circle cx="' + px(tx).toFixed(1) + '" cy="' + py(ty).toFixed(1) + '" r="10" fill="#E8F1FF"/><circle cx="' + px(0) + '" cy="' + py(0) + '" r="24" fill="#04091C" stroke="#E8F1FF" stroke-width="6"/></g>';
+  return {g: g, ex: ex, ey: ey, tx: tx, ty: ty}; }
+function target(x, y, t){ return '<g transform="translate(' + px(x).toFixed(1) + ',' + py(y).toFixed(1) + ')" fill="none" stroke="#FACC15" stroke-width="5"><circle r="' + (26 + 5*Math.sin(6*t)).toFixed(1) + '"/><path d="M-40,0 H-14 M14,0 H40 M0,-40 V-14 M0,14 V40"/></g>'; }
+function label(x, y, s, c, a){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="28" font-weight="900" fill="' + c + '" text-anchor="' + (a || 'middle') + '" stroke="#0B1A3D" stroke-width="8" paint-order="stroke">' + s + '</text>'; }
+var gr = ''; for (var k = 0; k <= 400; k += 100) gr += '<path d="M' + px(k) + ',' + py(400) + ' V' + BY + ' M' + BX + ',' + py(k) + ' H' + px(470) + '" stroke="#1A2B52" stroke-width="2"/>' + (k ? '<text x="' + px(k) + '" y="' + (BY + 45) + '" font-size="21" fill="#9FB2D3" text-anchor="middle">' + k + '</text><text x="' + (BX - 38) + '" y="' + (py(k) + 7) + '" font-size="21" fill="#9FB2D3" text-anchor="end">' + k + '</text>' : '');
+gr += '<rect x="45" y="' + (BY + 12) + '" width="640" height="12" rx="4" fill="#3B4D75"/><text x="670" y="' + (BY + 85) + '" font-size="22" fill="#9FB2D3" text-anchor="end">x, y in mm</text>';
+$('grid').innerHTML = gr;
+function deg(a){ return ((Math.round(a/R) || 0) + '°').replace('-', '−'); }
+function frame(t){
+  var A = '#1EB4FF', A2 = '#7DD3FC', B = '#F97316', B2 = '#FDBA74', h = '', tx = 200, ty = 200, up = true, q, show = 0, r, m, side, u, v;
+  var Dn = ik(200, 200, false), Up = ik(200, 200, true);
+  if (t < 3){ // reach with elbow down, swing, reach with elbow up
+    if (t < 1.4){ u = ease((t + 0.25)/1.35); q = [mix(0.9, Dn[0], u), mix(0.5, Dn[1], u)]; up = false; }
+    else { u = ease((t - 1.4)/1.1); q = [mix(Dn[0], Up[0], u), mix(Dn[1], Up[1], u)]; up = u > 0.5; }
+    if (t > 1.4) h += arm(Dn, B, B2, 0.35).g;
+    h += arm(q, up ? A : B, up ? A2 : B2, 1).g + target(tx, ty, t);
+    m = ['target: x = 200, y = 200 mm', t < 1.4 ? 'way 1: elbow down' : 'way 2: elbow up', t < 1.4 ? 'θ1 = ' + deg(q[0]) + ', θ2 = ' + deg(q[1]) : 'same point, other angles', 'both links are 200 mm long'];
+  } else if (t < 8){ // live tracking of a moving target
+    v = 2*Math.PI*(t - 3)/5; u = Math.min(ease((t - 3)/0.6), ease((8 - t)/0.6)); tx = 200 + u*70*Math.sin(v); ty = 200 + u*(60*Math.sin(2*v)); q = ik(tx, ty, true);
+    h += arm(q, A, A2, 1).g + target(tx, ty, t);
+    m = ['forward: angles → point', 'inverse: point → angles', '(' + Math.round(tx) + ', ' + Math.round(ty) + ') → ' + deg(q[0]) + ', ' + deg(q[1]), 'solved again for every new point'];
+  } else if (t < 18){
+    q = Up; u = ease((t - 10.4)/0.8); show = 1;
+    h += arm(Up, A, A2, t < 13 ? 0.45 : 0.6).g; if (u > 0) h += arm(Dn, B, B2, 0.6*u).g;
+    var tri = 'M' + px(0) + ',' + py(0) + ' L' + px(0) + ',' + py(200) + ' L' + px(200) + ',' + py(200) + ' Z', tri2 = 'M' + px(0) + ',' + py(0) + ' L' + px(200) + ',' + py(0) + ' L' + px(200) + ',' + py(200) + ' Z';
+    h += '<path d="' + tri + '" fill="#1EB4FF" fill-opacity="' + (0.16 + 0.06*Math.sin(5*t)).toFixed(2) + '"/>' + (u > 0 ? '<path d="' + tri2 + '" fill="#F97316" fill-opacity="' + (0.2*u).toFixed(2) + '"/>' : '');
+    var w = ease((t - 8.3)/1); h += '<path d="M' + px(0) + ',' + py(0) + ' L' + px(200*w).toFixed(1) + ',' + py(200*w).toFixed(1) + '" stroke="#FACC15" stroke-width="8" stroke-dasharray="16 12"/>' + target(200, 200, t);
+    h += label(px(0) + 24, py(100), 'L1 = 200', A2, 'start') + label(px(95), py(200) - 28, 'L2 = 200', A2);
+    if (w > 0.9) h += label(px(125), py(85), 'd = 283', '#FACC15', 'start');
+    if (t >= 13){ h += '<path d="M' + (px(0) + 46) + ',' + py(200) + ' v46 h-46" fill="none" stroke="#E8F1FF" stroke-width="6"/>' + label(px(0) + 60, py(200) + 60, '90°', '#E8F1FF', 'start'); }
+    if (t < 10.4) m = ['side 1: link 1 = 200 mm', 'side 2: link 2 = 200 mm', 'side 3: d = √(x² + y²) = 283 mm', 'three sides fix the shape of a triangle'];
+    else if (t < 13) m = ['blue: elbow above the line d', 'orange: elbow below the line d', 'same 3 sides, flipped', 'that is why there are 2 answers'];
+    else if (t < 15.5) m = ['cos θ2 = (d² − L1² − L2²) ÷ (2·L1·L2)', '= (80000 − 40000 − 40000) ÷ 80000', 'cos θ2 = 0', 'd² = 200² + 200² = 80,000'];
+    else m = ['cos θ2 = 0  →  θ2 = ±90°', 'up: 90°, −90° | down: 0°, +90°', 'two answers, both correct', 'θ1 = shoulder angle, θ2 = elbow bend'];
+  } else if (t < 23){
+    tx = 300; ty = 100; var dn = ik(tx, ty, false), upq = ik(tx, ty, true); show = 2;
+    h += '<rect x="' + (px(300) - 8) + '" y="' + py(100) + '" width="62" height="' + (S*100 + 12) + '" rx="8" fill="#22C55E" opacity="0.85"/>' + '<text x="' + (px(300) + 23) + '" y="' + (py(50) + 8) + '" font-size="22" font-weight="900" fill="#04091C" text-anchor="middle">CUP</text>';
+    if (t < 20.6){ u = ease((t - 18.1)/1.7); q = [mix(Dn[0], dn[0], u), mix(Dn[1], dn[1], u)]; r = arm(q, B, B2, 1); h += r.g + target(tx, ty, t);
+      if (r.ey < -12){ h += '<circle cx="' + px(r.ex).toFixed(1) + '" cy="' + py(r.ey).toFixed(1) + '" r="' + (34 + 6*Math.sin(14*t)).toFixed(1) + '" fill="none" stroke="#EF4444" stroke-width="9"/>' + label(px(r.ex) + 60, py(r.ey) + 22, 'CRASH', '#EF4444', 'start'); }
+      m = ['cup at x = 300, y = 100 mm', 'elbow down: θ1 = −19°, θ2 = +76°', 'elbow is 66 mm under the table ✗', 'correct math, impossible in real life']; show = 3; }
+    else { u = ease((t - 20.6)/1.2); q = [mix(Up[0], upq[0], u), mix(Up[1], upq[1], u)]; h += arm(q, A, A2, 1).g + target(tx, ty, t);
+      m = ['same cup, other answer', 'elbow up: θ1 = +56°, θ2 = −76°', 'elbow stays above the table ✓', 'elbow height = 200 × sin 56° = 166 mm']; show = 4; }
+  } else {
+    u = ease((t - 23.3)/1.9); tx = mix(300, 420, u); ty = mix(100, 160, u); q = ik(tx, ty, true); var no = !q; if (no) q = [Math.atan2(ty, tx), 0];
+    var rr = 400*S; h += '<path d="M' + px(400) + ',' + BY + ' A' + rr + ',' + rr + ' 0 0 0 ' + BX + ',' + py(400) + '" fill="none" stroke="#22C55E" stroke-width="5" stroke-dasharray="14 10"/>' + label(px(330), py(330), 'max reach 400', '#22C55E');
+    h += arm(q, no ? '#EF4444' : A, no ? '#FCA5A5' : A2, 1).g + target(tx, ty, t); show = no ? 5 : 6; var d = Math.sqrt(tx*tx + ty*ty);
+    m = ['reach = L1 + L2 = 400 mm', 'd = ' + Math.round(d) + ' mm → cos θ2 = ' + ((d*d - 80000)/80000).toFixed(2), no ? 'too far: no answer (NaN)' : 'd ≤ 400: OK', no ? 'a cosine can never be above 1' : 'the target is moving away…'];
+  }
+  $('sc').innerHTML = h;
+  function card(y, title, col, l1, l2, on, mark){ return '<rect x="740" y="' + y + '" width="290" height="210" rx="18" fill="' + col + '" fill-opacity="' + (on ? 0.2 : 0.06) + '" stroke="' + col + '" stroke-width="' + (on ? 6 : 2) + '"/><text x="885" y="' + (y + 48) + '" font-size="31" font-weight="900" fill="' + col + '" text-anchor="middle">' + title + '</text><text x="885" y="' + (y + 102) + '" font-size="38" font-weight="900" fill="#E8F1FF" text-anchor="middle">' + l1 + '</text><text x="885" y="' + (y + 150) + '" font-size="38" font-weight="900" fill="#E8F1FF" text-anchor="middle">' + l2 + '</text><text x="885" y="' + (y + 190) + '" font-size="26" font-weight="900" fill="' + (mark && mark[0] == 'h' ? '#EF4444' : '#22C55E') + '" text-anchor="middle">' + (mark || '') + '</text>'; }
+  var qa = ik(tx, ty, true), qb = ik(tx, ty, false), f = function(q, i){ return (i ? 'θ2 = ' : 'θ1 = ') + (q ? deg(q[i]).replace('-', '−') : 'NaN'); };
+  side = '<text x="885" y="62" font-size="27" font-weight="800" fill="#9FB2D3" text-anchor="middle">target point</text><text x="885" y="112" font-size="40" font-weight="900" fill="#FACC15" text-anchor="middle">(' + Math.round(tx) + ', ' + Math.round(ty) + ')</text>';
+  var onUp = t < 3 ? t >= 1.95 : (t < 8 ? 1 : t < 10.4 ? 1 : t < 18 ? 1 : show == 4 || show == 6), onDn = t < 3 ? t < 1.95 : (t < 10.4 ? 0 : t < 18 ? 1 : show == 3);
+  side += card(140, 'ELBOW UP', A, f(qa, 0), f(qa, 1), onUp, show == 4 ? 'free ✓' : '') + card(375, 'ELBOW DOWN', B, f(qb, 0), f(qb, 1), onDn, show == 3 && t > 19.5 || show == 4 ? 'hits the table ✗' : '');
+  $('side').innerHTML = side;
+  for (var i = 0; i < 4; i++) $('m' + (i + 1)).textContent = m[i];
+}
+</script>
