@@ -58,6 +58,7 @@ Slow motion · Real-life scene · Formula comes alive · Myth vs fact · "Guess 
 ## Topic backlog (go top to bottom in each pillar, basic → advanced; skip anything already in content/)
 
 ### Electronics & Arduino
+Why a servo makes your Arduino reset (current spike, voltage dip) · Why a sensor reads nonsense without a common ground · Why 3.3 V cannot fully turn on some MOSFETs (logic level) ·
 Ohm's law with an LED · Series vs parallel bulbs · Why a fuse blows · Capacitor charging (RC time) · How a diode blocks current ·
 Transistor as a switch · Relay clicking a lamp on · PWM dimming an LED · Potentiometer as a voltage divider · How a multimeter measures current ·
 Pull-up resistor and a button · Debouncing a button · Analog read (ADC) of a sensor · H-bridge reversing a motor · Servo pulse widths ·
@@ -74,6 +75,7 @@ Brake disc and pads · Screw jack lifting a car · Torque wrench · Heat expansi
 Refrigerator cycle · Car suspension and damping · Bicycle stability · Vibration and resonance · Gear ratio and torque (done on day 3: only a new angle)
 
 ### Robotics
+Why a robot arm droops when it stretches out (torque = load × distance) · Why a servo jitters when it should hold still · Why the wheels spin but the robot does not move (traction limit) ·
 Why a robot overshoots the line (no PID) · Why a robot can't stop instantly (braking distance) · Same PWM on both motors, but the robot drives in a curve · Sense–think–act loop (done on day 4: only a new angle) · Line follower robot · Obstacle-avoiding robot · Differential drive turning · Wheel encoders counting distance ·
 Robot arm joints and degrees of freedom · Gripper types · Forward kinematics of a 2-link arm · Inverse kinematics: reaching a point · Servo vs stepper vs DC for robots ·
 PID keeping a robot on the line · Balancing robot (inverted pendulum) · Robot vacuum mapping a room · SLAM in simple words · LiDAR scanning ·
