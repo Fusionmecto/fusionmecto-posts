@@ -14,7 +14,8 @@
    "caption": "Arduino servo reset explained ⚡ Servo moves, Arduino resets. Why?\n\nAn MG996R servo pulls about 2.5 A when it starts. USB is made for 0.5 A.\nMath: V = 5 V − I × R. With about 1 Ω of USB cable + fuse: 5 − 2.5 × 1.0 = 2.5 V. The Uno resets below 2.7 V (brown-out), reboots, moves the servo again… and resets again.\nFix you can copy: servo on its own 5 V 2 A supply, both GNDs joined, 470 µF capacitor at the servo.\nLab tip: never power motors from the 5V pin.\n\nEngineering in 15 seconds · Part #49. Follow for part #50 🔁\n👇 What broke in your last project?\n\n#arduino #servo #electronics #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-017-1.html",
    "video": "videos/day-017-1.mp4",
-   "due_at_berlin": "2026-12-22T03:30:00+01:00"
+   "due_at_berlin": "2026-12-22T03:30:00+01:00",
+   "buffer_post_id": "6b2841281ade8fa540c23046"
   },
   {
    "slot": "13:00",
@@ -27,7 +28,8 @@
    "caption": "Beam bending explained ⚙️ Same plank: why does it sag 25× more?\n\nA 100 × 20 mm pine plank, 1 m span, 51 kg (500 N) in the middle: flat it sags 15.6 mm, on edge only 0.63 mm.\nWhy: bending squeezes the top and stretches the bottom. Material far from the middle does the work.\nMath: I = b·h³ ÷ 12. Flat: 66,667 mm⁴. On edge: 1,666,667 mm⁴ → 25×. Sag = F·L³ ÷ (48·E·I).\nReal example: a 30 × 2 mm ruler is 225× stiffer on edge. Floor beams and I-beams stand tall for this reason.\nTip: 2× taller = 8× stiffer, 2× wider = only 2×.\n\nEngineering explained · Part #50. Follow for part #51 🔁\n👇 What sagged or bent in your project?\n\n#mechanicalengineering #beambending #strengthofmaterials #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-017-2.html",
    "video": "videos/day-017-2.mp4",
-   "due_at_berlin": "2026-12-22T08:30:00+01:00"
+   "due_at_berlin": "2026-12-22T08:30:00+01:00",
+   "buffer_post_id": "6b284129776224d70803d0d8"
   },
   {
    "slot": "18:00",
@@ -40,7 +42,8 @@
    "caption": "Servo torque explained 🤖 Arm reaches out: why does it droop?\n\nTorque = load × distance. Same 150 g, 3× the reach = 3× the torque.\nAt 15 cm: 0.15 kg × 15 cm = 2.25 kg·cm. An SG90 holds only about 1.8 kg·cm, so the arm sinks until the lever arm is 12 cm (37° down).\nFix: MG996R (9.4 kg·cm at 4.8 V) → 24% load, or keep the load close.\nProject rule: stay below 50% of stall torque. SG90 with 150 g → max reach 6 cm. (Arm weight ignored.)\n\nEngineering in 15 seconds · Part #51. Follow for part #52 🔁\n👇 What did your robot arm fail to lift?\n\n#robotics #servo #roboticarm #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-017-3.html",
    "video": "videos/day-017-3.mp4",
-   "due_at_berlin": "2026-12-22T13:30:00+01:00"
+   "due_at_berlin": "2026-12-22T13:30:00+01:00",
+   "buffer_post_id": "6b284129f2c012c1b77eedf7"
   },
   {
    "slot": "21:00",
@@ -53,7 +56,8 @@
    "caption": "CNN convolution explained 🧠 How does AI find edges with just 9 numbers?\n\nA 3×3 filter (kernel) slides over the image. At every spot: multiply the 9 pixels by the 9 weights and add them up.\nWith −1, 0, +1 in each row: dark → bright gives −10 + 0 + 200 = 190 per row, × 3 rows = 570 (edge). A flat area gives 0. Bright → dark gives −570.\nReal example: a CNN learns these 9 numbers by itself. VGG-16 starts with 64 filters of 3×3. A lane line on a road gives two edges: + and −.\nViva line: output size = n − k + 1, so 8×8 → 6×6. padding='same' keeps the size.\n\nEngineering explained · Part #52. Follow for part #53 🔁\n👇 Where would you use edge detection in a project?\n\n#machinelearning #cnn #computervision #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-017-4.html",
    "video": "videos/day-017-4.mp4",
-   "due_at_berlin": "2026-12-22T16:30:00+01:00"
+   "due_at_berlin": "2026-12-22T16:30:00+01:00",
+   "buffer_post_id": "6b284129e5e3a1422b277301"
   }
  ]
 }
