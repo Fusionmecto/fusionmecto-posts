@@ -1,0 +1,108 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="0.5" stop-color="#3B4D75"/><stop offset="1" stop-color="#1EB4FF"/></linearGradient>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 28;
+HOOK = "Same plank: why does|[it sag 25× more?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "Same plank, same 51\u00a0kg. Flat it sags 15.6\u00a0mm. On edge: only 0.6\u00a0mm"},
+  {from: 3, to: 6, label: "1 · What it is", text: "BENDING STIFFNESS: how hard a beam is to bend. The shape of its cross-section decides"},
+  {from: 6, to: 12, label: "2 · How it works", text: "Bending squeezes the top and stretches the bottom. Material far from the middle resists most"},
+  {from: 12, to: 18, label: "3 · The math", text: "I = b·h³ ÷ 12. Height is cubed: on edge, I is 25× bigger, so the sag is 25× smaller"},
+  {from: 18, to: 23, label: "4 · Real example", text: "Your 30 × 2\u00a0mm ruler: on edge it is 225× stiffer. Floor beams stand tall for this reason"},
+  {from: 23, to: 28, label: "5 · Tip", text: "2× taller = 8× stiffer, 2× wider = only 2×. What sagged in your project? 👇"}
+];
+SOUNDS = [{t: 0.9, freq: 180, dur: 0.3, vol: 0.8}, {t: 3.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 6.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 12.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 16.2, freq: 1600, dur: 0.1, vol: 0.4}, {t: 19.3, freq: 200, dur: 0.25, vol: 0.7}, {t: 23.1, freq: 1300, dur: 0.08, vol: 0.4}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w, ns){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (ns ? '' : ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke"') + '>' + s + '</text>'; }
+function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+var E = 10000, SPAN = 1000;   // pine wood, E = 10 GPa = 10,000 N/mm²; span 1 m
+function I(b, h){ return b*h*h*h/12; }
+function sag(F, b, h){ return F*SPAN*SPAN*SPAN/(48*E*I(b, h)); }
+// simply supported beam, point load in the middle: shape normalised to 1 at mid-span
+function shape(u){ var v = u <= 0.5 ? u : 1 - u; return 3*v - 4*v*v*v; }
+// draw a beam (side view) from x0 to x1, centre line y, drawn thickness th, mid deflection d (px)
+function beam(x0, x1, y, th, d, grad, col){
+  var top = '', bot = '', n = 40;
+  for (var i = 0; i <= n; i++){ var u = i/n, x = x0 + (x1 - x0)*u, dy = d*shape(u); top += (i ? ' L' : 'M') + x.toFixed(1) + ',' + (y - th/2 + dy).toFixed(1); }
+  for (var j = n; j >= 0; j--){ var u2 = j/n, x2 = x0 + (x1 - x0)*u2, dy2 = d*shape(u2); bot += ' L' + x2.toFixed(1) + ',' + (y + th/2 + dy2).toFixed(1); }
+  var s = '<path d="' + top + bot + ' Z" fill="' + (grad ? 'url(#st)' : col) + '" stroke="#E8F1FF" stroke-width="3"/>';
+  s += '<path d="M' + (x0 - 24) + ',' + (y + th/2 + 40) + ' L' + x0 + ',' + (y + th/2) + ' L' + (x0 + 24) + ',' + (y + th/2 + 40) + ' Z M' + (x1 - 24) + ',' + (y + th/2 + 40) + ' L' + x1 + ',' + (y + th/2) + ' L' + (x1 + 24) + ',' + (y + th/2 + 40) + ' Z" fill="#9FB2D3"/>';
+  return s;
+}
+function weight(x, y, F, lab){ if (F <= 0) return ''; return '<rect x="' + (x - 45) + '" y="' + (y - 70) + '" width="90" height="62" rx="8" fill="#F97316"/>' + txt(x, y - 29, lab, 28, '#04091C', 'middle', 900, true) ; }
+function section(cx, cy, b, h, sc, col, on, grad){
+  var w = b*sc, hh = h*sc;
+  return '<rect x="' + (cx - w/2).toFixed(1) + '" y="' + (cy - hh/2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="' + (grad ? 'url(#st)' : col) + '" fill-opacity="' + (on ? 1 : 0.85) + '" stroke="' + (on ? '#FACC15' : '#E8F1FF') + '" stroke-width="' + (on ? 6 : 3) + '"/>'
+    + '<line x1="' + (cx - w/2 - 14) + '" x2="' + (cx + w/2 + 14) + '" y1="' + cy + '" y2="' + cy + '" stroke="#E8F1FF" stroke-width="2" stroke-dasharray="8 6"/>';
+}
+function frame(t){
+  var h = '', m, X0 = 90, X1 = 720, F = 500*ease((t - 0.1)/0.8);
+  var grad = t >= 6 && t < 12, hl = t >= 3 && t < 18;
+  if (t < 18){
+    var dF = sag(F, 100, 20), dE = sag(F, 20, 100), K = 4;   // sag drawn 4× bigger
+    h += txt(55, 52, 'FLAT  100 × 20 mm', 28, '#FDBA74') + txt(55, 300, 'ON EDGE  20 × 100 mm', 28, '#7DD3FC');
+    h += beam(X0, X1, 150, 20, dF*K, grad, '#B45309') + weight((X0 + X1)/2, 140 + dF*K, F, '51 kg');
+    h += beam(X0, X1, 440, 100, dE*K, grad, '#0E7490') + weight((X0 + X1)/2, 390 + dE*K, F, '51 kg');
+    h += txt(X1 + 40, 140, 'sag', 26, '#9FB2D3', 'start', 800) + txt(X1 + 40, 185, dF.toFixed(1) + ' mm', 44, '#EF4444');
+    h += txt(X1 + 40, 430, 'sag', 26, '#9FB2D3', 'start', 800) + txt(X1 + 40, 475, dE.toFixed(2) + ' mm', 44, '#22C55E');
+    h += txt(X0, 600, 'span 1 m · pine wood · sag drawn 4× bigger', 24, '#9FB2D3', 'start', 700);
+    if (grad){
+      var pulse = 0.6 + 0.4*Math.sin(6*t);
+      // squeeze / stretch arrows on the flat plank
+      var cx = (X0 + X1)/2, yT = 128, yB = 150 + 10 + dF*K;
+      h += '<g opacity="' + pulse.toFixed(2) + '" stroke-width="6" fill="none"><path d="M' + (cx - 200) + ',' + (yT - 22) + ' h70 m-14,-10 l14,10 l-14,10 M' + (cx + 200) + ',' + (yT - 22) + ' h-70 m14,-10 l-14,10 l14,10" stroke="#F97316"/>'
+        + '<path d="M' + (cx - 130) + ',' + (yB + 24) + ' h-70 m14,-10 l-14,10 l14,10 M' + (cx + 130) + ',' + (yB + 24) + ' h70 m-14,-10 l14,10 l-14,10" stroke="#1EB4FF"/></g>';
+      h += txt(cx + 215, yT - 12, 'squeezed', 26, '#F97316', 'start') + txt(cx + 215, yB + 34, 'stretched', 26, '#1EB4FF', 'start');
+      h += txt((X0 + X1)/2, 440 + dE*K + 10, 'middle line: no stress', 26, '#E8F1FF', 'middle');
+    }
+    if (hl){
+      h += txt(1030, 225, 'cross-section', 22, '#9FB2D3', 'end', 800);
+      h += section(985, 265, 100, 20, 0.95, '#B45309', t >= 12, grad) + section(990, 470, 20, 100, 0.95, '#0E7490', t >= 12, grad);
+      if (t >= 12){ h += txt(985, 305, 'b = 100, h = 20', 22, '#FDBA74', 'middle') + txt(1030, 548, 'b = 20, h = 100', 22, '#7DD3FC', 'end'); }
+      else if (grad){ h += txt(985, 305, 'far from middle', 20, '#FACC15', 'middle', 800) + txt(985, 335, '= works hard', 20, '#FACC15', 'middle', 800); }
+    }
+    if (t < 3) m = ['load: 51 kg = 500 N in the middle', 'flat: ' + dF.toFixed(1) + ' mm   on edge: ' + dE.toFixed(2) + ' mm', 'same wood, ' + (dE > 0 ? (dF/dE).toFixed(0) : 25) + '× difference', 'only the direction of the plank changed'];
+    else if (t < 6) m = ['same area: 100 × 20 = 2,000 mm²', 'same weight of wood', 'different shape → different stiffness', 'the shape number is called I'];
+    else if (t < 12){ var sF = 500*SPAN/4*10/I(100, 20), sE = 500*SPAN/4*50/I(20, 100);
+      m = ['top: squeezed · bottom: stretched', 'flat, top surface: ' + sF.toFixed(1) + ' N/mm²', 'on edge: ' + sE.toFixed(1) + ' N/mm²  (5× less)', 'on edge more wood sits far from the middle']; }
+    else { var u = (t - 12)/6;
+      m = ['I = b · h³ ÷ 12', 'flat: 100·20³/12 = ' + fmt(I(100, 20)) + ' mm⁴', u > 0.33 ? 'on edge: 20·100³/12 = ' + fmt(I(20, 100)) + ' mm⁴' : '', u > 0.66 ? 'sag = F·L³ ÷ (48·E·I) → 15.6 vs 0.63 mm' : ''];
+      if (u > 0.66) m[2] = '1,666,667 ÷ 66,667 = 25×'; }
+  } else if (t < 23){
+    var p = 30*ease((t - 18.3)/1.0), d1 = 70*ease((t - 18.3)/1.0), d2 = d1/225;
+    h += txt(55, 52, 'plastic ruler 30 × 2 mm, pushed in the middle', 28, '#E8F1FF');
+    h += txt(55, 120, 'FLAT', 28, '#FDBA74') + beam(X0, X1, 190, 6, d1, false, '#FACC15');
+    h += '<path d="M405,' + (120 + d1) + ' v' + (55) + ' m-14,-18 l14,18 l14,-18" stroke="#F97316" stroke-width="7" fill="none"/>';
+    h += txt(55, 350, 'ON EDGE', 28, '#7DD3FC') + beam(X0, X1, 440, 90, d2, false, '#FACC15');
+    h += '<path d="M405,' + (330 + d2) + ' v' + 55 + ' m-14,-18 l14,18 l14,-18" stroke="#F97316" stroke-width="7" fill="none"/>';
+    h += txt(X1 + 40, 205, 'bends a lot', 30, '#EF4444') + txt(X1 + 40, 455, '225× stiffer', 32, '#22C55E');
+    h += txt(X0, 600, 'same push on both · ratio = (30 ÷ 2)² = 225', 24, '#9FB2D3', 'start', 700);
+    m = ['I(on edge) ÷ I(flat) = (b ÷ h)²', '= (30 ÷ 2)² = 225', 'tall beats wide', 'floor joists, bed slats, steel I-beams: all tall'];
+  } else {
+    var g = ease((t - 23.3)/2.5), hh = 20 + 20*g, bb = 100 + 100*g;
+    h += txt(55, 52, 'make the flat plank 2× bigger: which way?', 28, '#E8F1FF');
+    h += txt(270, 130, '2× TALLER', 32, '#22C55E', 'middle') + section(270, 330, 100, hh, 2.2, '#B45309', true, false);
+    h += txt(780, 130, '2× WIDER', 32, '#F97316', 'middle') + section(780, 330, bb, 20, 2.2, '#B45309', true, false);
+    var kT = Math.pow(hh/20, 3), kW = bb/100;
+    h += txt(270, 520, 'stiffness × ' + kT.toFixed(1), 40, '#22C55E', 'middle') + txt(780, 520, 'stiffness × ' + kW.toFixed(1), 40, '#F97316', 'middle');
+    h += txt(270, 575, 'h = ' + hh.toFixed(0) + ' mm', 28, '#9FB2D3', 'middle', 800) + txt(780, 575, 'b = ' + bb.toFixed(0) + ' mm', 28, '#9FB2D3', 'middle', 800);
+    m = ['h × 2  →  I × 2³ = × 8', 'b × 2  →  I × 2', 'same extra wood, 4× the gain', 'viva line: stiffness grows with h³'];
+  }
+  $('top').innerHTML = h;
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
