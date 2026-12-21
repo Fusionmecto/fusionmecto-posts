@@ -1,0 +1,90 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does the tall box|[tip over first?]";
+CAPTIONS = [
+  {from: 0, to: 3.3, text: "Same 40\u00a0cm base, same weight. Tilt them: the tall box tips at only 18°"},
+  {from: 3.3, to: 7, text: "A box tips when its centre of gravity line passes the base corner"},
+  {from: 7, to: 10, text: "tan θ = 20 ÷ 60 → 18.4°. The short box: 20 ÷ 20 → 45°"},
+  {from: 10, to: 13, text: "Keep heavy things low. What tipped over in your lab or project? 👇"}
+];
+SOUNDS = [{t: 2.6, freq: 140, dur: 0.5, vol: 0.8}, {t: 3.25, freq: 90, dur: 0.3, vol: 0.8}, {t: 8.5, freq: 140, dur: 0.5, vol: 0.8}, {t: 9.15, freq: 90, dur: 0.3, vol: 0.8}, {t: 7.1, freq: 1300, dur: 0.1, vol: 0.4}, {t: 10.1, freq: 1300, dur: 0.1, vol: 0.4}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+var PX = 330, PY = 540, L = 470, S = 2;          // platform pivot, length; 2 px per cm
+var TT = Math.atan(20/60)*180/Math.PI, TS = 45;   // tip angles 18.43° and 45°
+var T1 = 2.6, T2 = 8.5;                           // tip moments
+function angle(t){
+  if (t < T1) return TT*ease(t/T1)*(t < T1 ? 1 : 1);
+  if (t < 3.3) return TT;
+  if (t < T2) return TT + (TS - TT)*((t - 3.3)/(T2 - 3.3));
+  return TS;
+}
+function pt(s, h, th){ var r = th*Math.PI/180, c = Math.cos(r), sn = Math.sin(r); return [PX + s*c - h*sn, PY - s*sn - h*c]; }
+function box(s0, H, th, tipT, t, name, col, toGround){
+  var p = t < tipT ? 0 : Math.min(1, Math.pow((t - tipT)/0.65, 2));
+  var fall = (toGround ? 90 - th : 90)*p;
+  var C = pt(s0, 0, th), rot = th + fall, h = '';
+  var dy = toGround ? (594 - C[1])*p : 0;
+  h += '<g transform="translate(' + C[0].toFixed(1) + ',' + (C[1] + dy).toFixed(1) + ') rotate(' + (-rot).toFixed(2) + ')">';
+  h += '<rect x="0" y="' + (-H) + '" width="80" height="' + H + '" rx="6" fill="' + col + '" stroke="' + (fall > 0 ? '#EF4444' : '#E8F1FF') + '" stroke-width="4"/>';
+  h += '<text x="40" y="' + (H > 100 ? -H/2 + 70 : -8) + '" font-size="' + (H > 100 ? 24 : 20) + '" font-weight="900" fill="#04091C" text-anchor="middle">' + name + '</text>';
+  // centre of gravity marker
+  h += '<circle cx="40" cy="' + (-H/2) + '" r="13" fill="#04091C" stroke="#FACC15" stroke-width="5"/><path d="M40,' + (-H/2 - 13) + ' v26 M27,' + (-H/2) + ' h26" stroke="#FACC15" stroke-width="3"/>';
+  h += '</g>';
+  // plumb line from CG straight down (gravity) + base corner
+  var r = rot*Math.PI/180, cx = C[0] + 40*Math.cos(r) - (H/2)*Math.sin(r), cy = C[1] - 40*Math.sin(r) - (H/2)*Math.cos(r);
+  var inside = cx > C[0];
+  if (fall < 30){
+    h += '<line x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + (C[1] + 20).toFixed(1) + '" stroke="' + (inside ? '#22C55E' : '#EF4444') + '" stroke-width="4" stroke-dasharray="10 7"/>';
+    h += '<circle cx="' + C[0].toFixed(1) + '" cy="' + C[1].toFixed(1) + '" r="9" fill="#F97316"/>';
+  }
+  return [h, fall > 0];
+}
+function frame(t){
+  var th = angle(t), h = '';
+  h += txt(55, 55, t < T1 + 0.7 ? 'tilt test' : (t < T2 ? 'keep tilting…' : 'both tipped'), 30, '#FACC15');
+  h += txt(1020, 55, 'stoppers stop sliding', 22, '#9FB2D3', 'end', 700);
+  // ground + support
+  h += '<line x1="60" y1="600" x2="1020" y2="600" stroke="#3B4D75" stroke-width="6"/>';
+  h += '<path d="M' + PX + ',' + (PY + 8) + ' l-26,52 h52 z" fill="#3B4D75"/>';
+  // jack lifting the far end
+  var E = pt(L, -12, th);
+  h += '<line x1="' + E[0].toFixed(1) + '" y1="' + E[1].toFixed(1) + '" x2="' + E[0].toFixed(1) + '" y2="600" stroke="#9FB2D3" stroke-width="12"/>';
+  // platform
+  var a = pt(0, 0, th), b = pt(L, 0, th), c2 = pt(L, -16, th), d = pt(0, -16, th);
+  h += '<path d="M' + a + ' L' + b + ' L' + c2 + ' L' + d + ' Z" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="3"/>';
+  // stoppers
+  [16, 296].forEach(function(s){ var p1 = pt(s - 14, 0, th), p2 = pt(s, 0, th), p3 = pt(s, 18, th); h += '<path d="M' + p1 + ' L' + p2 + ' L' + p3 + ' Z" fill="#9FB2D3"/>'; });
+  var tall = box(16, 240, th, T1, t, 'TALL', '#1EB4FF', true), sh = box(296, 80, th, T2, t, 'LOW', '#F97316', false);
+  h += sh[0] + tall[0];
+  // angle arc at pivot
+  var rr = 120, r = th*Math.PI/180;
+  h += '<path d="M' + (PX + rr) + ',' + PY + ' A' + rr + ',' + rr + ' 0 0 0 ' + (PX + rr*Math.cos(r)).toFixed(1) + ',' + (PY - rr*Math.sin(r)).toFixed(1) + '" stroke="#FACC15" stroke-width="4" fill="none"/>';
+  h += '<line x1="' + PX + '" y1="' + PY + '" x2="' + (PX + 200) + '" y2="' + PY + '" stroke="#FACC15" stroke-width="2" stroke-dasharray="8 6"/>';
+  // big angle gauge on the right
+  h += txt(900, 200, th.toFixed(1) + '°', 84, '#FACC15', 'middle');
+  h += txt(900, 245, 'tilt angle', 26, '#9FB2D3', 'middle', 700);
+  h += txt(900, 330, tall[1] ? 'TALL: tipped ✗' : 'TALL: holds ✓', 30, tall[1] ? '#EF4444' : '#22C55E', 'middle');
+  h += txt(900, 375, sh[1] ? 'LOW: tipped ✗' : 'LOW: holds ✓', 30, sh[1] ? '#EF4444' : '#22C55E', 'middle');
+  h += txt(900, 430, '40 × 120 cm vs 40 × 40 cm', 21, '#9FB2D3', 'middle', 700);
+  $('top').innerHTML = h;
+  var m;
+  if (t < 3.3) m = ['tips when the CG line leaves the base', 'tall: CG 60 cm high, half base 20 cm', 'θ = ' + th.toFixed(1) + '°' + (tall[1] ? ' → TIPPED' : ''), 'green line inside the base = safe'];
+  else if (t < 7) m = ['tan θ = (base ÷ 2) ÷ CG height', 'tall: 20 ÷ 60 = 0.33 → 18.4°', 'θ = ' + th.toFixed(1) + '°  low box holds', 'low: 20 ÷ 20 = 1.00 → 45°'];
+  else if (t < 10) m = ['tan θ = (base ÷ 2) ÷ CG height', 'tall 18.4°  vs  low ' + (sh[1] ? '45.0° ✗' : 'holds…'), '3× taller CG → 2.4× less tilt', 'same base, same weight, only height changed'];
+  else m = ['fix: lower the CG or widen the base', 'tall box, 80 cm base → 40 ÷ 60 → 33.7°', 'heavy stuff on the bottom shelf', 'same rule for robots, trucks and forklifts'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

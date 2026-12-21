@@ -1,0 +1,94 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <line x1="540" y1="30" x2="540" y2="600" stroke="#1A2B52" stroke-width="4"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 27;
+HOOK = "Why does your sensor|[read junk values?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "Same sensor, same code. The right one reads junk: one wire is missing, GND"},
+  {from: 3, to: 6, label: "1 · What it is", text: "GROUND (GND) = the 0\u00a0V point. Every voltage is measured from it"},
+  {from: 6, to: 11, label: "2 · How it works", text: "Arduino reads pin minus ITS GND. Without the GND wire, the sensor's 0\u00a0V floats"},
+  {from: 11, to: 17, label: "3 · The math", text: "Joined: 2.00 − 0 = 2.00\u00a0V → 2.00 ÷ 5 × 1023 = 409. Not joined: 2.00 − ? = anything"},
+  {from: 17, to: 22, label: "4 · Real example", text: "Servo on a 6\u00a0V battery pack, signal from pin 9, no GND link → it twitches at random"},
+  {from: 22, to: 27, label: "5 · Tip", text: "Join all GNDs: battery −, sensor, Arduino. Which sensor gave you junk values? 👇"}
+];
+SOUNDS = [];
+for (var k = 0; k < 12; k++) SOUNDS.push({t: 0.15 + k*0.24, freq: 900 + 500*((k*7) % 5)/4, dur: 0.04, vol: 0.25});
+SOUNDS.push({t: 3.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 6.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 11.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 14.5, freq: 1700, dur: 0.12, vol: 0.5}, {t: 17.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 22.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 24.0, freq: 600, dur: 0.15, vol: 0.5});
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+// deterministic "noise": a few sines, so the floating reading wanders like a real open wire
+function noise(t){ return 0.5 + 0.22*Math.sin(t*7.3) + 0.15*Math.sin(t*13.1 + 1.2) + 0.1*Math.sin(t*29.7 + 0.4); }
+function side(ox, joined, t, fixed){
+  var h = '', servo = t >= 17 && t < 22;
+  var ok = joined || fixed;
+  h += txt(ox + 240, 70, ok ? 'GNDs JOINED ✓' : 'GND MISSING ✗', 34, ok ? '#22C55E' : '#EF4444', 'middle');
+  // Arduino
+  h += '<rect x="' + (ox + 20) + '" y="300" width="200" height="150" rx="14" fill="#0E6E8C" stroke="#1EB4FF" stroke-width="4"/>';
+  h += txt(ox + 120, 345, 'ARDUINO', 26, '#E8F1FF', 'middle');
+  h += '<circle cx="' + (ox + 210) + '" cy="330" r="8" fill="#FACC15"/>' + txt(ox + 195, 395, servo ? 'pin 9' : 'A0', 24, '#FACC15', 'end');
+  h += '<circle cx="' + (ox + 210) + '" cy="420" r="8" fill="#E8F1FF"/>' + txt(ox + 195, 433, 'GND', 24, '#E8F1FF', 'end');
+  // sensor or servo + its own supply
+  var sx = ox + 300;
+  h += '<rect x="' + sx + '" y="' + 270 + '" width="170" height="' + 180 + '" rx="14" fill="' + (servo ? '#1E3A8A' : '#4C1D95') + '" stroke="#A855F7" stroke-width="4"/>';
+  h += txt(sx + 85, 305, servo ? 'SERVO' : 'SENSOR', 26, '#E8F1FF', 'middle');
+  h += '<circle cx="' + (sx + 10) + '" cy="330" r="8" fill="#FACC15"/><circle cx="' + (sx + 10) + '" cy="420" r="8" fill="#E8F1FF"/>';
+  // battery under the module
+  h += '<rect x="' + (sx + 30) + '" y="500" width="110" height="60" rx="8" fill="#374151" stroke="#9FB2D3" stroke-width="3"/>' + txt(sx + 85, 540, servo ? '6 V' : '5 V', 26, '#E8F1FF', 'middle');
+  h += '<path d="M' + (sx + 60) + ',500 V450 M' + (sx + 110) + ',500 V450" stroke="#9FB2D3" stroke-width="5"/>';
+  // signal wire
+  h += '<path d="M' + (ox + 210) + ',330 H' + (sx + 10) + '" stroke="#FACC15" stroke-width="7"/>';
+  h += txt((ox + 210 + sx)/2, 318, servo ? 'pulse' : 'signal', 22, '#FACC15', 'middle', 800);
+  // GND wire (or the gap)
+  var glow = t >= 3 && t < 6 && ok;
+  if (ok){
+    h += '<path d="M' + (ox + 210) + ',420 H' + (sx + 10) + '" stroke="#E8F1FF" stroke-width="' + (glow ? 10 : 7) + '"' + (glow ? ' filter="url(#glow)"' : '') + '/>';
+    if (glow) h += txt((ox + 210 + sx)/2, 470, 'GND wire', 26, '#FACC15', 'middle');
+  } else {
+    h += '<path d="M' + (ox + 210) + ',420 h22 M' + (sx + 10) + ',420 h-22" stroke="#E8F1FF" stroke-width="7"/>';
+    h += txt((ox + 210 + sx)/2, 432, '?', 44, '#EF4444', 'middle');
+  }
+  // what the sensor ground is, seen from the Arduino
+  var gnd = ok ? 0 : 2.00 - 5*Math.max(0, Math.min(1023, Math.round(1023*noise(t))))/1023;   // consistent with the reading: V = 2.00 − gnd   // floating: undefined, wanders
+  if (t >= 6 && t < 17) h += txt(ox + 485, 598, "sensor 0 V = " + (ok ? '0.00' : (gnd >= 0 ? '+' : '') + gnd.toFixed(2)) + ' V', 24, ok ? '#22C55E' : '#EF4444', 'end');
+  // readout / servo horn
+  if (servo){
+    var ang = ok ? 90 : 90 + 55*Math.sin(t*5.1) * Math.abs(Math.sin(t*2.3));
+    var hx = sx + 85, hy = 390, r = ang*Math.PI/180;
+    h += '<circle cx="' + hx + '" cy="' + hy + '" r="18" fill="#E8F1FF"/><line x1="' + hx + '" y1="' + hy + '" x2="' + (hx - 60*Math.cos(r)).toFixed(1) + '" y2="' + (hy - 60*Math.sin(r)).toFixed(1) + '" stroke="#E8F1FF" stroke-width="14" stroke-linecap="round"/>';
+    h += txt(ox + 240, 200, ok ? 'holds 90° ✓' : Math.round(ang) + '° twitching', 48, ok ? '#22C55E' : '#EF4444', 'middle');
+  } else {
+    var val = ok ? 409 : Math.max(0, Math.min(1023, Math.round(1023*noise(t))));
+    h += txt(sx + 85, 400, (ok ? '2.00 V' : '2.00 V?'), 26, '#E8F1FF', 'middle', 800);
+    h += '<rect x="' + (ox + 70) + '" y="120" width="340" height="120" rx="14" fill="#04091C" stroke="' + (ok ? '#22C55E' : '#EF4444') + '" stroke-width="4"/>';
+    h += txt(ox + 240, 160, 'analogRead(A0)', 24, '#9FB2D3', 'middle', 800);
+    h += '<text x="' + (ox + 240) + '" y="224" font-size="60" font-weight="900" fill="' + (ok ? '#22C55E' : '#EF4444') + '" text-anchor="middle" font-family="DejaVu Sans Mono">' + val + '</text>';
+  }
+  return h;
+}
+function frame(t){
+  var fixed = t >= 24;   // tip: the missing wire gets added on the right side
+  var h = side(20, true, t, false) + side(560, false, t, fixed);
+  if (fixed && t < 25.5) h += '<path d="M' + (560 + 210) + ',420 H' + (560 + 310) + '" stroke="#FACC15" stroke-width="14" filter="url(#glow)" opacity="' + (1 - ease((t - 24.5)/1)).toFixed(2) + '"/>';
+  $('top').innerHTML = h;
+  var m, f = ease((t - 12)/2.5);
+  if (t < 3) m = ['left: steady 409', 'right: jumps all over', 'missing GND wire', 'the signal wire alone is not enough'];
+  else if (t < 6) m = ['voltage = difference between 2 points', 'GND is the shared 0 V point', 'no shared GND → no shared 0 V', 'sensor and Arduino must agree on 0 V'];
+  else if (t < 11) m = ['Arduino reads: V(pin) − V(its GND)', 'sensor sends 2.00 V above ITS 0 V', 'its 0 V floats → reading floats', 'touching the wire changes the number'];
+  else if (t < 17) m = ['joined: 2.00 − 0 = 2.00 V', 'ADC: 2.00 ÷ 5 × 1023 = ' + Math.round(409*f), 'missing: 2.00 − ? = anything', '0 … 1023: the input is floating'];
+  else if (t < 22) m = ['servo on its own 6 V pack', 'pulse from pin 9 has no return path', 'no GND link → random twitching', 'same fix: one GND wire'];
+  else m = ['join ALL grounds:', 'battery − · sensor GND · Arduino GND', t < 24 ? 'add one wire…' : 'one wire later: right side reads 409 ✓', 'every signal wire needs a GND next to it'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

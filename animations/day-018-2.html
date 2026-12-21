@@ -1,0 +1,94 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 27;
+HOOK = "Wheels spin, robot|[stuck. Why?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "The motor is not weak. The floor can't give the wheel more grip"},
+  {from: 3, to: 6, label: "1 · What it is", text: "TRACTION: the biggest push the floor can give your wheel, right here"},
+  {from: 6, to: 11, label: "2 · How it works", text: "The motor asks for 8\u00a0N of push. Grip gives only 4.4\u00a0N → the wheel slips"},
+  {from: 11, to: 17, label: "3 · The math", text: "F = μ × N = 0.3 × 14.7\u00a0N = 4.4\u00a0N. The box needs 5.9\u00a0N → no move"},
+  {from: 17, to: 22, label: "4 · Real example", text: "Rubber tyres, μ ≈ 0.8: 0.8 × 14.7 = 11.8\u00a0N. Now it pushes. Sumo robots do this"},
+  {from: 22, to: 27, label: "5 · Tip", text: "Add grip or weight on the drive wheels, not motor power. What did your robot fail to push? 👇"}
+];
+SOUNDS = [];
+for (var k = 0; k < 14; k++) SOUNDS.push({t: 0.1 + k*0.2, freq: 2600, dur: 0.04, vol: 0.18});
+SOUNDS.push({t: 3.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 6.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 11.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 15.5, freq: 1700, dur: 0.12, vol: 0.5}, {t: 17.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 19.5, freq: 900, dur: 0.25, vol: 0.5}, {t: 22.1, freq: 1300, dur: 0.08, vol: 0.4});
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+var FY = 470, R = 56;   // floor line, wheel radius in px
+function frame(t){
+  var rubber = t >= 17, mu = rubber ? 0.8 : 0.3, grip = mu*14.7, need = 5.9, h = '';
+  // robot position and wheel angle
+  var push = rubber ? ease((t - 18.5)/1.0) : 0;                 // starts moving at 18.5 s
+  var travel = rubber ? Math.max(0, (t - 18.5))*90*Math.min(1, (t - 18.5)/1.0) : 0;
+  travel = Math.min(travel, 300);
+  var rx = 300 + travel, spin, slipping = !rubber;
+  if (slipping) spin = t*14; else spin = 3*14 + travel/R;      // rubber: rolling, ω = v / r
+  var jit = slipping ? 3*Math.sin(t*55) : 0;
+  h += txt(55, 55, slipping ? 'hard plastic wheels on tiles' : 'rubber tyres on tiles', 30, '#FACC15');
+  h += txt(1020, 55, '1.5 kg on the drive wheels', 22, '#9FB2D3', 'end', 700);
+  // floor tiles
+  h += '<rect x="40" y="' + FY + '" width="1000" height="22" fill="#3B4D75"/>';
+  for (var i = 0; i < 10; i++) h += '<line x1="' + (60 + i*100) + '" y1="' + FY + '" x2="' + (60 + i*100) + '" y2="' + (FY + 22) + '" stroke="#0B1A3D" stroke-width="3"/>';
+  // slip marks
+  if (slipping) h += '<rect x="' + (rx - 60) + '" y="' + (FY - 3) + '" width="70" height="6" fill="#111827" opacity="' + Math.min(1, t/3) + '"/>';
+  // box
+  var bx = rx + 150 + jit;
+  h += '<rect x="' + bx.toFixed(1) + '" y="' + (FY - 160) + '" width="170" height="160" rx="6" fill="#B45309" stroke="#F97316" stroke-width="4"/>';
+  h += '<text x="' + (bx + 85).toFixed(1) + '" y="' + (FY - 70) + '" font-size="34" font-weight="900" fill="#04091C" text-anchor="middle">2 kg</text>';
+  h += txt(bx + 85, FY - 175, 'needs 5.9 N', 26, '#F97316', 'middle');
+  // robot body
+  var cx = rx + jit, cy = FY - R;
+  h += '<rect x="' + (cx - 110).toFixed(1) + '" y="' + (cy - 110) + '" width="250" height="100" rx="18" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="4"/>';
+  h += '<rect x="' + (cx + 140).toFixed(1) + '" y="' + (cy - 80) + '" width="10" height="70" fill="#9FB2D3"/>';
+  h += '<circle cx="' + (cx - 95).toFixed(1) + '" cy="' + (FY - 14) + '" r="14" fill="#3B4D75"/><line x1="' + (cx - 95).toFixed(1) + '" y1="' + (cy - 12) + '" x2="' + (cx - 95).toFixed(1) + '" y2="' + (FY - 28) + '" stroke="#3B4D75" stroke-width="8"/>';
+  h += txt(cx + 75, cy - 50, 'ROBOT', 28, '#E8F1FF', 'middle');
+  // drive wheel
+  h += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy + '" r="' + R + '" fill="#111827" stroke="' + (rubber ? '#22C55E' : '#E8F1FF') + '" stroke-width="' + (rubber ? 12 : 6) + '"/>';
+  for (var s = 0; s < 4; s++){ var a = spin + s*Math.PI/2; h += '<line x1="' + cx.toFixed(1) + '" y1="' + cy + '" x2="' + (cx + (R - 8)*Math.cos(a)).toFixed(1) + '" y2="' + (cy + (R - 8)*Math.sin(a)).toFixed(1) + '" stroke="#9FB2D3" stroke-width="6"/>'; }
+  h += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy + '" r="10" fill="#FACC15"/>';
+  if (slipping){ for (var q = 0; q < 3; q++){ var ph = (t*2 + q/3) % 1; h += '<circle cx="' + (cx - 40 - ph*90).toFixed(1) + '" cy="' + (FY - 10 - ph*50).toFixed(1) + '" r="' + (8 + ph*14).toFixed(1) + '" fill="#9FB2D3" opacity="' + (0.5*(1 - ph)).toFixed(2) + '"/>'; } }
+  // contact patch highlight (step 1)
+  if (t >= 3 && t < 11){ var pulse = 0.6 + 0.4*Math.sin(t*6); h += '<ellipse cx="' + cx.toFixed(1) + '" cy="' + FY + '" rx="40" ry="14" fill="none" stroke="#FACC15" stroke-width="6" filter="url(#glow)" opacity="' + pulse.toFixed(2) + '"/>'; if (t < 6) h += txt(cx + 60, FY + 70, 'contact patch = traction', 30, '#FACC15', 'middle'); }
+  // force arrows (step 2+)
+  if (t >= 6){
+    var sc = 22, wantL = 8*sc, gripL = Math.min(grip, rubber ? need + 0.0001 : grip)*sc;
+    if (!rubber){
+      h += '<path d="M' + cx.toFixed(1) + ',' + (FY + 40) + ' h' + wantL + '" stroke="#EF4444" stroke-width="10"/><path d="M' + (cx + wantL).toFixed(1) + ',' + (FY + 26) + ' l22,14 l-22,14 z" fill="#EF4444"/>';
+      h += txt(cx + wantL + 30, FY + 52, 'motor wants 8 N', 26, '#EF4444');
+      h += '<path d="M' + cx.toFixed(1) + ',' + (FY + 100) + ' h' + gripL.toFixed(1) + '" stroke="#22C55E" stroke-width="10"/><path d="M' + (cx + gripL).toFixed(1) + ',' + (FY + 86) + ' l22,14 l-22,14 z" fill="#22C55E"/>';
+      h += txt(cx + gripL + 30, FY + 112, 'grip max ' + grip.toFixed(1) + ' N → SLIP', 26, '#22C55E');
+    } else {
+      h += '<path d="M' + cx.toFixed(1) + ',' + (FY + 60) + ' h' + (need*sc).toFixed(1) + '" stroke="#22C55E" stroke-width="10"/><path d="M' + (cx + need*sc).toFixed(1) + ',' + (FY + 46) + ' l22,14 l-22,14 z" fill="#22C55E"/>';
+      h += txt(cx + need*sc + 30, FY + 72, 'uses 5.9 of ' + grip.toFixed(1) + ' N ✓', 26, '#22C55E');
+    }
+  }
+  // grip meter
+  var gx = 930, gy0 = 360, gh = 250, top = 12, gy = function(v){ return gy0 - v/top*gh; };
+  h += '<rect x="' + gx + '" y="' + (gy0 - gh) + '" width="70" height="' + gh + '" rx="8" fill="#061024" stroke="#1A2B52" stroke-width="3"/>';
+  h += '<rect x="' + (gx + 10) + '" y="' + gy(grip).toFixed(1) + '" width="50" height="' + (gy0 - gy(grip)).toFixed(1) + '" rx="5" fill="' + (grip >= need ? '#22C55E' : '#EF4444') + '"/>';
+  h += '<line x1="' + (gx - 8) + '" x2="' + (gx + 82) + '" y1="' + gy(need).toFixed(1) + '" y2="' + gy(need).toFixed(1) + '" stroke="#F97316" stroke-width="5" stroke-dasharray="8 5"/>';
+  h += txt(gx + 35, gy0 - gh - 12, 'grip', 24, '#9FB2D3', 'middle', 800) + txt(gx - 12, gy(grip) + 10, grip.toFixed(1) + ' N', 28, '#E8F1FF', 'end');
+  $('top').innerHTML = h;
+  var m, fill = ease((t - 13)/2), fN = ease((t - 11.3)/1.5);
+  if (t < 3) m = ['wheel turns, robot stays', 'more power = more spinning', 'grip limit, not motor limit', 'look at where the tyre touches the floor'];
+  else if (t < 6) m = ['traction = friction at the contact patch', 'it pushes the robot forward', 'it has a maximum', 'above it, the tyre slides'];
+  else if (t < 11) m = ['motor force at the floor: 8 N', 'floor grip maximum: 4.4 N', '8 > 4.4 → wheel spins', 'extra force only makes heat and noise'];
+  else if (t < 17) m = ['F_max = μ × N', 'N = 1.5 kg × 9.81 = ' + (14.7*fN).toFixed(1) + ' N', 'F = 0.3 × 14.7 = ' + (4.4*fill).toFixed(1) + ' N', fill >= 1 ? 'box: 0.3 × 2 kg × 9.81 = 5.9 N → 4.4 < 5.9 ✗' : 'μ = 0.3: hard plastic on tiles (about)'];
+  else if (t < 22) m = ['F_max = μ × N', 'rubber: μ ≈ 0.8 (clean, dry)', 'F = 0.8 × 14.7 = 11.8 N', '11.8 > 5.9 → it pushes the box ✓'];
+  else m = ['tip: grip, not power', 'more weight on the drive wheels → bigger N', 'softer tyres, clean wheels → bigger μ', 'a stronger motor alone just spins faster'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
