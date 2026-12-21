@@ -14,7 +14,8 @@
    "caption": "Centre of gravity explained ⚙️ Why does the tall box tip over first?\n\nSame 40 cm base, same weight. Tilt both: the tall box tips at 18.4°, the low box holds until 45°.\nRule: a box tips when the line straight down from its centre of gravity (CG) passes the base corner.\nMath: tan θ = (base ÷ 2) ÷ CG height. Tall (CG 60 cm): 20 ÷ 60 → 18.4°. Low (CG 20 cm): 20 ÷ 20 → 45°.\nFix: lower the CG or widen the base. An 80 cm base lifts the tall box to 33.7°.\nLab tip: heavy things on the bottom shelf. Same rule for robots, trucks and forklifts.\n\nEngineering in 15 seconds · Part #53. Follow for part #54 🔁\n👇 What tipped over in your lab or project?\n\n#centreofgravity #mechanicalengineering #engineeringmechanics #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-018-1.html",
    "video": "videos/day-018-1.mp4",
-   "due_at_berlin": "2026-12-23T03:30:00+01:00"
+   "due_at_berlin": "2026-12-23T03:30:00+01:00",
+   "buffer_post_id": "6b2992c3de49ca2bc5f414d4"
   },
   {
    "slot": "13:00",
@@ -27,7 +28,8 @@
    "caption": "Robot wheel traction explained 🤖 Wheels spin, robot stuck. Why?\n\nThe motor is not weak. The floor can't give the wheel more grip.\nTraction = the biggest push the floor can give your wheel at the contact patch.\nMath: F = μ × N. 1.5 kg on the drive wheels → N = 14.7 N. Hard plastic on tiles (μ ≈ 0.3): 0.3 × 14.7 = 4.4 N. The 2 kg box needs 0.3 × 19.6 = 5.9 N → the wheels just spin.\nReal example: rubber tyres (μ ≈ 0.8): 0.8 × 14.7 = 11.8 N → it pushes. Sumo robots use soft tyres for this.\nProject tip: add grip or weight on the drive wheels. A stronger motor alone only spins faster.\n\nEngineering explained · Part #54. Follow for part #55 🔁\n👇 What did your robot fail to push or climb?\n\n#robotics #robot #traction #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-018-2.html",
    "video": "videos/day-018-2.mp4",
-   "due_at_berlin": "2026-12-23T08:30:00+01:00"
+   "due_at_berlin": "2026-12-23T08:30:00+01:00",
+   "buffer_post_id": "6b2992c4715798936f7875ce"
   },
   {
    "slot": "18:00",
@@ -40,7 +42,8 @@
    "caption": "Non-max suppression explained 🧠 Why does AI draw 3 boxes on 1 face?\n\nThe detector fires many times around one face. NMS keeps the best box and deletes boxes that overlap it a lot.\nMath: IoU = overlap ÷ union. A vs B: 28,800 ÷ 51,200 = 0.56 → above 0.5, B is deleted. C: 0.57 → deleted. D: 0.00 → kept, it is another face.\nResult: 2 faces → 2 boxes.\nProject tip: threshold too low (0.2) merges two people standing close. Too high (0.9) leaves duplicates.\nViva line: NMS removes duplicate boxes, IoU measures overlap.\n\nEngineering in 15 seconds · Part #55. Follow for part #56 🔁\n👇 Where would you use face detection in a project?\n\n#machinelearning #computervision #objectdetection #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-018-3.html",
    "video": "videos/day-018-3.mp4",
-   "due_at_berlin": "2026-12-23T13:30:00+01:00"
+   "due_at_berlin": "2026-12-23T13:30:00+01:00",
+   "buffer_post_id": "6b2992c4715798936f7875d1"
   },
   {
    "slot": "21:00",
@@ -53,7 +56,8 @@
    "caption": "Arduino common ground explained ⚡ Why does your sensor read junk values?\n\nSame sensor, same code. One reads a steady 409, the other jumps around. The missing wire is GND.\nEvery voltage is measured between two points. The Arduino reads pin minus ITS GND. Without the GND wire, the sensor's 0 V floats.\nMath: joined: 2.00 − 0 = 2.00 V → 2.00 ÷ 5 × 1023 = 409. Not joined: 2.00 − ? = anything from 0 to 1023.\nReal example: servo on a 6 V battery pack, signal from pin 9, no GND link → it twitches at random.\nFix you can copy: join all grounds (battery −, sensor GND, Arduino GND). Every signal wire needs a GND next to it.\n\nEngineering explained · Part #56. Follow for part #57 🔁\n👇 Which sensor gave you junk values?\n\n#arduino #electronics #grounding #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-018-4.html",
    "video": "videos/day-018-4.mp4",
-   "due_at_berlin": "2026-12-23T16:30:00+01:00"
+   "due_at_berlin": "2026-12-23T16:30:00+01:00",
+   "buffer_post_id": "6b2992c4de49ca2bc5f414da"
   }
  ]
 }
