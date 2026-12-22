@@ -1,0 +1,123 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 27;
+HOOK = "Why does your arm|[shake when it stops?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "It stops in 0.05\u00a0s. The load at the tip keeps going, so the arm bends and wobbles"},
+  {from: 3, to: 8, label: "1 · What it is", text: "INERTIA: the 0.5\u00a0kg load at the tip wants to keep moving at 1\u00a0m/s"},
+  {from: 8, to: 13, label: "2 · How it works", text: "To stop the load, the arm must pull it back. The arm bends like a spring, then wobbles"},
+  {from: 13, to: 18, label: "3 · The math", text: "a = 1 ÷ 0.05 = 20\u00a0m/s². F = m × a = 0.5 × 20 = 10\u00a0N: 2× the load's weight"},
+  {from: 18, to: 23, label: "4 · Real example", text: "Factory arms slow down over 0.5\u00a0s: a = 2\u00a0m/s², F = 1\u00a0N. 10× less force, almost no wobble"},
+  {from: 23, to: 27, label: "5 · Tip", text: "Always ramp the speed down before a stop. What broke in your last project? 👇"}
+];
+var SEGS = [{t0: 0, a0: -45, a1: 45, r: 0}, {t0: 3.3, a0: 45, a1: -45, r: 0}, {t0: 8.3, a0: -45, a1: 45, r: 0},
+            {t0: 13.3, a0: 45, a1: -45, r: 0}, {t0: 18.3, a0: -45, a1: 45, r: 0.5}, {t0: 23.3, a0: 45, a1: -45, r: 0.5}];
+var MOVE = Math.PI/2*0.5/1.0;   // 90° arc at 0.5 m radius = 0.785 m, at 1 m/s
+SOUNDS = [];
+SEGS.forEach(function(s){ var D = MOVE + s.r; if (!s.r) SOUNDS.push({t: s.t0 + D, freq: 160, dur: 0.35, vol: 0.9}); });
+[3, 8, 13, 18, 23].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+SOUNDS.push({t: 16.0, freq: 1700, dur: 0.12, vol: 0.5});
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+var BX = 260, BY = 340, L = 300;   // base, arm length in px (= 0.5 m)
+function segState(t){
+  var cur = SEGS[0], i;
+  for (i = 0; i < SEGS.length; i++) if (t >= SEGS[i].t0) cur = SEGS[i];
+  var D = MOVE + cur.r, tau = t - cur.t0, frac, v;
+  if (tau >= D){ frac = 1; v = 0; }
+  else if (!cur.r){ frac = tau/D; v = 1; }
+  else {
+    var r = cur.r, d;
+    if (tau < r){ d = tau*tau/(2*r); v = tau/r; }
+    else if (tau < D - r){ d = r/2 + (tau - r); v = 1; }
+    else { d = MOVE - (D - tau)*(D - tau)/(2*r); v = (D - tau)/r; }
+    frac = d/MOVE;
+  }
+  var dir = cur.a1 > cur.a0 ? 1 : -1, dt = tau - D;
+  var shake = dt > 0 ? (cur.r ? 3 : 34)*Math.exp(-2.0*dt)*Math.sin(2*Math.PI*4.5*dt)*dir : 0;
+  return {phi: cur.a0 + (cur.a1 - cur.a0)*frac, v: v, dir: dir, shake: shake, stopped: tau >= D, since: dt, seg: cur, D: D, tau: tau};
+}
+function frame(t){
+  var s = segState(t), h = '';
+  var ramp = s.seg.r > 0;
+  h += txt(55, 55, 'robot arm, top view', 30, '#FACC15');
+  h += txt(55, 92, '0.5 kg load · 0.5 m arm · 1 m/s', 22, '#9FB2D3', 'start', 700);
+  // sweep arc guide
+  var a0 = -45*Math.PI/180, a1 = 45*Math.PI/180;
+  h += '<path d="M' + (BX + L*Math.cos(a0)).toFixed(1) + ',' + (BY + L*Math.sin(a0)).toFixed(1) + ' A' + L + ',' + L + ' 0 0 1 ' + (BX + L*Math.cos(a1)).toFixed(1) + ',' + (BY + L*Math.sin(a1)).toFixed(1) + '" stroke="#1A2B52" stroke-width="4" stroke-dasharray="10 8" fill="none"/>';
+  // arm with bend
+  var p = s.phi*Math.PI/180, c = Math.cos(p), sn = Math.sin(p), nx = -sn, ny = c;
+  var tx = BX + L*c + nx*s.shake, ty = BY + L*sn + ny*s.shake;
+  var mx = BX + 0.55*L*c + nx*s.shake*0.35, my = BY + 0.55*L*sn + ny*s.shake*0.35;
+  var bent = Math.abs(s.shake) > 6;
+  h += '<path d="M' + BX + ',' + BY + ' Q' + mx.toFixed(1) + ',' + my.toFixed(1) + ' ' + tx.toFixed(1) + ',' + ty.toFixed(1) + '" stroke="' + (bent ? '#EF4444' : '#1EB4FF') + '" stroke-width="26" stroke-linecap="round" fill="none"/>';
+  h += '<circle cx="' + BX + '" cy="' + BY + '" r="44" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="5"/><circle cx="' + BX + '" cy="' + BY + '" r="12" fill="#FACC15"/>';
+  h += txt(BX - 60, BY + 85, 'motor', 24, '#9FB2D3', 'middle', 700);
+  // load at tip
+  var highlight = t >= 3 && t < 8;
+  if (highlight) h += '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="52" fill="none" stroke="#FACC15" stroke-width="7" filter="url(#glow)" opacity="' + (0.6 + 0.4*Math.sin(t*6)).toFixed(2) + '"/>';
+  h += '<g transform="translate(' + tx.toFixed(1) + ',' + ty.toFixed(1) + ') rotate(' + s.phi.toFixed(1) + ')"><rect x="-6" y="-30" width="56" height="60" rx="8" fill="#F97316" stroke="#E8F1FF" stroke-width="3"/><text x="22" y="9" font-size="20" font-weight="900" fill="#04091C" text-anchor="middle">0.5kg</text></g>';
+  // velocity arrow while moving
+  var ax = nx*s.dir, ay = ny*s.dir;
+  if (!s.stopped && s.v > 0.05){
+    var len = 110*s.v;
+    h += '<line x1="' + tx.toFixed(1) + '" y1="' + ty.toFixed(1) + '" x2="' + (tx + ax*len).toFixed(1) + '" y2="' + (ty + ay*len).toFixed(1) + '" stroke="#22C55E" stroke-width="9"/>';
+    h += '<circle cx="' + (tx + ax*len).toFixed(1) + '" cy="' + (ty + ay*len).toFixed(1) + '" r="10" fill="#22C55E"/>';
+    h += txt(tx + ax*(len + 30), ty + ay*(len + 30) + 8, s.v.toFixed(1) + ' m/s', 26, '#22C55E', 'middle');
+  }
+  // inertia: "wants to keep going" ghost arrow after a hard stop
+  if (s.stopped && !ramp && s.since < 1.4 && t >= 3 && t < 8){
+    var gl = 120;
+    h += '<line x1="' + tx.toFixed(1) + '" y1="' + ty.toFixed(1) + '" x2="' + (tx + ax*gl).toFixed(1) + '" y2="' + (ty + ay*gl).toFixed(1) + '" stroke="#FACC15" stroke-width="7" stroke-dasharray="12 8"/>';
+    h += txt(tx + ax*(gl + 20), Math.max(140, ty + ay*(gl + 20) + 40), 'wants to keep going', 26, '#FACC15', 'middle');
+  }
+  // force arrow: arm pulls the load back
+  if (s.stopped && s.since < 1.6 && t >= 8){
+    var fl = ramp ? 14 : 140;
+    h += '<line x1="' + tx.toFixed(1) + '" y1="' + ty.toFixed(1) + '" x2="' + (tx - ax*fl).toFixed(1) + '" y2="' + (ty - ay*fl).toFixed(1) + '" stroke="#EF4444" stroke-width="9"/>';
+    h += txt(tx - ax*(fl + 40), ty - ay*(fl + 40) + 8, ramp ? '1 N' : 'arm pulls 10 N', 26, ramp ? '#22C55E' : '#EF4444', 'middle');
+  }
+  if (bent) h += txt(830, 585, 'bend drawn exaggerated', 20, '#EF4444', 'middle', 700);
+  // right panel: speed graph of the current move
+  var gx = 660, gy = 120, gw = 340, gh = 150;
+  h += '<rect x="' + (gx - 15) + '" y="' + (gy - 45) + '" width="' + (gw + 30) + '" height="' + (gh + 85) + '" rx="14" fill="#061024" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(gx, gy - 12, 'tip speed vs time', 22, '#9FB2D3', 'start', 800);
+  var D = s.D, T = D + 0.4, px = function(tt){ return gx + tt/T*gw; }, py = function(v){ return gy + gh - v*(gh - 20); };
+  var d = 'M' + px(0) + ',' + py(0), k;
+  for (k = 0; k <= 60; k++){
+    var tt = k/60*T, v;
+    if (tt >= D) v = 0; else if (!ramp) v = (tt < 0.02 ? tt/0.02 : (tt > D - 0.05 ? (D - tt)/0.05 : 1)); else v = Math.min(1, tt/0.5, (D - tt)/0.5);
+    d += ' L' + px(tt).toFixed(1) + ',' + py(Math.max(0, v)).toFixed(1);
+  }
+  h += '<path d="' + d + '" stroke="' + (ramp ? '#22C55E' : '#1EB4FF') + '" stroke-width="5" fill="none"/>';
+  var cur = Math.min(s.tau, T);
+  h += '<line x1="' + px(cur).toFixed(1) + '" x2="' + px(cur).toFixed(1) + '" y1="' + gy + '" y2="' + (gy + gh) + '" stroke="#FACC15" stroke-width="3"/>';
+  h += txt(gx + gw, gy + gh + 30, ramp ? 'slow down over 0.5 s' : 'stop in 0.05 s', 22, ramp ? '#22C55E' : '#EF4444', 'end', 800);
+  // force readout
+  h += txt(830, 390, 'force on the arm', 24, '#9FB2D3', 'middle', 700);
+  var peak = s.stopped || (ramp && s.tau > s.D - 0.5);
+  h += txt(830, 470, peak ? (ramp ? '1 N' : '10 N') : '0 N', 78, peak ? (ramp ? '#22C55E' : '#EF4444') : '#E8F1FF', 'middle');
+  h += txt(830, 515, peak ? (ramp ? 'gentle stop ✓' : '2× the load\'s weight ✗') : 'cruising at 1 m/s', 24, peak ? (ramp ? '#22C55E' : '#EF4444') : '#9FB2D3', 'middle', 800);
+  $('top').innerHTML = h;
+  var m, fa = ease((t - 13.3)/1.0), fF = ease((t - 14.4)/1.0);
+  if (t < 3) m = ['load moves at 1 m/s', 'motor stops it in 0.05 s', 'arm wobbles after the stop', 'the motor is fine: physics is the problem'];
+  else if (t < 8) m = ['inertia = a mass resists a change in speed', 'moving load → it keeps moving', 'only the arm can stop it', 'the load sits at the far end of the arm'];
+  else if (t < 13) m = ['stop → arm pulls the load back', 'force bends the arm a little', 'arm springs back → wobble', 'same for a ruler you flick'];
+  else if (t < 18) m = ['a = Δv ÷ Δt', 'a = 1 ÷ 0.05 = ' + (20*fa).toFixed(0) + ' m/s²', 'F = 0.5 × 20 = ' + (10*fF).toFixed(0) + ' N', fF >= 1 ? 'load weight: 0.5 × 9.81 = 4.9 N → 2×' : 'F = m × a'];
+  else if (t < 23) m = ['ramp the speed down: Δt = 0.5 s', 'a = 1 ÷ 0.5 = 2 m/s²', 'F = 0.5 × 2 = 1 N', '10× gentler than a hard stop'];
+  else m = ['tip: always limit acceleration', 'steppers: AccelStepper setAcceleration()', 'servos: move in small steps', '3D printers do the same (less ringing)'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

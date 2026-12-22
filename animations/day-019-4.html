@@ -1,0 +1,105 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Double the shaft:|[2× or 8× stronger?]";
+CAPTIONS = [
+  {from: 0, to: 3.3, text: "Same steel. Double the diameter → it carries 8× the torque, not 2×"},
+  {from: 3.3, to: 7, text: "T = τ × π × d³ ÷ 16. 10\u00a0mm: 7.9\u00a0N·m. 20\u00a0mm: 62.8\u00a0N·m. 2 × 2 × 2 = 8"},
+  {from: 7, to: 10, text: "Same torque: the thick shaft twists 16× less (2.9° vs 0.18°)"},
+  {from: 10, to: 13, text: "Tip: 20 → 25\u00a0mm nearly doubles torque (1.25³ = 1.95). What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 0.75, freq: 120, dur: 0.5, vol: 0.9}, {t: 0.8, freq: 2400, dur: 0.05, vol: 0.5}, {t: 2.9, freq: 1500, dur: 0.15, vol: 0.5},
+          {t: 3.4, freq: 1300, dur: 0.08, vol: 0.4}, {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 10.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 11.6, freq: 1700, dur: 0.12, vol: 0.5}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function cap(d){ return 40e6*Math.PI*Math.pow(d/1000, 3)/16; }   // allowable torque, τ = 40 MPa
+var X0 = 110, X1 = 620;
+function torque(t){
+  if (t < 3.3) return 62.8*ease((t - 0.05)/2.85);
+  if (t < 7) return 0;
+  if (t < 10) return 7.85*ease((t - 7.1)/0.8);
+  return 122.7*ease((t - 10.3)/1.3);
+}
+// draw one shaft (side view) with helix stripes showing twist
+function shaft(y, d, T, broken, spin, label, limitLabel){
+  var hh = d*2.4, h = '', lim = cap(d), u = T/lim, ok = u <= 1.0001 && !broken;
+  var col = broken ? '#7F1D1D' : (ok ? '#1E3A8A' : '#B91C1C'), edge = broken ? '#EF4444' : (ok ? '#1EB4FF' : '#EF4444');
+  var gap = broken ? 30 : 0, mid = (X0 + X1)/2;
+  if (!broken) h += '<rect x="' + X0 + '" y="' + (y - hh/2) + '" width="' + (X1 - X0) + '" height="' + hh + '" rx="6" fill="' + col + '" stroke="' + edge + '" stroke-width="4"/>';
+  else { h += '<rect x="' + X0 + '" y="' + (y - hh/2) + '" width="' + (mid - X0 - gap/2) + '" height="' + hh + '" fill="' + col + '" stroke="' + edge + '" stroke-width="4"/>';
+         h += '<rect x="' + (mid + gap/2) + '" y="' + (y - hh/2) + '" width="' + (X1 - mid - gap/2) + '" height="' + hh + '" fill="' + col + '" stroke="' + edge + '" stroke-width="4"/>';
+         h += '<path d="M' + (mid - gap/2) + ',' + (y - hh/2) + ' l8,' + (hh/3) + ' l-8,' + (hh/3) + ' l8,' + (hh/3) + ' M' + (mid + gap/2) + ',' + (y - hh/2) + ' l-8,' + (hh/3) + ' l8,' + (hh/3) + ' l-8,' + (hh/3) + '" stroke="#FACC15" stroke-width="3" fill="none"/>'; }
+  // stripes: originally vertical, slanted by surface shear (exaggerated)
+  var skew = broken ? 0 : Math.min(1.4, u)*0.9*hh;
+  for (var k = 0; k < 9; k++){
+    var sx = X0 + 30 + k*58 + (broken ? ((spin*40 + k*58) % 58) - 29 : 0);
+    if (broken && Math.abs(sx - mid) < gap/2 + 6) continue;
+    h += '<line x1="' + sx.toFixed(1) + '" y1="' + (y - hh/2 + 3) + '" x2="' + (sx + skew).toFixed(1) + '" y2="' + (y + hh/2 - 3) + '" stroke="#E8F1FF" stroke-width="3" opacity="0.8"/>';
+  }
+  // wall clamp
+  h += '<rect x="' + (X0 - 40) + '" y="' + (y - 70) + '" width="40" height="140" fill="#3B4D75"/>';
+  for (var q = 0; q < 6; q++) h += '<line x1="' + (X0 - 40) + '" y1="' + (y - 60 + q*24) + '" x2="' + (X0 - 60) + '" y2="' + (y - 44 + q*24) + '" stroke="#3B4D75" stroke-width="4"/>';
+  // torque arrow at free end
+  if (T > 0.1){
+    var r = hh/2 + 22;
+    h += '<path d="M' + (X1 + 12) + ',' + (y - r) + ' A' + (r*0.45) + ',' + r + ' 0 0 1 ' + (X1 + 12) + ',' + (y + r) + '" stroke="#FACC15" stroke-width="6" fill="none"/>';
+    h += '<path d="M' + (X1 + 12) + ',' + (y + r) + ' l14,-4 l-10,-12 z" fill="#FACC15"/>';
+  }
+  h += txt(X0 + 10, y - hh/2 - 16, label, 26, '#E8F1FF', 'start', 900);
+  h += txt(X1 - 5, y - hh/2 - 16, limitLabel, 24, broken ? '#EF4444' : (ok ? '#22C55E' : '#EF4444'), 'end', 800);
+  return h;
+}
+function frame(t){
+  var T = torque(t), h = '', ph = t < 3.3 ? 'same torque on both, rising' : (t < 7 ? 'safe torque, design stress τ = 40 MPa' : (t < 10 ? 'same torque: 7.9 N·m' : 'upgrade: 20 → 25 mm'));
+  h += txt(55, 55, ph, 30, '#FACC15');
+  h += txt(1020, 55, 'steel shafts', 22, '#9FB2D3', 'end', 700);
+  var thinBroken = false;
+  var dBig = t >= 10 ? 20 + 5*ease((t - 10)/0.3) : 20;
+  // torque readout
+  h += txt(780, 140, t < 3.3 || t >= 10 ? 'torque' : '', 24, '#9FB2D3', 'middle', 800);
+  if (t < 3.3 || t >= 10) h += txt(780, 200, T.toFixed(1) + ' N·m', 52, '#FACC15', 'middle');
+  // thin shaft
+  var thinLabel = t < 3.3 ? (T > 7.86 ? 'over safe limit ✗' : 'safe max 7.9 N·m') : (t < 10 ? 'safe max 7.9 N·m' : '');
+  if (t < 10) h += shaft(200, 10, t < 3.3 ? T : (t < 7 ? 0 : T), thinBroken, t, 'd = 10 mm', thinLabel);
+  var bigLim = cap(dBig);
+  h += shaft(t < 10 ? 420 : 330, dBig, t < 7 && t >= 3.3 ? 0 : T, false, t, 'd = ' + dBig.toFixed(0) + ' mm', 'safe max ' + bigLim.toFixed(1) + ' N·m' + (T >= bigLim - 0.05 ? ' ✓' : ''));
+  // end-view circles
+  var ex = 920;
+  if (t < 7){
+    h += '<circle cx="' + ex + '" cy="300" r="24" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="4"/>' + txt(ex, 252, '10 mm', 22, '#9FB2D3', 'middle', 800);
+    h += '<circle cx="' + ex + '" cy="440" r="48" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="4"/>' + txt(ex, 520, '20 mm', 22, '#9FB2D3', 'middle', 800);
+  }
+  // answer badge
+  if (t >= 2.6 && t < 7){ var a = ease((t - 2.6)/0.3); h += '<g opacity="' + a + '"><rect x="305" y="495" width="190" height="115" rx="18" fill="#FACC15"/>' + txt(400, 565, '8×', 70, '#04091C', 'middle').replace('stroke="#0B1A3D"', 'stroke="#FACC15"') + txt(400, 598, 'safe torque', 22, '#04091C', 'middle', 800).replace('stroke="#0B1A3D"', 'stroke="#FACC15"') + '</g>'; }
+  // twist dials for phase 3
+  if (t >= 7 && t < 10){
+    var f = ease((t - 7.1)/0.8);
+    [[200, 2.86, '2.9°'], [420, 0.18, '0.18°']].forEach(function(p){
+      var ang = p[1]*f*5*Math.PI/180, cx = 700, cy = p[0], r = 46;
+      h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#061024" stroke="#1A2B52" stroke-width="3"/>';
+      h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - r + 6) + '" stroke="#6B7280" stroke-width="3" stroke-dasharray="5 4"/>';
+      h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + (r - 6)*Math.sin(ang)).toFixed(1) + '" y2="' + (cy - (r - 6)*Math.cos(ang)).toFixed(1) + '" stroke="#FACC15" stroke-width="6"/>';
+      h += txt(cx + 70, cy + 12, 'twist ' + (p[1]*f).toFixed(p[1] < 1 ? 2 : 1) + '°', 28, '#FACC15', 'start', 900);
+    });
+    h += txt(700, 560, '0.5 m long · dials drawn 5× bigger', 20, '#9FB2D3', 'middle', 700);
+  }
+  $('top').innerHTML = h;
+  var m, g = ease((t - 3.5)/1.6);
+  if (t < 3.3) m = ['torque rises on both shafts', '10 mm: limit at 7.9 N·m', T > 7.86 ? 'thin one overloaded, thick one OK' : 'T = ' + T.toFixed(1) + ' N·m', '2× the diameter, 4× the area'];
+  else if (t < 7) m = ['T = τ × π × d³ ÷ 16', '10 mm: 40 MPa × π × 0.01³ ÷ 16 = ' + (7.85*g).toFixed(1), '20 mm: ' + (62.8*g).toFixed(1) + ' N·m → 8×', 'd³: 2 × 2 × 2 = 8'];
+  else if (t < 10) m = ['twist θ = T × L ÷ (G × J), J ∝ d⁴', '10 mm: 2.9°   20 mm: 0.18°', '2⁴ = 16× stiffer', 'stiffness matters for gears and encoders'];
+  else m = ['tip: small size step, big gain', '25 mm: T = ' + (122.7*ease((t - 10.3)/1.3)).toFixed(1) + ' N·m', '1.25³ = 1.95 → about 2×', 'grow the diameter before the material'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

@@ -1,0 +1,97 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does your Arduino|[get hot on 12 V?]";
+CAPTIONS = [
+  {from: 0, to: 3.3, text: "12\u00a0V in, 5\u00a0V out: the regulator burns the extra 7\u00a0V as heat"},
+  {from: 3.3, to: 7, text: "P = (12 − 5) × 0.2\u00a0A = 1.4\u00a0W. On 7\u00a0V it is only 0.4\u00a0W"},
+  {from: 7, to: 10, text: "3.5× more heat in a tiny chip: too hot to touch, it can shut down"},
+  {from: 10, to: 13, text: "Fix: use 7–9\u00a0V or a buck converter (0.11\u00a0W lost). What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 1.0, freq: 900, dur: 0.06, vol: 0.4}, {t: 2.0, freq: 900, dur: 0.06, vol: 0.4}, {t: 2.6, freq: 220, dur: 0.5, vol: 0.7},
+          {t: 3.4, freq: 1300, dur: 0.08, vol: 0.4}, {t: 5.4, freq: 900, dur: 0.06, vol: 0.4}, {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 8.2, freq: 160, dur: 0.6, vol: 0.8}, {t: 10.2, freq: 1700, dur: 0.15, vol: 0.5}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+var I = 0.2;
+function vin(t){
+  if (t < 2.4) return 7 + 5*ease((t - 0.2)/2.2);       // dial 7 → 12 V
+  if (t < 4.8) return 12;
+  if (t < 5.6) return 12 - 5*ease((t - 4.8)/0.8);      // compare with 7 V
+  if (t < 6.6) return 7;
+  if (t < 7.2) return 7 + 5*ease((t - 6.6)/0.6);
+  return 12;
+}
+function lerpC(a, b, u){ var pa = [parseInt(a.substr(1,2),16), parseInt(a.substr(3,2),16), parseInt(a.substr(5,2),16)], pb = [parseInt(b.substr(1,2),16), parseInt(b.substr(3,2),16), parseInt(b.substr(5,2),16)]; return 'rgb(' + pa.map(function(v, k){ return Math.round(v + (pb[k] - v)*u); }).join(',') + ')'; }
+function frame(t){
+  var V = vin(t), buck = t >= 10, P = buck ? 0.11 : (V - 5)*I, heat = Math.min(1, P/1.4), h = '';
+  h += txt(55, 55, buck ? 'buck converter: switches, does not burn' : 'Arduino 5 V regulator', 30, '#FACC15');
+  h += txt(1020, 55, 'load: 200 mA (board + sensors)', 22, '#9FB2D3', 'end', 700);
+  // battery / adapter
+  h += '<rect x="70" y="200" width="150" height="240" rx="16" fill="#13254D" stroke="#1EB4FF" stroke-width="4"/>';
+  h += '<rect x="115" y="180" width="60" height="24" rx="4" fill="#1EB4FF"/>';
+  h += txt(145, 310, V.toFixed(1) + ' V', 40, '#E8F1FF', 'middle');
+  h += txt(145, 350, 'adapter', 22, '#9FB2D3', 'middle', 700);
+  // wires
+  h += '<path d="M220,260 H380" stroke="#EF4444" stroke-width="8"/><path d="M220,400 H900" stroke="#6B7280" stroke-width="8"/>';
+  h += '<path d="M620,260 H760" stroke="#1EB4FF" stroke-width="8"/>';
+  // current dots
+  for (var k = 0; k < 6; k++){ var ph = ((t*0.8 + k/6) % 1); h += '<circle cx="' + (220 + ph*160).toFixed(1) + '" cy="260" r="7" fill="#FACC15"/><circle cx="' + (620 + ph*140).toFixed(1) + '" cy="260" r="7" fill="#FACC15"/>'; }
+  h += txt(300, 240, '0.2 A', 24, '#FACC15', 'middle', 800) + txt(690, 240, '0.2 A', 24, '#FACC15', 'middle', 800);
+  // regulator / buck
+  var cx = 500, cy = 300;
+  if (!buck){
+    var col = lerpC('#1F2937', '#B91C1C', heat);
+    if (heat > 0.3) h += '<rect x="' + (cx - 120) + '" y="' + (cy - 100) + '" width="240" height="200" rx="20" fill="#EF4444" opacity="' + (0.35*heat).toFixed(2) + '" filter="url(#glow)"/>';
+    h += '<rect x="' + (cx - 110) + '" y="' + (cy - 90) + '" width="220" height="150" rx="12" fill="' + col + '" stroke="#E8F1FF" stroke-width="4"/>';
+    h += txt(cx, cy - 25, 'LINEAR', 30, '#E8F1FF', 'middle') + txt(cx, cy + 15, 'REGULATOR', 30, '#E8F1FF', 'middle');
+    ['IN', 'GND', 'OUT'].forEach(function(n, j){ var px = cx - 70 + j*70; h += '<rect x="' + (px - 10) + '" y="' + (cy + 60) + '" width="20" height="40" fill="#9FB2D3"/>'; h += txt(px, cy + 128, n, 20, '#9FB2D3', 'middle', 800); });
+    // heat waves
+    var nw = Math.round(1 + heat*5);
+    for (var w = 0; w < nw; w++){
+      var x0 = cx - 75 + w*30, ph2 = (t*1.3 + w*0.17) % 1, yy = cy - 105 - ph2*90;
+      h += '<path d="M' + x0 + ',' + yy.toFixed(1) + ' q10,-12 0,-24 q-10,-12 0,-24" stroke="#F97316" stroke-width="5" fill="none" opacity="' + (1 - ph2).toFixed(2) + '"/>';
+    }
+  } else {
+    h += '<rect x="' + (cx - 110) + '" y="' + (cy - 90) + '" width="220" height="150" rx="12" fill="#14532D" stroke="#22C55E" stroke-width="5"/>';
+    h += '<circle cx="' + (cx - 45) + '" cy="' + (cy - 15) + '" r="32" fill="#111827" stroke="#9FB2D3" stroke-width="4"/>';
+    h += txt(cx + 40, cy - 25, 'BUCK', 30, '#E8F1FF', 'middle') + txt(cx + 40, cy + 15, '≈ 90%', 26, '#22C55E', 'middle');
+  }
+  // voltage split bar: what is used vs burned
+  var bx = 330, by = 470, bw = 340, sc = bw/12;
+  h += txt(bx, by - 12, buck ? 'input power used' : 'where the ' + V.toFixed(1) + ' V goes', 22, '#9FB2D3', 'start', 800);
+  if (!buck){
+    h += '<rect x="' + bx + '" y="' + by + '" width="' + (5*sc).toFixed(1) + '" height="40" fill="#1EB4FF"/>';
+    h += '<rect x="' + (bx + 5*sc).toFixed(1) + '" y="' + by + '" width="' + ((V - 5)*sc).toFixed(1) + '" height="40" fill="#F97316"/>';
+    h += txt(bx + 5*sc - 6, by + 70, '5 V used', 22, '#1EB4FF', 'end', 800) + txt(bx + 5*sc + 6, by + 70, (V - 5).toFixed(1) + ' V → heat', 22, '#F97316', 'start', 800);
+  } else {
+    h += '<rect x="' + bx + '" y="' + by + '" width="' + (bw*0.9).toFixed(1) + '" height="40" fill="#1EB4FF"/><rect x="' + (bx + bw*0.9).toFixed(1) + '" y="' + by + '" width="' + (bw*0.1).toFixed(1) + '" height="40" fill="#F97316"/>';
+    h += txt(bx + bw*0.45, by + 70, '1 W to the board', 22, '#1EB4FF', 'middle', 800) + txt(bx + bw*0.95, by + 70, '0.11 W', 22, '#F97316', 'middle', 800);
+  }
+  // Arduino board
+  h += '<rect x="760" y="190" width="200" height="160" rx="12" fill="#0E7490" stroke="#E8F1FF" stroke-width="4"/>';
+  h += txt(860, 255, 'ARDUINO', 26, '#E8F1FF', 'middle') + txt(860, 295, '5.0 V ✓', 26, '#22C55E', 'middle');
+  // power meter
+  h += txt(860, 455, 'heat in the chip', 22, '#9FB2D3', 'middle', 800);
+  h += txt(860, 520, P.toFixed(2) + ' W', 58, buck ? '#22C55E' : (P > 1 ? '#EF4444' : '#FACC15'), 'middle');
+  h += txt(860, 560, buck ? 'cool ✓' : (P > 1 ? 'too hot to touch ✗' : 'warm, OK'), 24, buck ? '#22C55E' : (P > 1 ? '#EF4444' : '#FACC15'), 'middle', 800);
+  $('top').innerHTML = h;
+  var m;
+  if (t < 3.3) m = ['linear regulator: 5 V out, always', 'extra volts × current = heat', 'P = (' + V.toFixed(1) + ' − 5) × 0.2 = ' + P.toFixed(2) + ' W', 'more input voltage → more heat'];
+  else if (t < 7) m = ['P = (Vin − 5 V) × I', '12 V: 7 × 0.2 = 1.4 W', '7 V: 2 × 0.2 = 0.4 W', 'same board, same current'];
+  else if (t < 10) m = ['1.4 ÷ 0.4 = 3.5× more heat', 'all of it in a chip smaller than a coin', 'too hot → thermal shutdown → resets', 'more current → even more heat'];
+  else m = ['fix 1: feed 7–9 V into the barrel jack', 'fix 2: buck converter, about 90% efficient', '1 W ÷ 0.9 = 1.11 W in → 0.11 W lost', 'motors and servos: own supply, common GND'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
