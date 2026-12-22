@@ -1,5 +1,45 @@
 # Learnings from performance (updated weekly)
 
+## Week of Dec 16–22, 2026 (review run Dec 22)
+Data: Buffer metrics snapshot of Dec 22, 07:30 UTC. Raw numbers: reviews/2026-12-22-metrics.json.
+27 reels sent (#25–#51); 25 have metrics. #50 and #51 (Dec 22 13:00/18:00) were sent after the snapshot, #52 was not sent yet.
+Dec 21 reels were 16–29 h old and #49 only 5 h old, so they can still grow. Dec 17–20 overlaps last review (now with more mature numbers). Buffer gives no follows data.
+
+**Key numbers**
+- Total reach 17,473, views 20,718. Average reach **699** per reel (last review 622), median **643** (492). Average watch 7.1 s (39% of the reel).
+- Likes 139, comments **0**, shares 11, saves 76 (3.0 per reel).
+- Still hit or miss: 11 of 25 reached 900+ (average 1,195, 8.7 s watch); the other 14 averaged 309 (5.8 s). Watch time and reach: correlation 0.69.
+- Top reach: "Why do robot arms miss the target?" #41 1,456 · "Servo moves, Arduino resets. Why?" #49 1,260 (in 5 h, 7 saves) ·
+  "One target point: why two answers?" #48 1,232 (explainer, 10.1 s watch). Best watch again "You pressed once. Why did it count four?" #43: 13.5 s on 14.2 s.
+- Most saves: "Why did your multimeter fuse blow?" #33 13 · "Why do factory arms have 6 joints?" #32 8 · #49 7.
+- **Short vs explainer** (Dec 17–22, both styles every day):
+
+| Style | Reels | Avg reach | Median reach | 900+ reels | Avg watch | Watch share | Saves per reel | Saves per 1,000 reach | Shares per reel |
+|---|---|---|---|---|---|---|---|---|---|
+| Short | 11 | 883 | 1,129 | 7 | 7.5 s | 53% | 3.4 | 3.8 | 0.45 |
+| Explainer | 10 | 572 | 484 | 3 | 7.3 s | 25% | 2.7 | 4.7 | 0.6 |
+
+  New reels only (Dec 21–22): short 1,187 reach / 5.0 saves (3 reels) vs explainer 901 / 3.5 (2). **Short wins reach and saves per reel for the 2nd review in a row → PLAN.md changed to 3 short + 1 explainer.**
+  By pillar, explainers only work in Robotics: 3 of 3 hits (1,090–1,232, 5.7 saves each). Electronics explainers 136–570, AI 99–397, Mechanical 128–746.
+  So from Dec 24 the daily explainer is the Robotics reel; the other 3 pillars are shorts.
+- Pillars, average reach / saves per reel: Robotics 1,086 / 3.7 · Electronics 720 / 4.6 (most saves per 1,000 reach: 6.3) · AI 557 / 2.5 · Mechanical 429 / 1.2 (median 203).
+- Hook style: "why (design)" 1,023 (3 reels) · what goes wrong 802, 7.9 s watch (10) · yes/no belief check **474, median 278, 5.6 s, 1 share (11)**. Yes/no was the weakest for the 2nd week.
+  Exceptions: yes/no hooks still hit when the answer is a shock (#35 stepper 1,229, #39 one neuron 1,115). The one A-or-B guess hook ("Cut a spring in half: softer or stiffer?") reached 1,171.
+- Formats: Myth vs fact 126–136 (2 reels, 0 hits, lowest 2 weeks running) · Inside view 128, 127, 746 (0 hits). Side by side has the most saves (6.0 per reel). Build it step by step 906 avg (all 3 Robotics/AI explainers).
+- Slots: 18:00 1,013 (5 of 6 hits) · 08:00 724 · 21:00 573 · 13:00 481. But every 18:00 reel was a short and every 13:00/21:00 reel from Dec 17 an explainer, so this is mostly the style effect. Keep the slots.
+- Comments: 0 on all 25 reels. The open "What broke in your last project?" question only started Dec 22 (1 reel with metrics), so it is not judged yet.
+
+**Rules for next week**
+1. **3 short + 1 explainer a day: the Robotics reel is the explainer** (PLAN.md "Reel styles"). Robotics explainers: "why is it built like this" or "why does the arm fail" + Build it step by step or Live experiment.
+2. **No plain yes/no hooks.** Use "Why does your <real part> do the wrong thing?" (default) or an A-or-B guess ("softer or stiffer?").
+   A yes/no hook is allowed only when the true answer shocks most students (like "Does a stepper know where it is? No.").
+3. **Drop Myth vs fact and Inside view (X-ray)** for all pillars next week. Prefer Side by side (most saves), What happens if…?, Slow motion and Live experiment.
+4. **Mechanical: one everyday object, change one thing, show the surprising result** (cut a spring → 2× stiffer: 1,171; pull stroke weaker: 746).
+   No engine internals (piston, cam, four-stroke: 127–278).
+5. **Electronics and AI: the lab mistake + the fix as numbers students can copy** (servo reset 1,260, multimeter fuse 13 saves, "two AIs, same score" 1,129).
+   Avoid textbook-concept hooks for AI (precision/recall 123, k-means 99).
+6. **Comments: keep the open project question one more week** ("What broke in your last project?") and judge it in the next review.
+
 ## Week of Dec 14–20, 2026 (review run Dec 20)
 Data: Buffer metrics snapshot of Dec 20, 17:02 UTC. Raw numbers: reviews/2026-12-20-metrics.json.
 28 reels (#17–#44), all posted and all with metrics. The 4 reels of Dec 20 were only 1.5–14.5 h old, so they may still grow.

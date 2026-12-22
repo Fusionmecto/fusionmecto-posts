@@ -28,7 +28,7 @@ computed live, a practical tip for labs/projects, a common mistake, or a viva/in
    Follow PLAN.md: short reels = moving from frame 1, answer by second 3, DURATION 11–14; explainers = DURATION 24–29 with step labels;
    one idea, live numbers. Use `animations/day-001.html` (parking sensor) as the visual quality reference
    (same colors: #04091C background, #1EB4FF accent, #F97316 second signal). Physics and numbers must be correct.
-   Styles by slot (PLAN.md "Two reel styles"): 08:00 short, 13:00 explainer, 18:00 short, 21:00 explainer.
+   Styles (PLAN.md "Reel styles"): from Dec 24 the Robotics reel is the explainer, the other 3 pillars are short (3 + 1 a day).
    Explainers follow the 6-step teacher structure in PLAN.md, with a label on every caption.
 4. Render each: `python3 tools/animate.py animations/day-NNN-K.html --part P --style <short|explainer>` → `videos/day-NNN-K.mp4`.
    Fix any WARNING. Extract 3 frames per video with ffmpeg (around 0.5 s, 3 s and 9 s) and look at them:

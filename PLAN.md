@@ -17,14 +17,15 @@ Pillars: **Electronics & Arduino · Mechanical & machines · Robotics · AI & ma
 Rotate the order every day so each pillar gets the prime evening slots in turn:
 day A = Electronics, Mechanical, Robotics, AI; day B = Mechanical, Robotics, AI, Electronics; and so on.
 
-## Two reel styles every day (from Dec 16)
-| Slot (IST) | Style |
+## Reel styles: 3 short + 1 explainer a day (from Dec 24; weekly review of Dec 22)
+Short reels beat explainers on reach AND saves per reel two reviews in a row (Dec 20 and Dec 22),
+but Robotics explainers were 3 of 3 hits (1,090–1,232 reach, most saves). So the style now follows the pillar, not the slot:
+| Pillar | Style |
 |---|---|
-| 08:00 | SHORT (~15 s, "Engineering in 15s") |
-| 13:00 | EXPLAINER (~25–30 s, "Engineering explained") |
-| 18:00 | SHORT |
-| 21:00 | EXPLAINER |
-The pillar order still rotates daily, so every pillar gets both styles over the week. Part numbers stay one shared series.
+| Robotics | EXPLAINER (~25–29 s, "Engineering explained"), in whatever slot Robotics lands that day |
+| Electronics & Arduino · Mechanical & machines · AI & machine learning | SHORT (~15 s, "Engineering in 15s") |
+Slots (08:00, 13:00, 18:00, 21:00 IST) and the daily pillar rotation stay the same. Part numbers stay one shared series.
+(Dec 16–23 used 2 + 2 by slot: 08:00/18:00 short, 13:00/21:00 explainer.)
 
 ### EXPLAINER reels: explain it like a good teacher, step by step
 Render with `--style explainer`, DURATION 24–29 s. Every caption has a `label`. Structure (adjust timings to the topic):
@@ -58,7 +59,7 @@ Slow motion · Real-life scene · Formula comes alive · Myth vs fact · "Guess 
 ## Topic backlog (go top to bottom in each pillar, basic → advanced; skip anything already in content/)
 
 ### Electronics & Arduino
-Why a servo makes your Arduino reset (current spike, voltage dip) · Why a sensor reads nonsense without a common ground · Why 3.3 V cannot fully turn on some MOSFETs (logic level) ·
+Why an Arduino pin dies when it drives a motor directly (40 mA limit) · Why the 5 V regulator gets hot on 12 V input (P = ΔV × I) · Why a servo makes your Arduino reset (current spike, voltage dip) · Why a sensor reads nonsense without a common ground · Why 3.3 V cannot fully turn on some MOSFETs (logic level) ·
 Ohm's law with an LED · Series vs parallel bulbs · Why a fuse blows · Capacitor charging (RC time) · How a diode blocks current ·
 Transistor as a switch · Relay clicking a lamp on · PWM dimming an LED · Potentiometer as a voltage divider · How a multimeter measures current ·
 Pull-up resistor and a button · Debouncing a button · Analog read (ADC) of a sensor · H-bridge reversing a motor · Servo pulse widths ·
@@ -67,7 +68,7 @@ Battery mAh: how long will it last? · Buck converter idea · Why 3.3 V vs 5 V m
 How a phone charger negotiates fast charging · Op-amp as an amplifier · 555 timer blinking · Interrupts vs polling · ESP32 sending data over Wi-Fi
 
 ### Mechanical & machines
-Why a bolt loosens by itself (vibration) · What happens if a motor has no bearing · Lever and moment · Pulley system lifting a load · Why bearings reduce friction · Belt vs chain drive · Four-stroke engine cycle ·
+Double a shaft's diameter: how much stronger? (8× strength, 16× twist stiffness) · Why a bolt loosens by itself (vibration) · What happens if a motor has no bearing · Lever and moment · Pulley system lifting a load · Why bearings reduce friction · Belt vs chain drive · Four-stroke engine cycle ·
 Crank–slider turning motion into rotation · Cam and follower · Hydraulic press (Pascal's law) · Pneumatic cylinder · Spring stiffness (Hooke's law) ·
 Stress and strain: why beams bend · Centre of gravity and tipping · Flywheel storing energy · Differential in a car turning a corner · Clutch engaging ·
 Brake disc and pads · Screw jack lifting a car · Torque wrench · Heat expansion in railway tracks · CNC cutting path ·
@@ -75,7 +76,7 @@ Brake disc and pads · Screw jack lifting a car · Torque wrench · Heat expansi
 Refrigerator cycle · Car suspension and damping · Bicycle stability · Vibration and resonance · Gear ratio and torque (done on day 3: only a new angle)
 
 ### Robotics
-Why a robot arm droops when it stretches out (torque = load × distance) · Why a servo jitters when it should hold still · Why the wheels spin but the robot does not move (traction limit) ·
+Why a robot arm shakes when it stops fast (inertia, acceleration limit) · Why a robot arm cannot reach close to its own base (workspace, dead zone) · Why a fully stretched arm suddenly jerks (singularity, joint speed shoots up) · Why a robot arm droops when it stretches out (torque = load × distance) · Why a servo jitters when it should hold still · Why the wheels spin but the robot does not move (traction limit) ·
 Why a robot overshoots the line (no PID) · Why a robot can't stop instantly (braking distance) · Same PWM on both motors, but the robot drives in a curve · Sense–think–act loop (done on day 4: only a new angle) · Line follower robot · Obstacle-avoiding robot · Differential drive turning · Wheel encoders counting distance ·
 Robot arm joints and degrees of freedom · Gripper types · Forward kinematics of a 2-link arm · Inverse kinematics: reaching a point · Servo vs stepper vs DC for robots ·
 PID keeping a robot on the line · Balancing robot (inverted pendulum) · Robot vacuum mapping a room · SLAM in simple words · LiDAR scanning ·
