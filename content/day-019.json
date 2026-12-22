@@ -14,7 +14,8 @@
    "caption": "Robot arm vibration explained 🤖 Why does your arm shake when it stops?\n\nThe motor is fine. The 0.5 kg load at the tip wants to keep moving (inertia), so the arm bends and springs back.\nMath: stop from 1 m/s in 0.05 s → a = 1 ÷ 0.05 = 20 m/s². F = m × a = 0.5 × 20 = 10 N. That is 2× the load's weight (4.9 N).\nReal example: factory arms slow down over 0.5 s → a = 2 m/s², F = 1 N. 10× less force, almost no wobble. 3D printers limit acceleration for the same reason.\nProject tip: always add an acceleration ramp (AccelStepper setAcceleration(), or move servos in small steps).\n\nEngineering explained · Part #57. Follow for part #58 🔁\n👇 What broke in your last project?\n\n#robotics #robotarm #inertia #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-019-1.html",
    "video": "videos/day-019-1.mp4",
-   "due_at_berlin": "2026-12-24T03:30:00+01:00"
+   "due_at_berlin": "2026-12-24T03:30:00+01:00",
+   "buffer_post_id": "6b2ae4e6a7f3c175858f2808"
   },
   {
    "slot": "13:00",
@@ -27,7 +28,8 @@
    "caption": "AI context window explained 🧠 Why does AI forget your first message?\n\nA chatbot only sees its last N tokens (its context window). Older messages fall out.\nNumbers: 1 token ≈ ¾ of an English word. An 8,000-token window ≈ 6,000 words ≈ 12 pages. Pasted code fills it fastest.\nExample: chat = 8,732 tokens → 732 too many → the 2 oldest messages (with your project details) are dropped.\nFix you can copy: paste a 3-line recap of the key facts, or start a new chat with that recap. Paste only the code that matters.\n\nEngineering in 15 seconds · Part #58. Follow for part #59 🔁\n👇 What broke in your last project?\n\n#artificialintelligence #chatgpt #llm #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-019-2.html",
    "video": "videos/day-019-2.mp4",
-   "due_at_berlin": "2026-12-24T08:30:00+01:00"
+   "due_at_berlin": "2026-12-24T08:30:00+01:00",
+   "buffer_post_id": "6b2ae4ed26d3a0dbe53b5881"
   },
   {
    "slot": "18:00",
@@ -40,7 +42,8 @@
    "caption": "Arduino regulator heat explained ⚡ Why does your Arduino get hot on 12 V?\n\nThe 5 V linear regulator burns the extra volts as heat.\nMath: P = (Vin − 5 V) × I. 12 V at 200 mA: 7 × 0.2 = 1.4 W. 7 V: 2 × 0.2 = 0.4 W. That is 3.5× more heat in a tiny chip → too hot to touch, it can shut down and reset.\nFix you can copy: feed 7–9 V into the barrel jack, or use a buck converter (~90%: 1 W ÷ 0.9 = 1.11 W in → only 0.11 W lost).\nLab tip: motors and servos get their own supply, with a common GND.\n\nEngineering in 15 seconds · Part #59. Follow for part #60 🔁\n👇 What broke in your last project?\n\n#arduino #electronics #voltageregulator #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-019-3.html",
    "video": "videos/day-019-3.mp4",
-   "due_at_berlin": "2026-12-24T13:30:00+01:00"
+   "due_at_berlin": "2026-12-24T13:30:00+01:00",
+   "buffer_post_id": "6b2ae4ef26d3a0dbe53b5df0"
   },
   {
    "slot": "21:00",
@@ -53,7 +56,8 @@
    "caption": "Shaft design explained ⚙️ Double the shaft: 2× or 8× stronger?\n\n8×. A shaft's safe torque grows with d³.\nMath: T = τ × π × d³ ÷ 16. Steel, design stress τ = 40 MPa: 10 mm → 7.9 N·m. 20 mm → 62.8 N·m. 2 × 2 × 2 = 8.\nBonus: twist grows with 1/d⁴, so the 20 mm shaft twists 16× less (0.5 m long, 7.9 N·m: 2.9° vs 0.18°).\nDesign tip: 20 → 25 mm (+25%) nearly doubles the torque: 1.25³ = 1.95. Grow the diameter before you change the material.\n\nEngineering in 15 seconds · Part #60. Follow for part #61 🔁\n👇 What broke in your last project?\n\n#mechanicalengineering #machinedesign #shaft #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-019-4.html",
    "video": "videos/day-019-4.mp4",
-   "due_at_berlin": "2026-12-24T16:30:00+01:00"
+   "due_at_berlin": "2026-12-24T16:30:00+01:00",
+   "buffer_post_id": "6b2ae4f3a7f3c175858f3ac1"
   }
  ]
 }
