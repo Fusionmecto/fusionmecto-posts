@@ -1,0 +1,122 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cam"><rect x="60" y="40" width="960" height="540" rx="16"/></clipPath>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does AI miss|[the far-away car?]";
+CAPTIONS = [
+  {from: 0, to: 3.3, text: "Same car, same AI. At 100\u00a0m the car is only 10 pixels wide, so it gets missed"},
+  {from: 3.3, to: 7, text: "Width in pixels = 997 ÷ distance. 10\u00a0m → 100\u00a0px, 50\u00a0m → 20\u00a0px, 100\u00a0m → 10\u00a0px"},
+  {from: 7, to: 10, text: "Detectors are weakest under 32\u00a0px. At 100\u00a0km/h, 100\u00a0m is only 3.6\u00a0s away"},
+  {from: 10, to: 13, text: "Fix: 1280\u00a0px input + a 2× crop of the road ahead → 40\u00a0px ✓ What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 2.7, freq: 220, dur: 0.45, vol: 0.7}, {t: 3.4, freq: 1300, dur: 0.08, vol: 0.4}, {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4},
+          {t: 8.6, freq: 160, dur: 0.5, vol: 0.7}, {t: 10.2, freq: 1700, dur: 0.15, vol: 0.5}, {t: 11.6, freq: 1900, dur: 0.12, vol: 0.5}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+// Camera: 640 px wide image, 60° horizontal field of view → focal length f = 320 / tan(30°) = 554 px. Camera height 1.4 m.
+// Shown at 1.5× (960 × 540 on screen). Car: 1.8 m wide, 1.5 m tall.
+var F = 554, S = 1.5, HX = 540, HY = 310, CAMH = 1.4;
+function dist(t){
+  if (t < 0.3) return 10;
+  if (t < 2.7) return 10*Math.pow(10, ease((t - 0.3)/2.4));      // 10 m → 100 m
+  if (t < 3.6) return 100;
+  if (t < 4.4) return 100 - 90*ease((t - 3.6)/0.8);               // show the three distances
+  if (t < 5.2) return 10;
+  if (t < 5.8) return 10 + 40*ease((t - 5.2)/0.6);
+  if (t < 6.3) return 50;
+  if (t < 6.9) return 50 + 50*ease((t - 6.3)/0.6);
+  return 100;
+}
+function car(d, laneX, col, label){
+  var w = F*1.8/d*S, hgt = F*1.5/d*S, x = HX + F*laneX/d*S, yb = HY + F*CAMH/d*S, h = '';
+  h += '<rect x="' + (x - w/2).toFixed(1) + '" y="' + (yb - hgt).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="' + (w*0.12).toFixed(1) + '" fill="' + col + '"/>';
+  h += '<rect x="' + (x - w*0.38).toFixed(1) + '" y="' + (yb - hgt*0.88).toFixed(1) + '" width="' + (w*0.76).toFixed(1) + '" height="' + (hgt*0.34).toFixed(1) + '" rx="' + (w*0.05).toFixed(1) + '" fill="#0F172A" opacity="0.85"/>';
+  h += '<rect x="' + (x - w*0.42).toFixed(1) + '" y="' + (yb - hgt*0.38).toFixed(1) + '" width="' + (w*0.14).toFixed(1) + '" height="' + (hgt*0.1).toFixed(1) + '" fill="#EF4444"/>';
+  h += '<rect x="' + (x + w*0.28).toFixed(1) + '" y="' + (yb - hgt*0.38).toFixed(1) + '" width="' + (w*0.14).toFixed(1) + '" height="' + (hgt*0.1).toFixed(1) + '" fill="#EF4444"/>';
+  return {svg: h, x: x, y: yb - hgt, w: w, h: hgt, px: F*1.8/d};
+}
+function box(c, state){
+  var col = state == 'ok' ? '#22C55E' : (state == 'weak' ? '#FACC15' : '#EF4444'), pad = 4;
+  var h = '<rect x="' + (c.x - c.w/2 - pad).toFixed(1) + '" y="' + (c.y - pad).toFixed(1) + '" width="' + (c.w + 2*pad).toFixed(1) + '" height="' + (c.h + 2*pad).toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="4"' + (state == 'miss' ? ' stroke-dasharray="6 5"' : '') + '/>';
+  var lab = state == 'ok' ? 'car ✓' : (state == 'weak' ? 'car?' : 'missed ✗');
+  h += txt(c.x, c.y - 14, lab, 24, col, 'middle');
+  return h;
+}
+function stateOf(px){ return px >= 32 ? 'ok' : (px >= 16 ? 'weak' : 'miss'); }
+function frame(t){
+  var h = '', d = dist(t), fix = t >= 10;
+  h += '<g clip-path="url(#cam)">';
+  h += '<rect x="60" y="40" width="960" height="270" fill="#13254D"/><rect x="60" y="310" width="960" height="270" fill="#0E2A22"/>';
+  h += '<polygon points="' + HX + ',' + HY + ' ' + (HX + F*5.25/4.3*S).toFixed(1) + ',580 ' + (HX - F*5.25/4.3*S).toFixed(1) + ',580" fill="#1F2937"/>';
+  // road edges and lane lines (ground plane, lines meet at the horizon)
+  [-5.25, -1.75, 1.75, 5.25].forEach(function(X){
+    var xb = HX + F*X/4.3*S;
+    h += '<line x1="' + HX + '" y1="' + HY + '" x2="' + xb.toFixed(1) + '" y2="580" stroke="' + (Math.abs(X) > 2 ? '#E8F1FF' : '#FACC15') + '" stroke-width="5"' + (Math.abs(X) > 2 ? '' : ' stroke-dasharray="26 22"') + ' opacity="0.8"/>';
+  });
+  h += '<line x1="60" y1="310" x2="1020" y2="310" stroke="#2B3F6B" stroke-width="2"/>';
+  // distance ticks on the right road edge
+  [10, 25].forEach(function(dd){ var y = HY + F*CAMH/dd*S, x = HX + F*1.75/dd*S; h += '<line x1="' + (x + 4).toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (x + 30).toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#9FB2D3" stroke-width="3"/>' + txt(x + 36, y + 7, dd + ' m', 22, '#9FB2D3', 'start', 700); });
+  // a near car in the next lane is always detected
+  var near = car(18, -3.5, '#64748B');
+  h += near.svg + box(near, 'ok');
+  // the car we follow
+  var c = car(d, 0, '#1EB4FF');
+  h += c.svg;
+  var st = stateOf(c.px);
+  if (!fix) h += box(c, st);
+  // grid of 32-px cells (the detector's coarsest grid) from 7 s
+  if (t >= 7 && t < 10){
+    var g = 32*S, op = Math.min(1, (t - 7)/0.4);
+    for (var gx = 60; gx <= 1020; gx += g) h += '<line x1="' + gx.toFixed(1) + '" y1="40" x2="' + gx.toFixed(1) + '" y2="580" stroke="#1EB4FF" stroke-width="1.5" opacity="' + (0.35*op).toFixed(2) + '"/>';
+    for (var gy = 40; gy <= 580; gy += g) h += '<line x1="60" y1="' + gy.toFixed(1) + '" x2="1020" y2="' + gy.toFixed(1) + '" stroke="#1EB4FF" stroke-width="1.5" opacity="' + (0.35*op).toFixed(2) + '"/>';
+    var cx0 = 60 + Math.floor((c.x - 60)/g)*g, cy0 = 40 + Math.floor((c.y + c.h/2 - 40)/g)*g;
+    h += '<rect x="' + cx0.toFixed(1) + '" y="' + cy0.toFixed(1) + '" width="' + g + '" height="' + g + '" fill="none" stroke="#F97316" stroke-width="4" filter="url(#glow)"/>';
+    h += '<line x1="' + (cx0 + g).toFixed(1) + '" y1="' + (cy0 + g).toFixed(1) + '" x2="' + (cx0 + g + 120).toFixed(1) + '" y2="' + (cy0 + g + 70).toFixed(1) + '" stroke="#F97316" stroke-width="3"/>';
+    h += txt(cx0 + g + 128, cy0 + g + 70, 'one 32 px grid cell', 26, '#F97316', 'start');
+    h += txt(cx0 + g + 128, cy0 + g + 102, 'the car is only 10 px', 26, '#F97316', 'start');
+  }
+  h += '</g>';
+  h += '<rect x="60" y="40" width="960" height="540" rx="16" fill="none" stroke="#1EB4FF" stroke-width="3"/>';
+  h += txt(80, 80, fix ? 'camera 1280 px + 2× crop' : 'dash camera · 640 px wide', 28, '#FACC15');
+  h += txt(1000, 80, 'car width: ' + (fix ? 40 : c.px).toFixed(0) + ' px', 28, fix ? '#22C55E' : (st == 'ok' ? '#22C55E' : (st == 'weak' ? '#FACC15' : '#EF4444')), 'end');
+  // fix: zoomed crop inset of the road ahead
+  if (fix){
+    var u = ease((t - 10)/0.6), iw = 380*u, ih = 240*u, ix = 600, iy = 330;
+    var sx = HX - 80, sy = HY - 30; // crop region around the far car (160 × 100 px on screen)
+    h += '<rect x="' + (sx) + '" y="' + sy + '" width="160" height="100" fill="none" stroke="#22C55E" stroke-width="3" stroke-dasharray="8 6"/>';
+    if (u > 0.05){
+      h += '<rect x="' + ix + '" y="' + iy + '" width="' + iw.toFixed(1) + '" height="' + ih.toFixed(1) + '" rx="10" fill="#1F2937" stroke="#22C55E" stroke-width="4"/>';
+      if (u > 0.95){
+        var k = 2.375, cw = 40*S, chh = cw*1.5/1.8, ccx = ix + 190, cby = iy + 150;
+        h += '<line x1="' + (ix + 190) + '" y1="' + (iy + 60) + '" x2="' + (ix + 30) + '" y2="' + (iy + 240) + '" stroke="#FACC15" stroke-width="4" stroke-dasharray="20 16" opacity="0.7"/>';
+        h += '<rect x="' + (ccx - cw/2) + '" y="' + (cby - chh) + '" width="' + cw + '" height="' + chh.toFixed(1) + '" rx="6" fill="#1EB4FF"/>';
+        h += '<rect x="' + (ccx - cw*0.38) + '" y="' + (cby - chh*0.88).toFixed(1) + '" width="' + (cw*0.76) + '" height="' + (chh*0.34).toFixed(1) + '" rx="3" fill="#0F172A"/>';
+        h += '<rect x="' + (ccx - cw/2 - 5) + '" y="' + (cby - chh - 5).toFixed(1) + '" width="' + (cw + 10) + '" height="' + (chh + 10).toFixed(1) + '" fill="none" stroke="#22C55E" stroke-width="4"/>';
+        h += txt(ccx, cby - chh - 16, 'car ✓ 40 px', 24, '#22C55E', 'middle');
+        h += txt(ix + 14, iy + 30, 'crop, zoomed 2×', 22, '#22C55E', 'start', 800);
+      }
+    }
+  }
+  $('top').innerHTML = h;
+  var m, pa = ease((t - 3.4)/0.8);
+  if (t < 3.3) m = ['distance: ' + d.toFixed(0) + ' m', 'car width: ' + c.px.toFixed(0) + ' px of 640', st == 'ok' ? 'detected ✓' : (st == 'weak' ? 'barely detected' : 'missed ✗'), 'the AI is fine: the car is just too few pixels'];
+  else if (t < 7) m = ['px = 1.8 m ÷ (2 × d × tan 30°) × 640', 'px = 997 ÷ d', d.toFixed(0) + ' m → ' + (997/d).toFixed(0) + ' px', '60° camera, 640 px image, 1.8 m wide car'];
+  else if (t < 10) m = ['coarsest grid cell = 32 × 32 px', 'COCO: under 32 px = "small" object', '100 km/h = 27.8 m/s → 3.6 s', 'small objects get the lowest detection scores'];
+  else m = ['1280 px input → 2 × 10 = 20 px', '+ 2× crop of the road → 40 px', '40 px ≥ 32 px → detected ✓', 'tip: test your model on far / small objects'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

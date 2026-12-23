@@ -1,0 +1,100 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="pan"><rect x="30" y="10" width="1020" height="610" rx="24"/></clipPath>
+  </defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top" clip-path="url(#pan)"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does a solid axle|[skid on turns?]";
+CAPTIONS = [
+  {from: 0, to: 3.3, text: "On a turn, the outer wheel travels 35% farther than the inner wheel"},
+  {from: 3.3, to: 7, text: "Inner: 2π × 4.25 ÷ 4 = 6.68\u00a0m. Outer: 2π × 5.75 ÷ 4 = 9.03\u00a0m"},
+  {from: 7, to: 10.5, text: "Solid axle = both wheels at the same speed. The tyres must skid 2.36\u00a0m every turn"},
+  {from: 10.5, to: 13, text: "A differential lets the outer wheel spin faster: 183 vs 135\u00a0rpm. What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 3.0, freq: 900, dur: 0.06, vol: 0.4}, {t: 3.4, freq: 1300, dur: 0.08, vol: 0.4}, {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4},
+          {t: 7.9, freq: 140, dur: 0.25, vol: 0.6}, {t: 8.5, freq: 140, dur: 0.25, vol: 0.6}, {t: 9.1, freq: 140, dur: 0.25, vol: 0.6}, {t: 10.6, freq: 1700, dur: 0.15, vol: 0.5}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+// Top view. Turn centre C, axle centre on a 5 m radius, track 1.5 m → inner wheel 4.25 m, outer 5.75 m. 70 px per metre.
+var CX = 110, CY = 470, K = 70, RI = 4.25, RO = 5.75, RC = 5;
+function arcPath(r, a){ // from top point (angle -90°) clockwise by a radians
+  var x0 = CX, y0 = CY - r*K, x1 = CX + r*K*Math.sin(a), y1 = CY - r*K*Math.cos(a);
+  return 'M' + x0 + ',' + y0.toFixed(1) + ' A' + (r*K) + ',' + (r*K) + ' 0 0 1 ' + x1.toFixed(1) + ',' + y1.toFixed(1);
+}
+function carAt(a, solid, t){
+  var px = CX + RC*K*Math.sin(a), py = CY - RC*K*Math.cos(a), deg = a*180/Math.PI, h = '';
+  h += '<g transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')">';
+  // body: heading +x, rear axle at 0, car from -0.7 m to +2.3 m, width 1.7 m
+  h += '<rect x="' + (-0.7*K) + '" y="' + (-0.85*K) + '" width="' + (3.0*K) + '" height="' + (1.7*K) + '" rx="22" fill="#13254D" stroke="#1EB4FF" stroke-width="4" opacity="0.92"/>';
+  h += '<rect x="' + (1.0*K) + '" y="' + (-0.65*K) + '" width="' + (0.6*K) + '" height="' + (1.3*K) + '" rx="8" fill="#0F172A"/>';
+  // axle
+  h += '<line x1="0" y1="' + (-0.75*K) + '" x2="0" y2="' + (0.75*K) + '" stroke="' + (solid ? '#EF4444' : '#FACC15') + '" stroke-width="8"/>';
+  if (!solid) h += '<rect x="-16" y="-16" width="32" height="32" rx="6" fill="#FACC15" stroke="#04091C" stroke-width="3"/>';
+  // wheels (inner = toward the turn centre = -y side after rotation? centre is to the right of travel → +y)
+  var wob = solid && t > 7.4 && t < 10.5 ? 4*Math.sin(t*40) : 0;
+  h += '<rect x="-24" y="' + (0.75*K - 12 + wob).toFixed(1) + '" width="48" height="24" rx="6" fill="#1EB4FF"/>';
+  h += '<rect x="-24" y="' + (-0.75*K - 12 - wob).toFixed(1) + '" width="48" height="24" rx="6" fill="#F97316"/>';
+  h += '<rect x="' + (1.6*K - 24) + '" y="' + (0.75*K - 12) + '" width="48" height="24" rx="6" fill="#475569"/><rect x="' + (1.6*K - 24) + '" y="' + (-0.75*K - 12) + '" width="48" height="24" rx="6" fill="#475569"/>';
+  h += '</g>';
+  return h;
+}
+function frame(t){
+  var h = '', solid = t >= 7, a;
+  if (t < 3) a = ease(t/3)*Math.PI/2;
+  else if (t < 7) a = Math.PI/2;
+  else if (t < 7.3) a = 0;
+  else if (t < 10.3) a = ease((t - 7.3)/3)*Math.PI/2;
+  else a = Math.PI/2;
+  // guide circles
+  h += '<path d="' + arcPath(RC, Math.PI/2) + '" stroke="#1A2B52" stroke-width="3" stroke-dasharray="10 8" fill="none"/>';
+  h += '<circle cx="' + CX + '" cy="' + CY + '" r="8" fill="#9FB2D3"/>' + txt(CX + 14, CY + 36, 'turn centre', 22, '#9FB2D3', 'start', 700);
+  h += '<line x1="' + CX + '" y1="' + CY + '" x2="' + CX + '" y2="' + (CY - RO*K) + '" stroke="#2B3F6B" stroke-width="2"/>';
+  // wheel tracks
+  h += '<path d="' + arcPath(RI, a) + '" stroke="#1EB4FF" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  h += '<path d="' + arcPath(RO, a) + '" stroke="#F97316" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  // skid marks for the solid axle
+  if (solid && t > 7.4){
+    for (var s = 0.05; s < a; s += 0.09){
+      var xi = CX + RI*K*Math.sin(s), yi = CY - RI*K*Math.cos(s), xo = CX + RO*K*Math.sin(s), yo = CY - RO*K*Math.cos(s);
+      h += '<line x1="' + (xi - 9) + '" y1="' + (yi - 9) + '" x2="' + (xi + 9) + '" y2="' + (yi + 9) + '" stroke="#EF4444" stroke-width="4"/>';
+      h += '<line x1="' + (xo - 9) + '" y1="' + (yo + 9) + '" x2="' + (xo + 9) + '" y2="' + (yo - 9) + '" stroke="#EF4444" stroke-width="4"/>';
+    }
+  }
+  h += carAt(a, solid, t);
+  h += txt(60, 596, solid ? 'solid axle (no differential)' : 'with a differential', 30, solid ? '#EF4444' : '#22C55E');
+  // readouts on the right
+  var fr = a/(Math.PI/2), di = RI*Math.PI/2*fr, dO = RO*Math.PI/2*fr;
+  var rx = 640;
+  h += '<rect x="' + rx + '" y="110" width="380" height="480" rx="18" fill="#061024" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(rx + 24, 156, 'outer wheel', 26, '#F97316', 'start');
+  h += txt(rx + 24, 210, dO.toFixed(2) + ' m', 50, '#F97316', 'start');
+  h += txt(rx + 24, 250, (solid ? '159' : '183') + ' rpm', 28, '#E8F1FF', 'start', 800);
+  h += txt(rx + 24, 316, 'inner wheel', 26, '#1EB4FF', 'start');
+  h += txt(rx + 24, 370, di.toFixed(2) + ' m', 50, '#1EB4FF', 'start');
+  h += txt(rx + 24, 410, (solid ? '159' : '135') + ' rpm', 28, '#E8F1FF', 'start', 800);
+  var diff = dO - di;
+  h += '<line x1="' + (rx + 24) + '" y1="440" x2="' + (rx + 356) + '" y2="440" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(rx + 24, 484, 'difference', 26, '#9FB2D3', 'start', 800);
+  h += txt(rx + 24, 540, diff.toFixed(2) + ' m' + (solid ? ' skid' : ''), 48, solid ? '#EF4444' : '#FACC15', 'start');
+  h += txt(rx + 24, 574, solid ? 'tyres scrub and hop' : 'differential absorbs it ✓', 24, solid ? '#EF4444' : '#22C55E', 'start', 800);
+  $('top').innerHTML = h;
+  var m, fa = ease((t - 3.6)/1.0), fb = ease((t - 4.6)/1.0);
+  if (t < 3.3) m = ['turn radius 5 m · track 1.5 m', 'inner wheel 4.25 m · outer 5.75 m', 'outer travels 35% farther', 'at 18 km/h, 0.6 m tyres'];
+  else if (t < 7) m = ['quarter turn = 2π × r ÷ 4', 'inner: 2π × 4.25 ÷ 4 = ' + (6.68*fa).toFixed(2) + ' m', 'outer: ' + (9.03*fb).toFixed(2) + ' m → +2.36 m', 'speed ratio 5.75 ÷ 4.25 = 1.35'];
+  else if (t < 10.5) m = ['solid axle: both wheels 159 rpm', 'one rolls too far, one too short', '2.36 m of skid per corner', 'tyre wear, hopping, hard steering'];
+  else m = ['differential: outer 183 rpm, inner 135', 'same average: (183 + 135) ÷ 2 = 159', 'go-karts have no differential:', 'they lift the inner wheel to turn'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

@@ -1,0 +1,132 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 27;
+HOOK = "Why can't your arm|[reach its own base?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "The block is 5\u00a0cm from the base. The arm folds fully and still stops at 8\u00a0cm"},
+  {from: 3, to: 8, label: "1 · What it is", text: "WORKSPACE: every point the tip can reach. Here it is a ring with a hole in the middle"},
+  {from: 8, to: 13, label: "2 · How it works", text: "Stretched out: 20 + 12 = 32\u00a0cm. Fully folded: 20 − 12 = 8\u00a0cm. Never closer"},
+  {from: 13, to: 18, label: "3 · The math", text: "r = √(L1² + L2² + 2·L1·L2·cos θ). Folded, θ = 180°: √(400 + 144 − 480) = 8\u00a0cm"},
+  {from: 18, to: 23, label: "4 · Real example", text: "Make the links equal, 16 + 16\u00a0cm: same 32\u00a0cm reach, the hole shrinks to 0. Factory arms do this"},
+  {from: 23, to: 27, label: "5 · Tip", text: "Elbow servo stops at 150°? The hole grows to 11.3\u00a0cm. What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 2.2, freq: 220, dur: 0.45, vol: 0.7}];
+[3, 8, 13, 18, 23].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+SOUNDS.push({t: 16.2, freq: 1700, dur: 0.12, vol: 0.5}, {t: 21.5, freq: 1900, dur: 0.12, vol: 0.5}, {t: 25.6, freq: 1700, dur: 0.12, vol: 0.5});
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function lerp(a, b, u){ return a + (b - a)*u; }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+// Top view of a 2-link arm. 8 px per cm. Base at (BX, BY).
+var BX = 310, BY = 325, K = 8, DIR = -25*Math.PI/180;   // direction to the block (screen angle)
+function deg(r){ return r*180/Math.PI; }
+// tip distance for elbow angle th2 (0 = straight, 180° = folded)
+function reach(L1, L2, th2){ return Math.sqrt(L1*L1 + L2*L2 + 2*L1*L2*Math.cos(th2)); }
+// pose that puts the tip at distance r along direction phi (clamped to the reachable ring)
+function poseR(L1, L2, r, phi, th2max){
+  var rmin = reach(L1, L2, th2max), rmax = L1 + L2;
+  r = Math.max(rmin + 1e-6, Math.min(rmax - 1e-6, r));
+  var c2 = (r*r - L1*L1 - L2*L2)/(2*L1*L2), th2 = Math.acos(Math.max(-1, Math.min(1, c2)));
+  var th1 = phi - Math.atan2(L2*Math.sin(th2), L1 + L2*Math.cos(th2));
+  return {th1: th1, th2: th2, r: r};
+}
+function poseA(L1, L2, th1, th2){ return {th1: th1, th2: th2, r: reach(L1, L2, th2)}; }
+function drawArm(L1, L2, p, col){
+  var ex = BX + L1*K*Math.cos(p.th1), ey = BY + L1*K*Math.sin(p.th1);
+  var tx = ex + L2*K*Math.cos(p.th1 + p.th2), ty = ey + L2*K*Math.sin(p.th1 + p.th2), h = '';
+  h += '<line x1="' + BX + '" y1="' + BY + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + col + '" stroke-width="26" stroke-linecap="round"/>';
+  h += '<line x1="' + ex.toFixed(1) + '" y1="' + ey.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="#F97316" stroke-width="18" stroke-linecap="round"/>';
+  h += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="16" fill="#E8F1FF" stroke="#04091C" stroke-width="4"/>';
+  h += '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="11" fill="#FACC15"/>';
+  return {svg: h, ex: ex, ey: ey, tx: tx, ty: ty};
+}
+function ring(L1, L2, th2max, op){
+  var ro = (L1 + L2)*K, ri = reach(L1, L2, th2max)*K, h = '';
+  h += '<path fill-rule="evenodd" d="M' + (BX - ro) + ',' + BY + ' a' + ro + ',' + ro + ' 0 1,0 ' + (2*ro) + ',0 a' + ro + ',' + ro + ' 0 1,0 ' + (-2*ro) + ',0 Z M' + (BX - ri) + ',' + BY + ' a' + ri + ',' + ri + ' 0 1,0 ' + (2*ri) + ',0 a' + ri + ',' + ri + ' 0 1,0 ' + (-2*ri) + ',0 Z" fill="#22C55E" opacity="' + (0.16*op).toFixed(2) + '"/>';
+  h += '<circle cx="' + BX + '" cy="' + BY + '" r="' + ro + '" fill="none" stroke="#22C55E" stroke-width="4" stroke-dasharray="12 8" opacity="' + op.toFixed(2) + '"/>';
+  if (ri > 1){
+    h += '<circle cx="' + BX + '" cy="' + BY + '" r="' + ri.toFixed(1) + '" fill="#EF4444" opacity="' + (0.28*op).toFixed(2) + '"/>';
+    h += '<circle cx="' + BX + '" cy="' + BY + '" r="' + ri.toFixed(1) + '" fill="none" stroke="#EF4444" stroke-width="4" opacity="' + op.toFixed(2) + '"/>';
+  }
+  return h;
+}
+function frame(t){
+  var h = '', L1 = 20, L2 = 12, th2max = Math.PI, p, op = 0, block = null, label = '', trace = false;
+  if (t < 3){
+    var r = lerp(26, 5, ease((t - 0.2)/1.8));
+    p = poseR(L1, L2, r, DIR, th2max); block = {r: 5, ok: false};
+  } else if (t < 8){
+    op = ease((t - 3.2)/0.8);
+    p = poseR(L1, L2, 8, DIR + ease((t - 4)/3.5)*2*Math.PI, th2max); block = {r: 5, ok: false}; label = 'dead zone';
+  } else if (t < 13){
+    op = 1;
+    var u = (t - 8)/5, th2 = Math.PI*(0.5 - 0.5*Math.cos(2*Math.PI*u));      // 0 → 180° → 0
+    p = poseA(L1, L2, DIR + 0.6*Math.sin(2*Math.PI*u) - th2/2, th2); trace = true;
+  } else if (t < 18){
+    op = 1;
+    var th2b = Math.PI*ease((t - 13.3)/3.0);
+    p = poseA(L1, L2, DIR - th2b/2, th2b);
+  } else if (t < 23){
+    op = 1;
+    var m = ease((t - 18.4)/2.4); L1 = lerp(20, 16, m); L2 = lerp(12, 16, m);
+    p = poseR(L1, L2, 5, DIR, th2max); block = {r: 5, ok: Math.abs(L1 - L2) <= 5.05};
+  } else {
+    op = 1; th2max = Math.PI*lerp(1, 150/180, ease((t - 23.2)/1.0));
+    var g = ease((t - 24.6)/1.4);
+    p = poseR(L1, L2, lerp(reach(20, 12, th2max), 20, g), DIR, th2max); block = {r: 20, ok: g > 0.95};
+  }
+  h += ring(L1, L2, th2max, op);
+  // base
+  h += '<circle cx="' + BX + '" cy="' + BY + '" r="30" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="5"/>';
+  // block target
+  if (block){
+    var bx = BX + block.r*K*Math.cos(DIR), by = BY + block.r*K*Math.sin(DIR);
+    h += '<rect x="' + (bx - 13).toFixed(1) + '" y="' + (by - 13).toFixed(1) + '" width="26" height="26" rx="5" fill="' + (block.ok ? '#22C55E' : '#F97316') + '" stroke="#E8F1FF" stroke-width="3"/>';
+  }
+  var a = drawArm(L1, L2, p, '#1EB4FF');
+  h += a.svg;
+  if (block && !block.ok && t < 3 && t > 1.9){
+    var bx2 = BX + block.r*K*Math.cos(DIR), by2 = BY + block.r*K*Math.sin(DIR);
+    h += '<line x1="' + a.tx.toFixed(1) + '" y1="' + a.ty.toFixed(1) + '" x2="' + bx2.toFixed(1) + '" y2="' + by2.toFixed(1) + '" stroke="#EF4444" stroke-width="5" stroke-dasharray="6 5"/>';
+    h += txt(BX + 70, BY + 150, "can't reach ✗", 34, '#EF4444', 'middle');
+  }
+  if (label && op > 0.5){
+    h += '<line x1="' + (BX - 40) + '" y1="' + (BY + 40) + '" x2="' + (BX - 120) + '" y2="' + (BY + 170) + '" stroke="#EF4444" stroke-width="4"/>';
+    h += txt(BX - 125, BY + 200, 'dead zone (8 cm)', 28, '#EF4444', 'middle');
+    h += txt(BX + 175, BY - 230, 'workspace ring', 28, '#22C55E', 'middle');
+  }
+  if (block && block.ok){ var bx3 = BX + block.r*K*Math.cos(DIR), by3 = BY + block.r*K*Math.sin(DIR); h += txt(bx3 + 30, by3 + 70, 'reached ✓', 34, '#22C55E', 'start'); }
+  // right panel: live numbers
+  var rx = 660;
+  h += '<rect x="' + rx + '" y="40" width="360" height="550" rx="18" fill="#061024" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(rx + 24, 92, 'links', 26, '#9FB2D3', 'start', 800);
+  h += txt(rx + 24, 140, 'L1 ' + L1.toFixed(0) + ' cm', 38, '#1EB4FF', 'start') + txt(rx + 210, 140, 'L2 ' + L2.toFixed(0), 38, '#F97316', 'start');
+  h += txt(rx + 24, 210, 'elbow angle θ', 26, '#9FB2D3', 'start', 800);
+  h += txt(rx + 24, 262, deg(p.th2).toFixed(0) + '°', 52, '#E8F1FF', 'start');
+  h += txt(rx + 24, 332, 'tip distance r', 26, '#9FB2D3', 'start', 800);
+  h += txt(rx + 24, 392, p.r.toFixed(1) + ' cm', 60, p.r < 8.5 ? '#EF4444' : '#22C55E', 'start');
+  h += txt(rx + 24, 462, 'reach', 26, '#9FB2D3', 'start', 800);
+  h += txt(rx + 24, 510, (L1 + L2).toFixed(0) + ' cm max', 34, '#22C55E', 'start');
+  h += txt(rx + 24, 556, reach(L1, L2, th2max).toFixed(1) + ' cm min', 34, '#EF4444', 'start');
+  $('top').innerHTML = h;
+  var m;
+  if (t < 3) m = ['links: 20 cm + 12 cm', 'block at 5 cm from the base', 'tip stops at ' + p.r.toFixed(1) + ' cm', 'the servos are fine: the geometry blocks it'];
+  else if (t < 8) m = ['workspace = all points the tip can reach', 'outer circle: 32 cm', 'inner hole: 8 cm (dead zone)', 'the tip can never enter the red circle'];
+  else if (t < 13) m = ['θ = 0° → links in a line → 20 + 12', 'θ = 180° → folded back → 20 − 12', 'r = ' + p.r.toFixed(1) + ' cm right now', 'min reach = |L1 − L2|'];
+  else if (t < 18){ var c = Math.cos(p.th2); m = ['r = √(L1² + L2² + 2·L1·L2·cos θ)', 'θ = ' + deg(p.th2).toFixed(0) + '° → cos θ = ' + c.toFixed(2), '√(400 + 144 ' + (c < 0 ? '− ' : '+ ') + Math.abs(480*c).toFixed(0) + ') = ' + p.r.toFixed(1) + ' cm', 'law of cosines on the arm triangle']; }
+  else if (t < 23) m = ['equal links: L1 = L2 = 16 cm', 'max: 16 + 16 = 32 cm (same reach)', 'min: 16 − 16 = ' + reach(L1, L2, Math.PI).toFixed(1) + ' cm', 'industrial arms use similar link lengths'];
+  else m = ['servo elbow limit 150°: cos = −0.87', '√(400 + 144 − 416) = 11.3 cm hole', 'place parts at 15–25 cm, mid-ring', 'viva: min reach = |L1 − L2| at 180°'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
