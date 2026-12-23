@@ -14,7 +14,8 @@
    "caption": "Object detection explained 🧠 Why does AI miss the far-away car?\n\nThe model is fine. At 100 m the car is only 10 pixels wide.\nMath: pixels = 1.8 m ÷ (2 × d × tan 30°) × 640 = 997 ÷ d. 10 m → 100 px, 50 m → 20 px, 100 m → 10 px (60° camera, 640 px image).\nDetectors are weakest under 32 px (COCO calls these \"small\" objects). At 100 km/h, 100 m is only 3.6 s away.\nFix you can copy: run at 1280 px (→ 20 px) and add a 2× crop of the road ahead (→ 40 px). Always test your model on far, small objects.\n\nEngineering in 15 seconds · Part #61. Follow for part #62 🔁\n👇 What broke in your last project?\n\n#machinelearning #computervision #objectdetection #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-020-1.html",
    "video": "videos/day-020-1.mp4",
-   "due_at_berlin": "2026-12-25T03:30:00+01:00"
+   "due_at_berlin": "2026-12-25T03:30:00+01:00",
+   "buffer_post_id": "6b2c359a3bd26f9f13f9cfbc"
   },
   {
    "slot": "13:00",
@@ -27,7 +28,8 @@
    "caption": "MOSFET with ESP32 explained ⚡ Why does your MOSFET get hot on ESP32?\n\nThe IRF540N is not a logic-level MOSFET. Its 0.044 Ω is only promised at a 10 V gate. At 3.3 V it is barely on (threshold 2–4 V) and can be around 1 Ω.\nMath: P = I² × R. 2 A motor: 2² × 1 = 4 W of heat. Logic-level AO3400 (under 0.05 Ω at 2.5 V): 2² × 0.05 = 0.2 W. 20× less.\nWithout a heatsink a TO-220 heats up about 62 °C per watt, so 4 W is far too hot.\nFix you can copy: check the datasheet for R_DS(on) at V_GS = 2.5 V, or use a gate driver that gives the gate 10 V.\n\nEngineering in 15 seconds · Part #62. Follow for part #63 🔁\n👇 What broke in your last project?\n\n#esp32 #arduino #mosfet #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-020-2.html",
    "video": "videos/day-020-2.mp4",
-   "due_at_berlin": "2026-12-25T08:30:00+01:00"
+   "due_at_berlin": "2026-12-25T08:30:00+01:00",
+   "buffer_post_id": "6b2c359a852c5fa7bd7da7d2"
   },
   {
    "slot": "18:00",
@@ -40,7 +42,8 @@
    "caption": "Car differential explained ⚙️ Why does a solid axle skid on turns?\n\nOn a turn the outer wheel travels 35% farther than the inner wheel.\nMath: quarter turn = 2π × r ÷ 4. Turn radius 5 m, track 1.5 m: inner 2π × 4.25 ÷ 4 = 6.68 m, outer 2π × 5.75 ÷ 4 = 9.03 m → 2.36 m more.\nSolid axle: both wheels turn at the same speed, so the tyres skid 2.36 m every corner (wear, hopping, hard steering).\nA differential lets them turn at different speeds: at 18 km/h with 0.6 m tyres, outer 183 rpm, inner 135 rpm.\nViva line: go-karts have no differential, so they lift the inner wheel to turn.\n\nEngineering in 15 seconds · Part #63. Follow for part #64 🔁\n👇 What broke in your last project?\n\n#mechanicalengineering #automobile #differential #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-020-3.html",
    "video": "videos/day-020-3.mp4",
-   "due_at_berlin": "2026-12-25T13:30:00+01:00"
+   "due_at_berlin": "2026-12-25T13:30:00+01:00",
+   "buffer_post_id": "6b2c359bee91708c6ed019f0"
   },
   {
    "slot": "21:00",
@@ -53,7 +56,8 @@
    "caption": "Robot arm workspace explained 🤖 Why can't your arm reach its own base?\n\nIts workspace (every point the tip can reach) is a ring with a hole in the middle.\nLinks 20 cm + 12 cm: stretched = 32 cm, fully folded = 20 − 12 = 8 cm. The tip can never get closer than 8 cm.\nMath: r = √(L1² + L2² + 2·L1·L2·cos θ). Folded, θ = 180°: √(400 + 144 − 480) = 8 cm.\nReal example: equal links (16 + 16 cm) keep the 32 cm reach and shrink the hole to 0. Industrial arms use similar link lengths.\nProject tip: if your elbow servo stops at 150°, the hole grows to 11.3 cm. Place parts mid-ring (15–25 cm).\n\nEngineering explained · Part #64. Follow for part #65 🔁\n👇 What broke in your last project?\n\n#robotics #robotarm #kinematics #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-020-4.html",
    "video": "videos/day-020-4.mp4",
-   "due_at_berlin": "2026-12-25T16:30:00+01:00"
+   "due_at_berlin": "2026-12-25T16:30:00+01:00",
+   "buffer_post_id": "6b2c359b19ced2050a6ed1f5"
   }
  ]
 }
