@@ -1,0 +1,59 @@
+{
+ "day": 21,
+ "date_ist": "2026-12-26",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "topic": "Why an Arduino pin dies when it drives a motor directly (40 mA limit, I = V ÷ R = 500 mA start current)",
+   "format": "What happens if…?",
+   "hook": "Why did your Arduino pin die?",
+   "caption": "Arduino motor driver explained ⚡ Why did your Arduino pin die?\n\nThe motor asked for far more current than one pin can give.\nMath: start current I = V ÷ R = 5 V ÷ 10 Ω = 500 mA. An ATmega328P pin is rated 40 mA absolute max (20 mA safe). That is 12.5× too much. Even the ~150 mA running current is 4× too much.\nFix you can copy: pin → 220 Ω → logic-level MOSFET gate (IRLZ44N or AO3400). The gate needs ≈0 mA once charged, the motor's current comes from the supply. Add a 1N4007 flyback diode across the motor (stripe to +) and join the grounds.\n\nEngineering in 15 seconds · Part #65. Follow for part #66 🔁\n👇 What broke in your last project?\n\n#arduino #electronics #mosfet #engineeringin15seconds #fusionmecto",
+   "part": 65,
+   "animation": "animations/day-021-1.html",
+   "video": "videos/day-021-1.mp4",
+   "due_at_berlin": "2026-12-26T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "topic": "Halve a rod's length: 4× buckling load (Euler buckling, P = π²EI ÷ L²)",
+   "format": "Side by side",
+   "hook": "Halve the rod: 2 or 4 times stronger?",
+   "caption": "Buckling explained ⚙️ Halve the rod: 2 or 4 times stronger?\n\n4×. A long thin rod pushed from its ends bends sideways long before it crushes.\nMath: P = π² × E × I ÷ L². Steel rod Ø 8 mm (I = π·8⁴÷64 = 201 mm⁴, E = 200,000 N/mm²), pinned ends: 1 m → 397 N (≈ 40 kg). 0.5 m → 1,588 N (≈ 162 kg). Crushing would need 12,566 N.\nDesign tip: a support in the middle = two half rods = 4× the load. Doubling the diameter gives 16× (I grows with d⁴). A tube beats a solid rod of the same weight.\nViva line: slender columns fail by buckling, not by crushing.\n\nEngineering in 15 seconds · Part #66. Follow for part #67 🔁\n👇 What broke in your last project?\n\n#mechanicalengineering #strengthofmaterials #buckling #engineeringin15seconds #fusionmecto",
+   "part": 66,
+   "animation": "animations/day-021-2.html",
+   "video": "videos/day-021-2.mp4",
+   "due_at_berlin": "2026-12-26T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "topic": "Why a fully stretched arm suddenly jerks (singularity, elbow speed ω = v ÷ (L·sin(θ/2)) shoots up)",
+   "format": "Live experiment",
+   "hook": "Why does your arm jerk at full stretch?",
+   "caption": "Robot arm singularity explained 🤖 Why does your arm jerk at full stretch?\n\nThe tip moves at a steady 10 cm/s, but near full stretch the elbow has to whip around.\nWhat it is: a SINGULARITY. Both links in one straight line, so the tip can't move outward at all.\nHow it works (links 16 + 16 cm): bent 90°, a 10° elbow turn moves the tip 1.9 cm. Almost straight (20° → 10°), the same turn moves it only 0.36 cm.\nMath: r = 2·L·cos(θ/2), so elbow speed ω = v ÷ (L·sin(θ/2)). 20 cm → 46°/s, 30 cm → 103°/s, 31.9 cm → 453°/s.\nReal example: an MG996R servo tops out near 350°/s (0.17 s per 60°), so it lags and then snaps. Factory arms stop with a \"singularity\" error.\nProject tip: plan straight-line moves only up to 95% of full reach (30 of 32 cm).\n\nEngineering explained · Part #67. Follow for part #68 🔁\n👇 What broke in your last project?\n\n#robotics #robotarm #kinematics #engineeringin15seconds #fusionmecto",
+   "part": 67,
+   "animation": "animations/day-021-3.html",
+   "video": "videos/day-021-3.mp4",
+   "due_at_berlin": "2026-12-26T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "topic": "Feature scaling: why KNN ignores temperature when rpm has a bigger range (min–max scaling)",
+   "format": "Side by side",
+   "hook": "Why does your AI ignore the hot motor?",
+   "caption": "Feature scaling explained 🧠 Why does your AI ignore the hot motor?\n\nMotor at 85 °C, clearly overheating, and your KNN model says \"normal\". It only listens to rpm.\nMath: rpm spans 2,000, °C only 60. To the normal motor: √(100² + 44²) = 109. To the faulty one: √(200² + 3²) = 200. So \"normal\" wins.\nScale each feature to 0–1: x′ = (x − min) ÷ (max − min). Now 0.74 vs 0.11 → FAULT ✓.\nFix you can copy: StandardScaler or MinMaxScaler in sklearn, fit on training data only, then transform the test data. Needed for KNN, SVM, k-means and neural nets (trees don't need it).\n\nEngineering in 15 seconds · Part #68. Follow for part #69 🔁\n👇 What broke in your last project?\n\n#machinelearning #datascience #predictivemaintenance #engineeringin15seconds #fusionmecto",
+   "part": 68,
+   "animation": "animations/day-021-4.html",
+   "video": "videos/day-021-4.mp4",
+   "due_at_berlin": "2026-12-26T16:30:00+01:00"
+  }
+ ]
+}

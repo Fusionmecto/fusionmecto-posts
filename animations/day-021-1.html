@@ -1,0 +1,96 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why did your|[Arduino pin die?]";
+CAPTIONS = [
+  {from: 0, to: 3.3, text: "Motor wired straight to pin 9. It asks for 500\u00a0mA. The pin's limit is 40\u00a0mA"},
+  {from: 3.3, to: 7, text: "I = V ÷ R = 5\u00a0V ÷ 10\u00a0Ω = 500\u00a0mA to start. 12.5× too much: the pin burns out"},
+  {from: 7, to: 10, text: "Fix: the pin only drives a MOSFET gate (≈0\u00a0mA). The motor's current comes from the supply"},
+  {from: 10, to: 13, text: "Add a flyback diode across the motor. What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 0.5, freq: 900, dur: 0.06, vol: 0.4}, {t: 2.1, freq: 180, dur: 0.6, vol: 0.8}, {t: 3.4, freq: 1300, dur: 0.08, vol: 0.4},
+          {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 8.6, freq: 1700, dur: 0.15, vol: 0.5}, {t: 10.2, freq: 1300, dur: 0.08, vol: 0.4}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function motor(cx, cy, ang, col){
+  return '<circle cx="' + cx + '" cy="' + cy + '" r="50" fill="#13254D" stroke="' + col + '" stroke-width="5"/>' +
+    '<g transform="translate(' + cx + ',' + cy + ') rotate(' + ang.toFixed(1) + ')"><path d="M0,-36 L10,-4 L-10,-4 Z M0,36 L-10,4 L10,4 Z" fill="#FACC15"/><circle r="8" fill="#E8F1FF"/></g>' +
+    txt(cx, cy + 82, 'motor 10 Ω', 22, '#9FB2D3', 'middle', 800);
+}
+// pin current bar gauge (0..500 mA, limit line at 40 mA)
+function gauge(x, y, val, lab, dead){
+  var H = 300, h = '', fh = H*Math.min(1, val/500), ly = y + H - H*40/500;
+  h += '<rect x="' + x + '" y="' + y + '" width="54" height="' + H + '" rx="10" fill="#061024" stroke="#1A2B52" stroke-width="3"/>';
+  h += '<rect x="' + (x + 6) + '" y="' + (y + H - fh).toFixed(1) + '" width="42" height="' + fh.toFixed(1) + '" rx="6" fill="' + (val > 40 ? '#EF4444' : '#22C55E') + '"/>';
+  h += '<line x1="' + (x - 10) + '" y1="' + ly.toFixed(1) + '" x2="' + (x + 64) + '" y2="' + ly.toFixed(1) + '" stroke="#FACC15" stroke-width="4" stroke-dasharray="8 5"/>';
+  h += txt(x + 27, y - 14, lab, 20, '#9FB2D3', 'middle', 800);
+  h += txt(x + 27, y + H + 34, dead ? 'DEAD' : Math.round(val) + ' mA', 26, dead ? '#EF4444' : (val > 40 ? '#EF4444' : '#22C55E'), 'middle');
+  return h;
+}
+function frame(t){
+  var h = '';
+  // ---------- LEFT: motor straight on the pin ----------
+  var x0 = 40, ask = 500*ease((t - 0.3)/0.6), dead = t > 2.1, heat = ease((t - 0.9)/1.2);
+  h += '<rect x="' + x0 + '" y="40" width="460" height="560" rx="20" fill="#08122B" stroke="' + (t > 1 ? '#EF4444' : '#1A2B52') + '" stroke-width="4"/>';
+  h += txt(x0 + 230, 88, 'MOTOR ON THE PIN', 30, '#F97316', 'middle');
+  h += '<rect x="' + (x0 + 30) + '" y="150" width="150" height="220" rx="12" fill="#0E3B5C" stroke="#1EB4FF" stroke-width="4"/>';
+  h += txt(x0 + 105, 190, 'ARDUINO', 22, '#E8F1FF', 'middle');
+  var pinCol = dead ? '#7F1D1D' : (heat > 0.2 ? '#EF4444' : '#FACC15');
+  if (heat > 0.2 && !dead) h += '<circle cx="' + (x0 + 180) + '" cy="250" r="26" fill="#EF4444" opacity="' + (0.6*heat).toFixed(2) + '" filter="url(#glow)"/>';
+  h += '<rect x="' + (x0 + 168) + '" y="240" width="24" height="20" fill="' + pinCol + '"/>' + txt(x0 + 150, 258, 'D9', 22, '#E8F1FF', 'end');
+  h += '<line x1="' + (x0 + 192) + '" y1="250" x2="' + (x0 + 300) + '" y2="250" stroke="#FACC15" stroke-width="5"/>';
+  h += '<line x1="' + (x0 + 300) + '" y1="250" x2="' + (x0 + 300) + '" y2="290" stroke="#FACC15" stroke-width="5"/>';
+  var angL = dead ? 25 : 25*ease((t - 0.4)/1.4) + 10*Math.sin(t*40)*heat;
+  h += motor(x0 + 300, 340, angL, '#F97316');
+  h += '<line x1="' + (x0 + 300) + '" y1="390" x2="' + (x0 + 300) + '" y2="460" stroke="#6B7280" stroke-width="5"/>';
+  h += '<line x1="' + (x0 + 105) + '" y1="370" x2="' + (x0 + 105) + '" y2="460" stroke="#6B7280" stroke-width="5"/>';
+  h += '<line x1="' + (x0 + 105) + '" y1="460" x2="' + (x0 + 300) + '" y2="460" stroke="#6B7280" stroke-width="5"/>' + txt(x0 + 200, 490, 'GND', 20, '#9FB2D3', 'middle', 800);
+  if (dead) for (var k = 0; k < 3; k++){ var ph = (t*0.8 + k/3) % 1, wx = x0 + 170 + k*14; h += '<path d="M' + wx + ',' + (230 - ph*80).toFixed(1) + ' q12,-12 0,-24 q-12,-12 0,-24" stroke="#9CA3AF" stroke-width="4" fill="none" opacity="' + (1 - ph).toFixed(2) + '"/>'; }
+  h += gauge(x0 + 380, 160, ask, 'needs', false);
+  h += txt(x0 + 230, 570, dead ? 'pin burnt out ✗' : 'asks ' + Math.round(ask) + ' mA', 34, '#EF4444', 'middle');
+  // ---------- RIGHT: MOSFET driver ----------
+  var x1 = 540, on = ease((t - 0.3)/0.6), Im = on*(500 - 350*ease((t - 1.0)/1.5));
+  h += '<rect x="' + x1 + '" y="40" width="500" height="560" rx="20" fill="#08122B" stroke="' + (t > 1 ? '#22C55E' : '#1A2B52') + '" stroke-width="4"/>';
+  h += txt(x1 + 250, 88, 'PIN → MOSFET', 30, '#22C55E', 'middle');
+  h += '<rect x="' + (x1 + 20) + '" y="300" width="120" height="120" rx="12" fill="#0E3B5C" stroke="#1EB4FF" stroke-width="4"/>' + txt(x1 + 80, 338, 'ARDUINO', 18, '#E8F1FF', 'middle');
+  h += txt(x1 + 80, 372, 'D9', 22, '#E8F1FF', 'middle');
+  h += '<line x1="' + (x1 + 140) + '" y1="380" x2="' + (x1 + 250) + '" y2="380" stroke="#FACC15" stroke-width="5"/>' + txt(x1 + 195, 368, '220 Ω', 18, '#FACC15', 'middle', 800);
+  // supply and motor
+  h += txt(x1 + 300, 140, '+5 V supply', 22, '#EF4444', 'middle');
+  h += '<line x1="' + (x1 + 300) + '" y1="150" x2="' + (x1 + 300) + '" y2="170" stroke="#EF4444" stroke-width="5"/>';
+  h += motor(x1 + 300, 220, t*360*1.4*on % 360, '#1EB4FF');
+  // flyback diode drawn beside the motor
+  var dg = t > 10 ? ease((t - 10)/0.5) : 0.55;
+  h += '<g opacity="' + dg.toFixed(2) + '"><line x1="' + (x1 + 300) + '" y1="160" x2="' + (x1 + 395) + '" y2="160" stroke="#A78BFA" stroke-width="4"/><line x1="' + (x1 + 395) + '" y1="160" x2="' + (x1 + 395) + '" y2="280" stroke="#A78BFA" stroke-width="4"/>';
+  h += '<path d="M' + (x1 + 380) + ',235 L' + (x1 + 410) + ',235 L' + (x1 + 395) + ',210 Z" fill="#A78BFA"/><line x1="' + (x1 + 380) + '" y1="208" x2="' + (x1 + 410) + '" y2="208" stroke="#A78BFA" stroke-width="4"/>';
+  h += '<line x1="' + (x1 + 300) + '" y1="280" x2="' + (x1 + 395) + '" y2="280" stroke="#A78BFA" stroke-width="4"/>' + txt(x1 + 395, 304, 'diode', 18, '#A78BFA', 'middle', 800) + '</g>';
+  h += '<line x1="' + (x1 + 300) + '" y1="270" x2="' + (x1 + 300) + '" y2="340" stroke="#1EB4FF" stroke-width="5"/>';
+  var hi = (t >= 7 && t < 10) ? 0.5 + 0.5*Math.sin(t*8) : 0;
+  if (hi > 0) h += '<rect x="' + (x1 + 242) + '" y="334" width="116" height="96" rx="14" fill="#22C55E" opacity="' + (0.35*hi).toFixed(2) + '" filter="url(#glow)"/>';
+  h += '<rect x="' + (x1 + 250) + '" y="340" width="100" height="84" rx="10" fill="#1F2937" stroke="#E8F1FF" stroke-width="4"/>' + txt(x1 + 300, 378, 'MOSFET', 18, '#E8F1FF', 'middle', 800) + txt(x1 + 300, 406, 'IRLZ44N', 16, '#9FB2D3', 'middle', 800);
+  h += '<line x1="' + (x1 + 300) + '" y1="424" x2="' + (x1 + 300) + '" y2="480" stroke="#6B7280" stroke-width="5"/>' + txt(x1 + 314, 476, 'GND', 18, '#9FB2D3', 'start', 800);
+  if (on > 0.5) for (var j = 0; j < 4; j++){ var q = (t*1.0 + j/4) % 1; h += '<circle cx="' + (x1 + 284) + '" cy="' + (160 + q*310).toFixed(1) + '" r="6" fill="#FACC15"/>'; }
+  h += txt(x1 + 272, 462, Math.round(Im) + ' mA', 22, '#FACC15', 'end', 800);
+  h += gauge(x1 + 432, 180, 0, 'pin', false);
+  h += txt(x1 + 250, 570, 'pin gives ≈0 mA ✓', 34, '#22C55E', 'middle');
+  $('top').innerHTML = h;
+  var m, fa = ease((t - 3.6)/1.2);
+  if (t < 3.3) m = ['ATmega328P pin: 40 mA absolute max', 'safe: 20 mA per pin', 'small DC motor at start: 500 mA', 'left: pin feeds the motor · right: MOSFET does'];
+  else if (t < 7) m = ['start current I = V ÷ R', '5 V ÷ 10 Ω = ' + Math.round(500*fa) + ' mA', (500*fa/40).toFixed(1) + '× the 40 mA limit', 'running current ~150 mA: still 4× too much'];
+  else if (t < 10) m = ['pin → 220 Ω → MOSFET gate', 'gate needs ≈0 mA once charged', 'spike ≤ 5 V ÷ 220 Ω = 23 mA, for µs', 'motor current: from the 5 V supply'];
+  else m = ['flyback diode (1N4007) across the motor', 'stripe (cathode) to +5 V', 'logic-level MOSFET: IRLZ44N, AO3400', 'common GND for Arduino and supply'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

@@ -1,0 +1,77 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Halve the rod: 2 or|[4 times stronger?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "Same 8\u00a0mm steel rod, pushed from the ends. The 1\u00a0m rod bends sideways at 397\u00a0N"},
+  {from: 3, to: 7, text: "The 0.5\u00a0m rod holds until 1,588\u00a0N. Half the length = 4× the load!"},
+  {from: 7, to: 10, text: "Buckling: P = π² × E × I ÷ L². L is squared, so ½ the length → ¼ of L² → 4×"},
+  {from: 10, to: 13, text: "Long thin parts bend before they crush. What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 0.4, freq: 600, dur: 0.06, vol: 0.4}, {t: 2.55, freq: 150, dur: 0.6, vol: 0.85}, {t: 3.1, freq: 1300, dur: 0.08, vol: 0.4},
+          {t: 4.9, freq: 140, dur: 0.6, vol: 0.85}, {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 9.0, freq: 1700, dur: 0.15, vol: 0.5}, {t: 10.1, freq: 1300, dur: 0.08, vol: 0.4}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+var P1 = 397, P2 = 1588;
+// applied load ramps up (accelerating) and is capped at each rod's buckling load
+function load(t){ var u = Math.max(0, (t - 0.3)/2.3); return P1*u*u; }
+// one press with a rod: cx centre, len px, Pcr buckling load, tb time it buckles
+function press(cx, len, Pcr, name, t, x0, w){
+  var F = Math.min(load(t), Pcr), tb = 0.3 + 2.3*Math.sqrt(Pcr/P1), bow = ease((t - tb)/0.6)*Math.min(70, len*0.18), h = '';
+  var buck = t > tb, hold = load(t) < Pcr;
+  var yb = 560, yt = yb - len + bow*0.25;
+  h += '<rect x="' + x0 + '" y="40" width="' + w + '" height="560" rx="20" fill="#08122B" stroke="' + (buck ? '#EF4444' : (t > 0.5 ? '#22C55E' : '#1A2B52')) + '" stroke-width="4"/>';
+  h += txt(cx, 88, name, 30, buck ? '#EF4444' : '#1EB4FF', 'middle');
+  // base plate
+  h += '<rect x="' + (cx - 90) + '" y="' + yb + '" width="180" height="24" rx="6" fill="#374151" stroke="#9CA3AF" stroke-width="3"/>';
+  // press plate + ram
+  h += '<rect x="' + (cx - 90) + '" y="' + (yt - 24).toFixed(1) + '" width="180" height="24" rx="6" fill="#374151" stroke="#9CA3AF" stroke-width="3"/>';
+  h += '<rect x="' + (cx - 14) + '" y="120" width="28" height="' + Math.max(0, yt - 24 - 120).toFixed(1) + '" fill="#4B5563"/>';
+  // force arrow
+  var aw = 8 + 22*Math.min(1, F/P2);
+  h += '<path d="M' + (cx + 120) + ',' + (yt - 100).toFixed(1) + ' L' + (cx + 120) + ',' + (yt - 40).toFixed(1) + '" stroke="#F97316" stroke-width="' + (aw/2).toFixed(1) + '"/>';
+  h += '<path d="M' + (cx + 120 - aw) + ',' + (yt - 50).toFixed(1) + ' L' + (cx + 120 + aw) + ',' + (yt - 50).toFixed(1) + ' L' + (cx + 120) + ',' + (yt - 28).toFixed(1) + ' Z" fill="#F97316"/>';
+  // rod (sine bow between pinned ends)
+  var d = 'M' + cx + ',' + yt.toFixed(1);
+  for (var k = 1; k <= 30; k++){ var s = k/30; d += ' L' + (cx + bow*Math.sin(Math.PI*s)).toFixed(1) + ',' + (yt + (yb - yt)*s).toFixed(1); }
+  h += '<path d="' + d + '" stroke="' + (buck ? '#EF4444' : '#CBD5E1') + '" stroke-width="12" fill="none" stroke-linecap="round"/>';
+  h += '<circle cx="' + cx + '" cy="' + yt.toFixed(1) + '" r="9" fill="#FACC15"/><circle cx="' + cx + '" cy="' + yb + '" r="9" fill="#FACC15"/>';
+  // length marker
+  h += '<line x1="' + (cx - 70) + '" y1="' + (yb - len) + '" x2="' + (cx - 70) + '" y2="' + yb + '" stroke="#9FB2D3" stroke-width="2" stroke-dasharray="6 5"/>';
+  h += txt(cx - 80, yb - len/2 + 10, name.indexOf('0.5') >= 0 ? '0.5 m' : '1 m', 24, '#9FB2D3', 'end', 800);
+  // load readout
+  h += txt(cx, 150, fmt(F) + ' N', 46, buck ? '#EF4444' : '#FACC15', 'middle');
+  if (buck) h += txt(cx + 50, yb - len/2, 'BUCKLED', 28, '#EF4444', 'start');
+  else if (t > 0.5) h += txt(cx + 50, yb - len/2 + 0, 'holding', 24, '#22C55E', 'start', 800);
+  return h;
+}
+function frame(t){
+  var h = '';
+  h += press(250, 330, P1, 'ROD 1 m', t, 50, 470);
+  h += press(800, 165, P2, 'ROD 0.5 m', t, 560, 470);
+  if (t > 5.2 && t < 10){
+    var u = ease((t - 5.2)/0.5);
+    h += '<rect x="420" y="190" width="240" height="84" rx="42" fill="#FACC15" opacity="' + u.toFixed(2) + '"/>';
+    h += '<text x="540" y="246" font-size="48" font-weight="900" fill="#04091C" text-anchor="middle" opacity="' + u.toFixed(2) + '">4× load</text>';
+  }
+  $('top').innerHTML = h;
+  var m, fa = ease((t - 7.4)/1.0), fb = ease((t - 8.3)/1.0);
+  if (t < 3) m = ['steel rod, Ø 8 mm, pinned ends', 'push from the top, slowly more force', 'crushing it would need 12,566 N', 'but it bends sideways much earlier'];
+  else if (t < 7) m = ['1 m rod: buckles at 397 N (≈ 40 kg)', '0.5 m rod: buckles at 1,588 N (≈ 162 kg)', '1,588 ÷ 397 = 4.0', 'same steel, same diameter'];
+  else if (t < 10) m = ['P = π² × E × I ÷ L²', 'E = 200,000 N/mm² · I = π·8⁴÷64 = 201 mm⁴', '1 m: ' + fmt(397*fa) + ' N · 0.5 m: ' + fmt(1588*fb) + ' N', 'L² : 1,000² → 500² = ¼  →  load ×4'];
+  else m = ['support in the middle = two half rods → 4×', 'double the diameter: I ∝ d⁴ → 16×', 'tube beats solid rod of the same weight', 'viva: slender columns fail by buckling'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

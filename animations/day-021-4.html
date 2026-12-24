@@ -1,0 +1,92 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does your AI|[ignore the hot motor?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "Motor at 85\u00a0°C, clearly overheating. Your KNN model says “normal”"},
+  {from: 3, to: 7, text: "rpm spans 2,000, °C only 60. So √(100² + 44²) = 109 beats √(200² + 3²) = 200"},
+  {from: 7, to: 10, text: "Scale to 0–1: x′ = (x − min) ÷ (max − min). Now 0.74 vs 0.11 → FAULT ✓"},
+  {from: 10, to: 13, text: "Fix: use a scaler, fit on training data only. What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 0.5, freq: 900, dur: 0.06, vol: 0.4}, {t: 2.3, freq: 200, dur: 0.5, vol: 0.75}, {t: 3.1, freq: 1300, dur: 0.08, vol: 0.4},
+          {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 8.6, freq: 1800, dur: 0.15, vol: 0.55}, {t: 10.1, freq: 1300, dur: 0.08, vol: 0.4}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+var NORM = [[1200, 38], [1600, 41], [2100, 45], [2600, 40], [2900, 48], [2300, 36]];
+var FAULT = [[1300, 88], [2400, 84], [1800, 90], [2750, 86]];
+var X = [1500, 85], N = [1600, 41], F = [1300, 88];
+function dot(x, y, col, r){ return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r || 11) + '" fill="' + col + '" stroke="#04091C" stroke-width="3"/>'; }
+function line(a, b, col, u, wd){ var ex = a[0] + (b[0] - a[0])*u, ey = a[1] + (b[1] - a[1])*u; return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + col + '" stroke-width="' + (wd || 5) + '" stroke-dasharray="10 6"/>'; }
+function frame(t){
+  var h = '', pop = ease(t/0.6);
+  // ---------- LEFT: raw units, drawn to the same scale (0.2 px per rpm AND per °C) ----------
+  var x0 = 50, w0 = 470;
+  h += '<rect x="' + x0 + '" y="40" width="' + w0 + '" height="560" rx="20" fill="#08122B" stroke="' + (t > 2.2 ? '#EF4444' : '#1A2B52') + '" stroke-width="4"/>';
+  h += txt(x0 + w0/2, 88, 'RAW NUMBERS', 30, '#F97316', 'middle');
+  h += txt(x0 + w0/2, 122, 'same scale: 1 rpm = 1 °C', 22, '#9FB2D3', 'middle', 700);
+  var PX = 0.2, ox = x0 + 35, oy = 330;           // (1000 rpm, 30 °C) at (ox, oy)
+  function rp(p){ return [ox + (p[0] - 1000)*PX, oy - (p[1] - 30)*PX]; }
+  h += '<line x1="' + ox + '" y1="' + oy + '" x2="' + (ox + 400) + '" y2="' + oy + '" stroke="#475569" stroke-width="3"/>';
+  h += '<rect x="' + ox + '" y="' + (oy - 12) + '" width="400" height="12" fill="#1EB4FF" opacity="0.15"/>';
+  h += txt(ox + 200, oy + 40, 'rpm 1,000 → 3,000 = 400 px', 22, '#9FB2D3', 'middle', 800);
+  h += '<path d="M' + (ox + 410) + ',' + (oy - 12) + ' l14,0 m-7,0 l0,12 m-7,0 l14,0" stroke="#FACC15" stroke-width="3" fill="none"/>';
+  h += txt(ox + 400, oy - 30, '°C 30 → 90 = 12 px!', 22, '#FACC15', 'end', 800);
+  NORM.forEach(function(p){ var q = rp(p); h += dot(q[0], q[1], '#22C55E', 8*pop); });
+  FAULT.forEach(function(p){ var q = rp(p); h += dot(q[0], q[1], '#EF4444', 8*pop); });
+  var rx = rp(X), rn = rp(N), rf = rp(F), lu = ease((t - 0.8)/0.8);
+  h += line(rx, rn, '#22C55E', lu, 4) + line(rx, rf, '#EF4444', lu, 4);
+  h += dot(rx[0], rx[1], '#FACC15', 10 + 3*Math.sin(t*8));
+  // zoomed distance readout
+  var du = ease((t - 1.0)/1.0);
+  h += txt(x0 + 40, 420, 'to normal: ' + (109.3*du).toFixed(0), 32, '#22C55E', 'start');
+  h += txt(x0 + 40, 466, 'to fault: ' + (200*du).toFixed(0), 32, '#EF4444', 'start');
+  if (t > 2.2){ h += txt(x0 + w0/2, 560, 'says: NORMAL ✗', 40, '#EF4444', 'middle'); }
+  h += txt(x0 + 40, 220, '85 °C motor', 24, '#FACC15', 'start', 800);
+  h += '<line x1="' + (x0 + 110) + '" y1="228" x2="' + rx[0].toFixed(1) + '" y2="' + (rx[1] - 14).toFixed(1) + '" stroke="#FACC15" stroke-width="3"/>';
+  // ---------- RIGHT: each feature scaled to 0..1 ----------
+  var x1 = 560, w1 = 470, sx = x1 + 70, sy = 480, S = 300;    // plot origin and size
+  var on = ease((t - 7.2)/0.8);
+  h += '<rect x="' + x1 + '" y="40" width="' + w1 + '" height="560" rx="20" fill="#08122B" stroke="' + (t > 8.5 ? '#22C55E' : '#1A2B52') + '" stroke-width="4"/>';
+  h += txt(x1 + w1/2, 88, 'SCALED 0 – 1', 30, '#22C55E', 'middle');
+  h += txt(x1 + w1/2, 122, 'x′ = (x − min) ÷ (max − min)', 22, '#9FB2D3', 'middle', 700);
+  h += '<line x1="' + sx + '" y1="' + sy + '" x2="' + (sx + S) + '" y2="' + sy + '" stroke="#475569" stroke-width="3"/><line x1="' + sx + '" y1="' + sy + '" x2="' + sx + '" y2="' + (sy - S) + '" stroke="#475569" stroke-width="3"/>';
+  h += txt(sx + S/2, sy + 34, 'rpm (0–1)', 22, '#9FB2D3', 'middle', 800);
+  h += '<text x="' + (sx - 24) + '" y="' + (sy - S/2) + '" font-size="22" font-weight="800" fill="#9FB2D3" text-anchor="middle" transform="rotate(-90 ' + (sx - 24) + ' ' + (sy - S/2) + ')">°C (0–1)</text>';
+  // before t=7 the right plot shows the squashed version too, then it stretches open
+  function sp(p){ var u = (p[0] - 1000)/2000, v = (p[1] - 30)/60, vs = v*(12/S); var vv = vs + (v - vs)*on; return [sx + u*S, sy - vv*S]; }
+  NORM.forEach(function(p){ var q = sp(p); h += dot(q[0], q[1], '#22C55E', 8*pop); });
+  FAULT.forEach(function(p){ var q = sp(p); h += dot(q[0], q[1], '#EF4444', 8*pop); });
+  var sxp = sp(X), snp = sp(N), sfp = sp(F), lu2 = ease((t - 8.0)/0.6);
+  h += line(sxp, snp, '#22C55E', lu2, 4) + line(sxp, sfp, '#EF4444', lu2, 4);
+  h += dot(sxp[0], sxp[1], '#FACC15', 10 + 3*Math.sin(t*8));
+  if (t < 7.2) h += txt(x1 + w1/2, 300, 'stretch °C open…', 30, '#64748B', 'middle');
+  if (t > 8.0){
+    var d2 = ease((t - 8.0)/0.8);
+    h += txt(sxp[0] + 30, sxp[1] + 70, 'to fault: ' + (0.11*d2).toFixed(2), 26, '#EF4444', 'start');
+    h += txt(snp[0] + 20, snp[1] - 30, 'to normal: ' + (0.74*d2).toFixed(2), 26, '#22C55E', 'start');
+  }
+  if (t > 8.6){
+    h += '<circle cx="' + sfp[0].toFixed(1) + '" cy="' + sfp[1].toFixed(1) + '" r="24" fill="none" stroke="#EF4444" stroke-width="5" filter="url(#glow)"/>';
+    h += txt(x1 + w1/2, 580, 'says: FAULT ✓', 40, '#22C55E', 'middle');
+  }
+  $('top').innerHTML = h;
+  var m, fa = ease((t - 3.4)/1.2);
+  if (t < 3) m = ['KNN: copy the label of the nearest point', 'new reading: 1,500 rpm, 85 °C', 'nearest = normal motor → "normal" ✗', 'green = normal · red = fault'];
+  else if (t < 7) m = ['to normal (1,600 rpm, 41 °C): √(100² + 44²)', 'to fault (1,300 rpm, 88 °C): √(200² + 3²)', (109*fa).toFixed(0) + ' < ' + (200*fa).toFixed(0) + ' → "normal" wins', 'a 100 rpm gap counts more than 44 °C'];
+  else if (t < 10) m = ['rpm′ = (rpm − 1000) ÷ 2000 · °C′ = (°C − 30) ÷ 60', 'to normal: √(0.05² + 0.73²) = 0.74', 'to fault: √(0.10² + 0.05²) = 0.11 ✓', 'both features now count equally'];
+  else m = ['sklearn: StandardScaler or MinMaxScaler', 'fit on training data, then transform test', 'same for KNN, SVM, k-means, neural nets', 'trees (random forest) do not need it'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
