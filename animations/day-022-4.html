@@ -1,0 +1,91 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why did your ESP32 die|[with an HC-SR04?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "HC-SR04 runs on 5\u00a0V, so ECHO sends 5\u00a0V pulses. An ESP32 pin takes max 3.6\u00a0V"},
+  {from: 3, to: 7, text: "Above 3.6\u00a0V the pin's protection diode conducts and heats up. The pin (or chip) dies"},
+  {from: 7, to: 10, text: "Fix: 1\u00a0kΩ + 2\u00a0kΩ divider. V = 5 × 2 ÷ (1 + 2) = 3.33\u00a0V ✓"},
+  {from: 10, to: 13, text: "Do this for every 5\u00a0V sensor output. What broke in your last project? 👇"}
+];
+SOUNDS = [{t: 2.4, freq: 180, dur: 0.5, vol: 0.75}, {t: 3.1, freq: 1300, dur: 0.08, vol: 0.4}, {t: 7.1, freq: 1300, dur: 0.08, vol: 0.4},
+          {t: 8.7, freq: 1800, dur: 0.15, vol: 0.55}, {t: 10.1, freq: 1300, dur: 0.08, vol: 0.4}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '" stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function res(x, y1, y2, col){            // vertical zig-zag resistor
+  var d = 'M' + x + ',' + y1 + ' L' + x + ',' + (y1 + 10), n = 6, seg = (y2 - y1 - 20)/n;
+  for (var i = 0; i < n; i++) d += ' L' + (x + (i % 2 ? -14 : 14)) + ',' + (y1 + 10 + seg*(i + 0.5));
+  d += ' L' + x + ',' + (y2 - 10) + ' L' + x + ',' + y2;
+  return '<path d="' + d + '" stroke="' + col + '" stroke-width="5" fill="none" stroke-linejoin="round"/>';
+}
+function frame(t){
+  var h = '', ph = (t % 0.7), high = ph < 0.3;     // echo pulses (slowed down)
+  var dead = t > 2.4, rightOn = t >= 7;
+  var P = [{x: 50, fix: false}, {x: 565, fix: true}];
+  for (var k = 0; k < 2; k++){
+    var x0 = P[k].x, fix = P[k].fix, on = fix ? rightOn : true, dim = on ? 1 : 0.35;
+    var col = fix ? '#22C55E' : '#EF4444', v = fix ? 3.33 : 5.0;
+    h += '<g opacity="' + dim + '">';
+    h += '<rect x="' + x0 + '" y="30" width="465" height="570" rx="20" fill="#08122B" stroke="' + (on ? col : '#1A2B52') + '" stroke-width="4"/>';
+    h += txt(x0 + 232, 72, fix ? 'WITH 1 kΩ + 2 kΩ' : 'DIRECT WIRE', 30, col, 'middle');
+    // HC-SR04 board
+    h += '<rect x="' + (x0 + 92) + '" y="92" width="280" height="96" rx="10" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="3"/>';
+    h += '<circle cx="' + (x0 + 162) + '" cy="140" r="34" fill="#9FB2D3" stroke="#475569" stroke-width="6"/><circle cx="' + (x0 + 302) + '" cy="140" r="34" fill="#9FB2D3" stroke="#475569" stroke-width="6"/>';
+    h += txt(x0 + 232, 146, 'HC-SR04', 18, '#E8F1FF', 'middle', 800);
+    h += txt(x0 + 232, 212, 'ECHO (5 V)', 20, '#F97316', 'middle', 800);
+    var wc = (on && high) ? (fix ? '#F97316' : '#EF4444') : '#475569';
+    var pinV = (on && high) ? v : 0;
+    if (!fix){
+      h += '<line x1="' + (x0 + 232) + '" y1="222" x2="' + (x0 + 232) + '" y2="430" stroke="' + wc + '" stroke-width="6"/>';
+    } else {
+      h += '<line x1="' + (x0 + 232) + '" y1="222" x2="' + (x0 + 232) + '" y2="240" stroke="' + wc + '" stroke-width="6"/>';
+      h += res(x0 + 232, 240, 310, wc) + txt(x0 + 256, 285, '1 kΩ', 24, '#E8F1FF', 'start', 800);
+      var nc = (on && high) ? '#22C55E' : '#475569';
+      h += '<line x1="' + (x0 + 232) + '" y1="310" x2="' + (x0 + 232) + '" y2="430" stroke="' + nc + '" stroke-width="6"/>';
+      h += '<circle cx="' + (x0 + 232) + '" cy="340" r="8" fill="' + nc + '"/>';
+      h += '<line x1="' + (x0 + 232) + '" y1="340" x2="' + (x0 + 380) + '" y2="340" stroke="' + nc + '" stroke-width="5"/>';
+      h += res(x0 + 380, 340, 420, nc) + txt(x0 + 404, 390, '2 kΩ', 24, '#E8F1FF', 'start', 800);
+      h += '<path d="M' + (x0 + 356) + ',422 l48,0 m-38,10 l28,0 m-18,10 l8,0" stroke="#9FB2D3" stroke-width="4"/>' + txt(x0 + 380, 470, 'GND', 18, '#9FB2D3', 'middle', 800);
+    }
+    // ESP32
+    var burnt = !fix && dead;
+    h += '<rect x="' + (x0 + 120) + '" y="430" width="200" height="80" rx="10" fill="' + (burnt ? '#3F1D1D' : '#111827') + '" stroke="' + (burnt ? '#EF4444' : '#9FB2D3') + '" stroke-width="4"/>';
+    h += txt(x0 + 220, 482, 'ESP32', 28, burnt ? '#EF4444' : '#E8F1FF', 'middle');
+    h += '<circle cx="' + (x0 + 232) + '" cy="430" r="11" fill="' + (burnt ? '#EF4444' : '#FACC15') + '"' + (burnt ? ' filter="url(#glow)"' : '') + '/>';
+    if (burnt){
+      for (var s = 0; s < 3; s++){ var sy = 420 - ((t*60 + s*30) % 90); h += '<circle cx="' + (x0 + 250 + s*12) + '" cy="' + sy.toFixed(1) + '" r="' + (8 + s*3) + '" fill="#64748B" opacity="' + (0.5 - (420 - sy)/200).toFixed(2) + '"/>'; }
+      h += txt(x0 + 232, 545, 'GPIO damaged ✗', 30, '#EF4444', 'middle');
+    }
+    // pin voltage readout
+    h += txt(x0 + 30, 330, 'at the pin', 22, '#9FB2D3', 'start', 800);
+    h += txt(x0 + 30, 384, on ? (fix ? (3.33*ease((t - 7.6)/0.8)).toFixed(2) : '5.00') + ' V' : '? V', 46, on ? col : '#64748B', 'start');
+    if (fix && t >= 10) h += txt(x0 + 232, 545, 'pin safe ✓  ·  1.7 mA', 30, '#22C55E', 'middle');
+    // 0..5 V gauge with the 3.6 V limit
+    var gx = x0 + 40, gw = 385, gy = 565, f = pinV/5;
+    h += '<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="20" rx="6" fill="#0B1A3D" stroke="#1A2B52" stroke-width="2"/>';
+    h += '<rect x="' + gx + '" y="' + gy + '" width="' + (gw*f).toFixed(1) + '" height="20" rx="6" fill="' + col + '"/>';
+    var lx = gx + gw*3.6/5;
+    h += '<line x1="' + lx + '" y1="' + (gy - 10) + '" x2="' + lx + '" y2="' + (gy + 30) + '" stroke="#FACC15" stroke-width="4"/>';
+    h += '</g>';
+  }
+  $('top').innerHTML = h;
+  var m, u = ease((t - 7.3)/1.2);
+  if (t < 3) m = ['HC-SR04: VCC = 5 V → ECHO high = 5 V', 'ESP32 GPIO absolute max = 3.6 V', '5.0 V > 3.6 V ✗', 'yellow line on the meter = 3.6 V limit'];
+  else if (t < 7) m = ['inside the pin: protection diode to 3.3 V', 'above ~3.6 V it conducts → current + heat', 'dead pin, sometimes a dead chip', 'it may work for days, then fail'];
+  else if (t < 10) m = ['V = Vin × R2 ÷ (R1 + R2)', 'V = 5 × 2 ÷ (1 + 2)', 'V = ' + (3.33*u).toFixed(2) + ' V ✓', 'HIGH needs > 2.5 V on ESP32 → still HIGH ✓'];
+  else m = ['current: 5 V ÷ 3 kΩ = 1.7 mA (tiny)', 'TRIG can stay direct: 3.3 V triggers it', 'same fix: any 5 V sensor output', 'or buy the 3.3 V version: HC-SR04P'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>

@@ -1,0 +1,59 @@
+{
+ "day": 22,
+ "date_ist": "2026-12-27",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "topic": "Flywheel storing energy: double the diameter → 4× the energy (E = ½·I·ω², I = m·r²)",
+   "format": "What happens if…?",
+   "part": 69,
+   "hook": "Double the flywheel: 2× or 4× the energy?",
+   "caption": "Flywheel energy explained ⚙️ Double the flywheel: 2× or 4× the energy?\n\n4×. Same 2 kg ring, same 600 rpm, only the diameter doubles (30 → 60 cm).\nMath: E = ½ × I × ω², and for a ring I = m × r². 600 rpm = 62.8 rad/s. Ø 30 cm: I = 2 × 0.15² = 0.045 → 88.8 J. Ø 60 cm: I = 0.18 → 355 J.\nThat is enough to lift a 1 kg weight 9 m vs 36 m.\nDesign tip: put the mass at the rim. A ring stores 2× a solid disc of the same mass (½·m·r²), which is why engine flywheels are heavy at the edge. Doubling rpm also gives 4× (ω²).\n\nEngineering in 15 seconds · Part #69. Follow for part #70 🔁\n👇 What broke in your last project?\n\n#mechanicalengineering #flywheel #engineeringstudents #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-022-1.html",
+   "video": "videos/day-022-1.mp4",
+   "due_at_berlin": "2026-12-27T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "topic": "Why a servo jitters when it should hold still (ADC noise flips map() 89° ↔ 90°, 1° = 10.3 µs > SG90 10 µs dead band)",
+   "format": "Build it step by step",
+   "part": 70,
+   "hook": "Why does your servo buzz at rest?",
+   "caption": "Servo jitter explained 🤖 Why does your servo buzz at rest?\n\nYour pot is perfectly still, but the SG90 twitches 89° ↔ 90° and buzzes.\nWhat it is: a servo is a feedback loop. A pot inside measures the horn and the motor moves until it matches your pulse.\nHow it works: analogRead noise of ±2 counts is normal. Sitting at 511/512, map(x, 0, 1023, 0, 180) flips between 89° and 90°, a new target every time.\nMath: 1° = (2400 − 544) ÷ 180 = 10.3 µs (89° = 1461 µs, 90° = 1472 µs). The SG90 dead band is only 10 µs, so every flicker becomes a real move.\nReal example: on a 20 cm arm, 1° = 200 mm × π ÷ 180 = 3.5 mm at the tip, up to 50 corrections a second (one pulse every 20 ms).\nFix you can copy: average 16 reads (noise ÷ 4) and only call servo.write() if the angle changes by 2° or more. Still buzzing? Give the servo its own 5 V supply.\n\nEngineering explained · Part #70. Follow for part #71 🔁\n👇 What broke in your last project?\n\n#robotics #servo #arduino #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-022-2.html",
+   "video": "videos/day-022-2.mp4",
+   "due_at_berlin": "2026-12-27T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "topic": "Anomaly detection in sensor data: why a 3σ alarm rings 233 times a day (0.27% × 86,400) and the 3-in-a-row fix",
+   "format": "Live experiment",
+   "part": 71,
+   "hook": "Why does your alarm ring 233 times a day?",
+   "caption": "Anomaly detection explained 🧠 Why does your alarm ring 233 times a day?\n\nHealthy motor, 1 vibration reading per second, alarm when a reading is more than 3σ from the mean.\nMath: even normal data lands outside ±3σ 0.27% of the time. 86,400 readings a day × 0.0027 = 233 false alarms.\nFix you can copy: alarm only after 3 readings in a row. 0.0027³ × 86,400 = 0.0017 per day → about 1 false alarm in 590 days (1.6 years). A real fault stays high, so you still catch it in 3 s.\nOther option: a 4σ limit gives about 5.5 false alarms a day.\n\nEngineering in 15 seconds · Part #71. Follow for part #72 🔁\n👇 What broke in your last project?\n\n#machinelearning #anomalydetection #predictivemaintenance #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-022-3.html",
+   "video": "videos/day-022-3.mp4",
+   "due_at_berlin": "2026-12-27T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "topic": "Why 3.3 V vs 5 V matters: HC-SR04 5 V ECHO kills an ESP32 pin (max 3.6 V), 1 kΩ + 2 kΩ divider → 3.33 V",
+   "format": "Side by side",
+   "part": 72,
+   "hook": "Why did your ESP32 die with an HC-SR04?",
+   "caption": "ESP32 ultrasonic sensor explained ⚡ Why did your ESP32 die with an HC-SR04?\n\nThe HC-SR04 runs on 5 V, so its ECHO pin sends 5 V pulses. An ESP32 pin is rated 3.6 V absolute max. Above that, the pin's protection diode conducts and heats up: dead pin, sometimes a dead chip. It can work for days and then fail.\nFix you can copy: ECHO → 1 kΩ → GPIO, and 2 kΩ from GPIO to GND. V = 5 × 2 ÷ (1 + 2) = 3.33 V ✓ (HIGH on ESP32 needs about 2.5 V). Current: 5 V ÷ 3 kΩ = 1.7 mA.\nTRIG can usually stay direct (3.3 V triggers it). Or buy the 3.3 V version, HC-SR04P.\n\nEngineering in 15 seconds · Part #72. Follow for part #73 🔁\n👇 What broke in your last project?\n\n#esp32 #arduino #electronics #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-022-4.html",
+   "video": "videos/day-022-4.mp4",
+   "due_at_berlin": "2026-12-27T16:30:00+01:00"
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 27;
+HOOK = "Why does your servo|[buzz at rest?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "Your pot is perfectly still, but the SG90 buzzes and twitches 89° ↔ 90°. Why?"},
+  {from: 3, to: 8, label: "1 · What it is", text: "A feedback loop: a pot inside measures the horn. The motor moves until it matches your pulse"},
+  {from: 8, to: 13, label: "2 · How it works", text: "Your analogRead flickers 511 ↔ 512. map() turns that into 89° ↔ 90°: a new target"},
+  {from: 13, to: 18, label: "3 · The math", text: "1° = (2400 − 544) ÷ 180 = 10.3\u00a0µs. Wider than the SG90's 10\u00a0µs dead band → it moves"},
+  {from: 18, to: 23, label: "4 · Real example", text: "On a 20\u00a0cm arm, 1° = 3.5\u00a0mm at the tip. Up to 50 corrections a second = the buzz"},
+  {from: 23, to: 27, label: "5 · Tip", text: "Average 16 reads, write only if it changes 2° or more. What broke in your last project? 👇"}
+];
+SOUNDS = [];
+[3, 8, 13, 18, 23].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function hash(n){ var x = Math.sin(n*127.1 + 311.7)*43758.5453; return x - Math.floor(x); }
+var RATE = 6;                                            // new reading shown 6 times a second
+var NOISE = [512, 511, 513, 511, 512, 510, 512, 511, 514, 511, 512, 511, 513, 510, 512, 511];
+function rawAt(i){ return NOISE[((i % 16) + 16) % 16]; }
+function angleOf(r){ return Math.floor(r*180/1023); }    // Arduino map(r, 0, 1023, 0, 180)
+function pulseOf(a){ return 544 + Math.floor(a*1856/180); } // Servo library: 0° = 544 µs, 180° = 2400 µs
+function quiet(t){ return (t >= 3 && t < 8) || t >= 23.6; }
+for (var s = 0; s < 27*RATE; s++){                       // a click on every real move
+  var tt = s/RATE; if (quiet(tt) || tt < 0.2) continue;
+  if (angleOf(rawAt(s)) != angleOf(rawAt(s - 1))) SOUNDS.push({t: tt, freq: 160, dur: 0.05, vol: 0.5});
+}
+function cmdAt(t){ var i = Math.floor(t*RATE); return quiet(t) ? {r: 512, a: 90} : {r: rawAt(i), a: angleOf(rawAt(i))}; }
+function hornAt(t){                                       // horn follows the command with a short lag
+  var i = Math.floor(t*RATE), u = ease((t*RATE - i)/0.45);
+  var a1 = cmdAt(i/RATE).a, a0 = cmdAt((i - 1)/RATE).a;
+  return a0 + (a1 - a0)*u;
+}
+function frame(t){
+  var h = '', c = cmdAt(t), hp = hornAt(t), moving = Math.abs(hp - c.a) > 0.02 || (c.a != 90 && !quiet(t)), p = pulseOf(c.a);
+  var step = t < 3 ? 0 : t < 8 ? 1 : t < 13 ? 2 : t < 18 ? 3 : t < 23 ? 4 : 5;
+  // ---------- LEFT: the Arduino side ----------
+  h += '<rect x="50" y="30" width="470" height="570" rx="20" fill="#08122B" stroke="' + (step == 2 ? '#F97316' : '#1A2B52') + '" stroke-width="4"/>';
+  h += txt(80, 76, 'ARDUINO', 30, '#1EB4FF');
+  // pot knob, perfectly still
+  h += '<circle cx="140" cy="170" r="50" fill="#1E293B" stroke="#9FB2D3" stroke-width="5"/><line x1="140" y1="170" x2="140" y2="128" stroke="#FACC15" stroke-width="8" stroke-linecap="round"/>';
+  h += txt(140, 250, 'your pot: still', 22, '#9FB2D3', 'middle', 800);
+  h += txt(230, 140, step == 5 ? 'avg of 16 reads' : 'analogRead', 24, '#9FB2D3', 'start', 800);
+  var flick = !quiet(t) && c.r != 512;
+  h += txt(230, 210, String(c.r), 66, flick ? '#F97316' : '#E8F1FF', 'start', 900, 'DejaVu Sans Mono');
+  if (step == 2) h += '<rect x="222" y="148" width="150" height="80" rx="12" fill="none" stroke="#F97316" stroke-width="4" filter="url(#glow)"/>';
+  h += '<path d="M285,240 l0,28 m-10,-10 l10,10 l10,-10" stroke="#475569" stroke-width="4" fill="none"/>';
+  h += txt(285, 304, 'map(x, 0, 1023, 0, 180)', 24, '#9FB2D3', 'middle', 700, 'DejaVu Sans Mono');
+  h += txt(285, 384, c.a + '°', 72, c.a != 90 ? '#F97316' : '#22C55E', 'middle');
+  h += '<path d="M285,404 l0,24 m-10,-10 l10,10 l10,-10" stroke="#475569" stroke-width="4" fill="none"/>';
+  h += txt(285, 462, 'servo.write → pulse', 24, '#9FB2D3', 'middle', 800);
+  h += txt(285, 530, p + ' µs', 56, step == 3 ? '#FACC15' : '#E8F1FF', 'middle', 900, 'DejaVu Sans Mono');
+  if (step == 3) h += '<rect x="150" y="484" width="270" height="66" rx="12" fill="none" stroke="#FACC15" stroke-width="4" filter="url(#glow)"/>';
+  if (step == 5) h += txt(285, 580, 'write only if change ≥ 2°', 24, '#22C55E', 'middle', 800);
+  // ---------- RIGHT: the servo ----------
+  h += '<rect x="540" y="30" width="490" height="570" rx="20" fill="#08122B" stroke="' + (step == 1 ? '#1EB4FF' : '#1A2B52') + '" stroke-width="4"/>';
+  h += txt(570, 76, 'SG90 SERVO', 30, '#1EB4FF');
+  h += txt(1000, 76, 'twitch drawn 4×', 20, '#64748B', 'end', 800);
+  var PX = 640, PY = 360, AL = 250, base = -50*Math.PI/180, va = base - (hp - 90)*4*Math.PI/180;
+  // servo body with the inside parts
+  h += '<rect x="580" y="320" width="230" height="130" rx="14" fill="#1E3A8A" stroke="#1EB4FF" stroke-width="4"/>';
+  var gl = step == 1 ? 1 : 0;
+  h += '<circle cx="620" cy="410" r="20" fill="#0B1A3D" stroke="' + (gl ? '#FACC15' : '#9FB2D3') + '" stroke-width="4"' + (gl ? ' filter="url(#glow)"' : '') + '/>';
+  h += '<line x1="620" y1="410" x2="' + (620 + 16*Math.cos(va)).toFixed(1) + '" y2="' + (410 + 16*Math.sin(va)).toFixed(1) + '" stroke="#FACC15" stroke-width="4"/>';
+  h += '<rect x="700" y="392" width="80" height="38" rx="8" fill="#0B1A3D" stroke="' + (moving && !quiet(t) ? '#EF4444' : '#9FB2D3') + '" stroke-width="4"/>';
+  h += txt(740, 419, 'motor', 20, '#E8F1FF', 'middle', 800);
+  if (step == 1){
+    h += txt(690, 480, 'inner pot', 22, '#FACC15', 'middle', 800);
+    h += txt(935, 128, 'your pulse', 24, '#F97316', 'middle', 800);
+    h += '<path d="M935,140 L935,176" stroke="#F97316" stroke-width="4" fill="none"/>';
+    h += '<rect x="880" y="180" width="110" height="44" rx="10" fill="#0B1A3D" stroke="#FACC15" stroke-width="4"/>' + txt(935, 210, 'compare', 20, '#FACC15', 'middle', 800);
+    h += '<path d="M620,432 L620,505 L1010,505 L1010,202 L990,202" stroke="#FACC15" stroke-width="4" fill="none" stroke-dasharray="8 6"/>';
+    h += '<path d="M890,224 L790,390" stroke="#EF4444" stroke-width="4" fill="none"/>' + txt(850, 330, 'error', 22, '#EF4444', 'start', 800) + txt(850, 356, '→ motor', 22, '#EF4444', 'start', 800);
+    h += txt(800, 565, 'match → holds still ✓', 28, '#22C55E', 'middle');
+  }
+  // horn + 20 cm arm
+  var ex = PX + AL*Math.cos(va), ey = PY + AL*Math.sin(va);
+  if (step == 4){
+    var g0 = base, g1 = base + 4*Math.PI/180;  // the 1° (drawn 4×) arc the tip travels
+    h += '<path d="M' + (PX + AL*Math.cos(g0)).toFixed(1) + ',' + (PY + AL*Math.sin(g0)).toFixed(1) + ' A' + AL + ',' + AL + ' 0 0 1 ' + (PX + AL*Math.cos(g1)).toFixed(1) + ',' + (PY + AL*Math.sin(g1)).toFixed(1) + '" stroke="#FACC15" stroke-width="12" fill="none" opacity="0.6"/>';
+    h += txt(ex + 30, ey + 10, '3.5 mm', 34, '#FACC15', 'start');
+    h += txt(PX + 70, PY - 150, '20 cm', 28, '#E8F1FF', 'middle');
+  }
+  h += '<line x1="' + PX + '" y1="' + PY + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#E8F1FF" stroke-width="22" stroke-linecap="round"/>';
+  h += '<circle cx="' + PX + '" cy="' + PY + '" r="20" fill="#9FB2D3" stroke="#04091C" stroke-width="4"/>';
+  h += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="13" fill="#FACC15"/>';
+  if (!quiet(t) && step != 3 && Math.abs(hp - c.a) > 0.05){
+    for (var k = 0; k < 3; k++) h += '<path d="M' + (ex + 24 + k*14).toFixed(1) + ',' + (ey - 20 - k*8).toFixed(1) + ' l8,-8 m-4,22 l10,-6" stroke="#EF4444" stroke-width="4"/>';
+  }
+  if (step == 0 && t > 0.6) h += txt(900, 300, 'bzzt', 40, '#EF4444', 'middle');
+  if (step == 5) h += txt(900, 300, 'quiet ✓', 40, '#22C55E', 'middle');
+  // dead-band gauge (from step 3): pulse axis 1450 .. 1485 µs
+  if (step == 3 || step == 4){
+    var gx = 570, gw = 430, gy = 520, lo = 1450, hi = 1485;
+    function X(us){ return gx + (us - lo)/(hi - lo)*gw; }
+    var hold = pulseOf(hp >= 89.5 ? 90 : 89);
+    h += txt(gx, gy - 22, 'dead band ±5 µs around the horn', 22, '#9FB2D3', 'start', 800);
+    h += '<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="40" rx="8" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>';
+    h += '<rect x="' + X(hold - 5).toFixed(1) + '" y="' + gy + '" width="' + (X(hold + 5) - X(hold - 5)).toFixed(1) + '" height="40" rx="6" fill="#22C55E" opacity="0.35"/>';
+    h += '<line x1="' + X(p).toFixed(1) + '" y1="' + (gy - 6) + '" x2="' + X(p).toFixed(1) + '" y2="' + (gy + 46) + '" stroke="#F97316" stroke-width="6"/>';
+    h += txt(X(1461), gy + 74, '1461', 22, '#9FB2D3', 'middle', 800) + txt(X(1472), gy + 74, '1472', 22, '#9FB2D3', 'middle', 800);
+  }
+  $('top').innerHTML = h;
+  var m;
+  if (step == 0) m = ['pot → analogRead → map() → servo.write()', 'reading now: ' + c.r + ' → ' + c.a + '°', 'nothing moves, but it buzzes', 'SG90 + Arduino Servo library'];
+  else if (step == 1) m = ['servo = closed loop, every 20 ms', 'error = your pulse − inner pot', 'error inside dead band → motor off', 'same pulse every time → it holds still'];
+  else if (step == 2) m = ['ADC noise ±2 counts is normal', '510, 511 → 89°   ·   512, 513, 514 → 90°', 'read ' + c.r + ' → ' + c.a + '° → ' + p + ' µs', 'sitting on a boundary = endless flicker'];
+  else if (step == 3) m = ['1° = (2400 − 544) ÷ 180 = 10.3 µs', '89° → 1461 µs · 90° → 1472 µs (11 µs)', '11 µs > 10 µs dead band → MOVE', 'every flicker becomes a real correction'];
+  else if (step == 4) m = ['tip move = 200 mm × π ÷ 180 = 3.5 mm', 'pulse every 20 ms = 50 per second', 'motor kicks back and forth = buzz + heat', 'it also wears the gears and drains power'];
+  else m = ['avg of 16 reads: noise ÷ √16 = ÷ 4', 'if (abs(a − last) >= 2) servo.write(a)', 'servo stays at 90° → silent', 'still buzzing? check a separate 5 V supply'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
