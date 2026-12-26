@@ -1,0 +1,59 @@
+{
+ "day": 23,
+ "date_ist": "2026-12-28",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "topic": "Servo vs stepper vs DC for robots: speed → DC, angle → servo, exact position → stepper (v = rpm/60·π·d = 1.02 m/s, 40 mm ÷ 200 steps = 0.2 mm/step, 10.3 µs per servo degree)",
+   "format": "Side by side",
+   "hook": "Why does a robot need 3 kinds of motors?",
+   "caption": "Servo vs stepper vs DC motor explained 🤖 Why does a robot need 3 kinds of motors?\n\nWheels, arm joint, 3D-printer axis: three jobs, so three motors.\nWhat it is: a DC motor controls SPEED, a servo controls ANGLE (0–180°), a stepper moves in exact STEPS.\nHow it works: a DC motor just spins while powered. A servo has a pot inside and a feedback loop that holds the angle. A stepper jumps 1.8° per pulse (200 steps per turn) and counts them, no sensor.\nMath: N20 at 300 rpm with a 6.5 cm wheel → 300 ÷ 60 × π × 0.065 = 1.02 m/s. NEMA 17 + GT2 20-tooth pulley (40 mm per turn) → 40 ÷ 200 = 0.2 mm per step. Servo: (2400 − 544) ÷ 180 = 10.3 µs per degree.\nReal example: line follower = N20/TT DC motors, robot arm = MG996R servos, 3D printer = NEMA 17 steppers.\nProject tip: speed → DC (+ encoder if you need distance), angle → servo, exact position → stepper. Viva line: stepper = open loop, servo = closed loop.\n\nEngineering explained · Part #73. Follow for part #74 🔁\n👇 What broke in your last project?\n\n#robotics #servomotor #steppermotor #engineeringin15seconds #fusionmecto",
+   "part": 73,
+   "animation": "animations/day-023-1.html",
+   "video": "videos/day-023-1.mp4",
+   "due_at_berlin": "2026-12-28T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "topic": "How a chatbot predicts the next word: sampling with temperature (p = e^(z/T) ÷ Σ; Arduino 99.3% at T = 0.2, 66.5% at T = 1, 50.6% at T = 2)",
+   "format": "What happens if…?",
+   "hook": "Same question, why a different answer?",
+   "caption": "ChatGPT temperature explained 🧠 Same question, why a different answer?\n\nThe chatbot gives each possible next word a chance, then rolls a dice. Temperature T decides how random that roll is.\nMath: p = e^(z/T) ÷ sum of all e^(z/T). Scores 2.0 / 1.0 / 0.0 for \"Arduino\" / \"ESP32\" / \"banana\":\nT = 0.2 → Arduino 99.3% · T = 1 → 66.5% · T = 2 → 50.6% (and \"banana\" 18.6%).\nTip you can copy: in an API, set temperature 0–0.2 for code, facts and data extraction, 0.7–1 for ideas and stories.\nViva line: temperature divides the logits before softmax.\n\nEngineering in 15 seconds · Part #74. Follow for part #75 🔁\n👇 What broke in your last project?\n\n#machinelearning #chatgpt #artificialintelligence #engineeringin15seconds #fusionmecto",
+   "part": 74,
+   "animation": "animations/day-023-2.html",
+   "video": "videos/day-023-2.mp4",
+   "due_at_berlin": "2026-12-28T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "topic": "H-bridge motor driver: L298N BJTs lose ≈2 V at 1 A (2 W heat) vs TB6612 MOSFETs 0.5 Ω (0.5 V, 0.5 W); IN1/IN2 swap reverses the motor",
+   "format": "What happens if…?",
+   "hook": "Why is your motor slow on an L298N?",
+   "caption": "L298N vs TB6612 motor driver explained ⚡ Why is your motor slow on an L298N?\n\n6 V battery, but the motor only gets about 4 V.\nWhy: the L298N is a BJT H-bridge. The current passes 2 transistors and each drops about 1 V (datasheet: 1.8–3.2 V total at 1 A). 2 V × 1 A = 2 W of heat, which is why it has that big heatsink.\nFix you can copy: use a TB6612FNG (MOSFETs, about 0.5 Ω in total): 1 A × 0.5 Ω = 0.5 V lost → 5.5 V to the motor, only 0.5 W of heat. It handles 1.2 A per motor (3.2 A peak).\nOn a 12 V supply the L298N's 2 V loss is only 17%, so it is fine there.\n\nEngineering in 15 seconds · Part #75. Follow for part #76 🔁\n👇 What broke in your last project?\n\n#arduino #electronics #motordriver #engineeringin15seconds #fusionmecto",
+   "part": 75,
+   "animation": "animations/day-023-3.html",
+   "video": "videos/day-023-3.mp4",
+   "due_at_berlin": "2026-12-28T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "topic": "Screw jack self-locking: thread slope λ = 3.6° < friction angle φ = 8.5°, effort 53 N for 600 kg on a 30 cm bar, efficiency 30% < 50%",
+   "format": "Live experiment",
+   "hook": "Why doesn't a car jack slide back down?",
+   "caption": "Screw jack self-locking explained ⚙️ Why doesn't a car jack slide back down?\n\nLet go of the handle with 600 kg on top and it stays up. Friction locks the thread.\nMath: pitch 5 mm, thread Ø 25 mm → tan λ = 5 ÷ (π × 25) = 0.064 → slope λ = 3.6°. Friction μ = 0.15 → friction angle φ = 8.5°. λ < φ → it cannot unwind.\nEffort: T = W × r × tan(λ + φ) = 5,886 × 0.0125 × 0.216 = 15.9 N·m. On a 30 cm bar: 53 N, like holding a 5.4 kg bag.\nViva line: a self-locking screw has efficiency below 50%. Here η = 0.064 ÷ 0.216 = 30%, so 70% of your effort goes into friction. That is the price of safety.\n\nEngineering in 15 seconds · Part #76. Follow for part #77 🔁\n👇 What broke in your last project?\n\n#mechanicalengineering #machinedesign #screwjack #engineeringin15seconds #fusionmecto",
+   "part": 76,
+   "animation": "animations/day-023-4.html",
+   "video": "videos/day-023-4.mp4",
+   "due_at_berlin": "2026-12-28T16:30:00+01:00"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <text id="m1" x="540" y="705" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m2" x="540" y="775" font-size="33" fill="#E8F1FF" text-anchor="middle" font-family="DejaVu Sans Mono"></text>
+    <text id="m3" x="540" y="860" font-size="48" font-weight="800" fill="#FACC15" text-anchor="middle"></text>
+    <text id="m4" x="540" y="945" font-size="30" fill="#9FB2D3" text-anchor="middle"></text>
+  </g>
+</svg>
+<script>
+DURATION = 27;
+HOOK = "Why does a robot need|[3 kinds of motors?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "Wheels, arm joint, 3D-printer axis: three jobs, three motors. Why not one for all?"},
+  {from: 3, to: 8, label: "1 · What it is", text: "DC motor = speed. Servo = angle. Stepper = exact steps. Each is built for one job"},
+  {from: 8, to: 13, label: "2 · How it works", text: "DC spins while powered. A servo holds its angle by feedback. A stepper jumps 1.8° per pulse"},
+  {from: 13, to: 18, label: "3 · The math", text: "DC: 300\u00a0rpm × π × 6.5\u00a0cm = 1.02\u00a0m/s. Stepper: 40\u00a0mm ÷ 200 steps = 0.2\u00a0mm"},
+  {from: 18, to: 23, label: "4 · Real example", text: "Line follower: N20 DC motors. Robot arm: MG996R servos. 3D printer: NEMA 17 steppers"},
+  {from: 23, to: 27, label: "5 · Tip", text: "Speed → DC. Angle → servo. Exact position → stepper. What broke in your last project? 👇"}
+];
+SOUNDS = [];
+[3, 8, 13, 18, 23].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+var JUMP = 3;                                  // stepper: 3 jumps per second shown, 1 jump = 10 steps = 18°
+for (var k = 1; k < 27*JUMP; k++) SOUNDS.push({t: k/JUMP, freq: 220, dur: 0.03, vol: 0.25});
+// servo targets (angle, from time)
+var SV = [[30, 0], [150, 1.6], [90, 4.6], [45, 9.5], [135, 11.2], [90, 14], [20, 19.5], [160, 21.2], [90, 23]];
+function servoTarget(t){ var a = SV[0][0], p = SV[0][0], t0 = 0; for (var i = 0; i < SV.length; i++){ if (t >= SV[i][1]){ p = a; a = SV[i][0]; t0 = SV[i][1]; } } return {a: a, p: p, t0: t0}; }
+function servoAngle(t){ var s = servoTarget(t); return s.p + (s.a - s.p)*ease((t - s.t0)/0.45); }
+function frame(t){
+  var h = '', step = t < 3 ? 0 : t < 8 ? 1 : t < 13 ? 2 : t < 18 ? 3 : t < 23 ? 4 : 5;
+  var hi = step == 1 ? (t < 4.6 ? 0 : t < 6.3 ? 1 : 2) : (step == 0 || step >= 3 ? -1 : -2);
+  var X = [45, 380, 715], NAME = ['DC MOTOR', 'SERVO', 'STEPPER'];
+  if (step == 4) NAME = ['N20 DC', 'MG996R', 'NEMA 17'];
+  var JOB = ['wheels', 'arm joint', 'printer axis'], COL = ['#1EB4FF', '#F97316', '#22C55E'];
+  for (var i = 0; i < 3; i++){
+    var on = hi == i || hi == -2 || step == 5;
+    h += '<rect x="' + X[i] + '" y="25" width="320" height="580" rx="20" fill="#08122B" stroke="' + (on ? COL[i] : '#1A2B52') + '" stroke-width="' + (hi == i ? 7 : 4) + '"' + (hi == i ? ' filter="url(#glow)"' : '') + '/>';
+    h += txt(X[i] + 160, 70, NAME[i], 34, COL[i], 'middle');
+    h += txt(X[i] + 160, 104, 'job: ' + JOB[i], 24, '#9FB2D3', 'middle', 800);
+  }
+  // ---------- DC motor + wheel ----------
+  var cx = 205, cy = 280, ang = t*4.2;           // shown slowed down (real 300 rpm = 5 rev/s)
+  h += '<rect x="80" y="255" width="80" height="50" rx="8" fill="#334155" stroke="#9FB2D3" stroke-width="3"/>';
+  h += '<circle cx="' + cx + '" cy="' + cy + '" r="85" fill="#111827" stroke="#1EB4FF" stroke-width="14"/>';
+  for (var k = 0; k < 6; k++){ var a = ang + k*Math.PI/3; h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + 72*Math.cos(a)).toFixed(1) + '" y2="' + (cy + 72*Math.sin(a)).toFixed(1) + '" stroke="#475569" stroke-width="6"/>'; }
+  h += '<circle cx="' + (cx + 78*Math.cos(ang)).toFixed(1) + '" cy="' + (cy + 78*Math.sin(ang)).toFixed(1) + '" r="9" fill="#FACC15"/>';
+  h += '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="#E8F1FF"/>';
+  // rotation arrows
+  h += '<path d="M' + (cx - 60) + ',' + (cy - 118) + ' A 120 120 0 0 1 ' + (cx + 60) + ',' + (cy - 118) + '" stroke="#1EB4FF" stroke-width="5" fill="none"/><path d="M' + (cx + 60) + ',' + (cy - 118) + ' l-18,-8 l4,18 z" fill="#1EB4FF"/>';
+  if (step == 2) h += txt(205, 420, 'power on → spins', 26, '#E8F1FF', 'middle', 800) + txt(205, 452, 'no idea of its angle', 22, '#9FB2D3', 'middle', 800);
+  else if (step == 5) h += txt(205, 440, 'SPEED', 52, '#1EB4FF', 'middle');
+  else h += txt(205, 420, '300 rpm', 34, '#E8F1FF', 'middle') + txt(205, 452, '(shown slowed)', 20, '#64748B', 'middle', 800);
+  var v = step == 3 ? 1.021*ease((t - 13.3)/1.5) : 1.021;
+  h += txt(205, 530, v.toFixed(2) + ' m/s', 48, step == 3 ? '#FACC15' : '#1EB4FF', 'middle', 900, 'DejaVu Sans Mono');
+  h += txt(205, 572, 'wheel Ø 6.5 cm', 22, '#9FB2D3', 'middle', 800);
+  // ---------- Servo ----------
+  var sx = 540, sy = 300, sa = servoAngle(t), tg = servoTarget(t).a;
+  h += '<path d="M' + (sx - 110) + ',' + sy + ' A110 110 0 0 1 ' + (sx + 110) + ',' + sy + '" stroke="#1A2B52" stroke-width="3" fill="none" stroke-dasharray="6 6"/>';
+  [0, 90, 180].forEach(function(d){ var r = d*Math.PI/180; h += txt(sx - 132*Math.cos(r), sy - 132*Math.sin(r) + 8, d + '°', 20, '#64748B', 'middle', 800); });
+  h += '<rect x="' + (sx - 60) + '" y="' + (sy - 10) + '" width="120" height="80" rx="10" fill="#334155" stroke="#9FB2D3" stroke-width="3"/>';
+  var ra = sa*Math.PI/180, hx = sx - 100*Math.cos(ra), hy = sy - 100*Math.sin(ra);
+  h += '<line x1="' + sx + '" y1="' + sy + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="#F97316" stroke-width="18" stroke-linecap="round"/>';
+  h += '<circle cx="' + sx + '" cy="' + sy + '" r="16" fill="#E8F1FF"/>';
+  var pul = Math.round(544 + sa*1856/180);
+  if (step == 2){
+    h += txt(540, 420, 'target ' + tg + '° · pot reads ' + Math.round(sa) + '°', 22, '#E8F1FF', 'middle', 800);
+    h += txt(540, 452, 'motor runs until they match', 22, '#9FB2D3', 'middle', 800);
+  } else if (step == 5) h += txt(540, 440, 'ANGLE', 52, '#F97316', 'middle');
+  else h += txt(540, 420, Math.round(sa) + '°', 34, '#E8F1FF', 'middle') + txt(540, 452, 'holds it, even when pushed', 20, '#64748B', 'middle', 800);
+  h += txt(540, 530, pul + ' µs', 48, step == 3 ? '#FACC15' : '#F97316', 'middle', 900, 'DejaVu Sans Mono');
+  h += txt(540, 572, '544–2400 µs = 0–180°', 22, '#9FB2D3', 'middle', 800);
+  // ---------- Stepper + belt carriage ----------
+  var jumps = Math.floor(t*JUMP), steps = jumps*10, mm = steps*0.2;
+  var px = 875, py = 250, rot = jumps*18*Math.PI/180;
+  h += '<rect x="' + (px - 75) + '" y="' + (py - 75) + '" width="150" height="150" rx="14" fill="#334155" stroke="#9FB2D3" stroke-width="3"/>';
+  for (var k = 0; k < 20; k++){ var a = rot + k*Math.PI/10; h += '<line x1="' + (px + 40*Math.cos(a)).toFixed(1) + '" y1="' + (py + 40*Math.sin(a)).toFixed(1) + '" x2="' + (px + 55*Math.cos(a)).toFixed(1) + '" y2="' + (py + 55*Math.sin(a)).toFixed(1) + '" stroke="#22C55E" stroke-width="6"/>'; }
+  h += '<circle cx="' + px + '" cy="' + py + '" r="40" fill="#14532D"/>';
+  h += '<line x1="' + px + '" y1="' + py + '" x2="' + (px + 38*Math.cos(rot - Math.PI/2)).toFixed(1) + '" y2="' + (py + 38*Math.sin(rot - Math.PI/2)).toFixed(1) + '" stroke="#FACC15" stroke-width="7" stroke-linecap="round"/>';
+  // belt and carriage
+  var bx0 = 740, bx1 = 1010, cxp = bx0 + 20 + ((mm % 160)/160)*(bx1 - bx0 - 80);
+  h += '<rect x="' + bx0 + '" y="355" width="' + (bx1 - bx0) + '" height="14" rx="7" fill="#475569"/>';
+  h += '<rect x="' + cxp.toFixed(1) + '" y="338" width="60" height="48" rx="8" fill="#22C55E"/>';
+  if (step == 2) h += txt(875, 420, '1 pulse = 1 step = 1.8°', 22, '#E8F1FF', 'middle', 800) + txt(875, 452, 'counts steps, no sensor', 22, '#9FB2D3', 'middle', 800);
+  else if (step == 5) h += txt(875, 440, 'POSITION', 52, '#22C55E', 'middle');
+  else h += txt(875, 420, steps + ' steps', 34, '#E8F1FF', 'middle') + txt(875, 452, '(1 jump shown = 10 steps)', 20, '#64748B', 'middle', 800);
+  h += txt(875, 530, mm.toFixed(1) + ' mm', 48, step == 3 ? '#FACC15' : '#22C55E', 'middle', 900, 'DejaVu Sans Mono');
+  h += txt(875, 572, 'GT2 pulley: 40 mm/turn', 22, '#9FB2D3', 'middle', 800);
+  if (step == 0 && t > 1.2) h += txt(540, 210, '?', 90, '#FACC15', 'middle');
+  $('top').innerHTML = h;
+  var m;
+  if (step == 0) m = ['3 jobs: roll fast · hold an angle · move exact mm', 'one motor type cannot do all three well', 'which motor for which job?', 'watch the three panels'];
+  else if (step == 1) m = ['DC motor → controls SPEED', 'servo → controls ANGLE (0–180°)', ['speed', 'angle', 'exact position'][hi] + ': ' + ['DC', 'servo', 'stepper'][hi], 'each motor is built for one thing'];
+  else if (step == 2) m = ['DC: voltage → speed, no position info', 'servo: pot inside = feedback loop', 'stepper: 200 steps = 1 turn', 'stepper counts pulses (open loop)'];
+  else if (step == 3) { var f = ease((t - 13.3)/1.5); m = ['v = rpm ÷ 60 × π × d', '300 ÷ 60 × π × 0.065 = ' + (1.021*f).toFixed(2) + ' m/s', 'stepper: 40 mm ÷ 200 = ' + (0.2*f).toFixed(1) + ' mm/step', 'servo: (2400 − 544) ÷ 180 = 10.3 µs/°']; }
+  else if (step == 4) m = ['line follower / car: N20 or TT DC motors', 'robot arm: MG996R (≈ 10 kg·cm) servos', 'NEMA 17: 3D printers, CNC, camera sliders', 'pick the motor by the job, not by price'];
+  else m = ['need speed + distance? DC + encoder', 'a standard servo turns only 0–180°', 'stepper skips steps if overloaded', 'viva: stepper = open loop, servo = closed loop'];
+  for (var z = 0; z < 4; z++) $('m' + (z + 1)).textContent = m[z];
+}
+</script>
