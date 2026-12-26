@@ -14,7 +14,8 @@
    "part": 73,
    "animation": "animations/day-023-1.html",
    "video": "videos/day-023-1.mp4",
-   "due_at_berlin": "2026-12-28T03:30:00+01:00"
+   "due_at_berlin": "2026-12-28T03:30:00+01:00",
+   "buffer_post_id": "6b302a80e70c382fd8982e27"
   },
   {
    "slot": "13:00",
@@ -27,7 +28,8 @@
    "part": 74,
    "animation": "animations/day-023-2.html",
    "video": "videos/day-023-2.mp4",
-   "due_at_berlin": "2026-12-28T08:30:00+01:00"
+   "due_at_berlin": "2026-12-28T08:30:00+01:00",
+   "buffer_post_id": "6b302a91eecc05c0d3ab59b2"
   },
   {
    "slot": "18:00",
@@ -40,7 +42,8 @@
    "part": 75,
    "animation": "animations/day-023-3.html",
    "video": "videos/day-023-3.mp4",
-   "due_at_berlin": "2026-12-28T13:30:00+01:00"
+   "due_at_berlin": "2026-12-28T13:30:00+01:00",
+   "buffer_post_id": "6b302a9108ffecf39ea110f5"
   },
   {
    "slot": "21:00",
@@ -53,7 +56,8 @@
    "part": 76,
    "animation": "animations/day-023-4.html",
    "video": "videos/day-023-4.mp4",
-   "due_at_berlin": "2026-12-28T16:30:00+01:00"
+   "due_at_berlin": "2026-12-28T16:30:00+01:00",
+   "buffer_post_id": "6b302a922b0a8710746f3d8e"
   }
  ]
 }
