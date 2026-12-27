@@ -1,5 +1,46 @@
 # Learnings from performance (updated weekly)
 
+## Week of Dec 21–27, 2026 (review run Dec 27)
+Data: Buffer metrics snapshot of Dec 27, 10:04 UTC. Raw numbers: reviews/2026-12-27-metrics.json.
+28 reels sent (#45–#72); 26 have metrics. #71 and #72 (Dec 27 18:00/21:00) were sent after the snapshot. #69 was 7.5 h old and #70 2.5 h old, so the "mature" groups below use the 24 reels #45–#68.
+Dec 21–22 overlaps the last review (now with more mature numbers). Buffer gives no follows data. One Instagram story posted directly on Dec 25 (reach 9) is not counted.
+
+**Key numbers**
+- Total reach 11,831, views 13,837 (26 reels). Average reach **455** per reel (mature: 483; last review 699), median **211** (mature 276; last review 643). Average watch 6.3 s (35% of the reel).
+- Likes 92, comments **0**, shares 12, saves 55 (2.1 per reel; last review 3.0).
+- **Reach fell in the second half of the week:** Dec 21–23 reels averaged 618 (median 459), Dec 24–26 reels averaged 348 (median 211). Christmas and younger reels explain part of this, not all of it.
+- Still hit or miss: 5 reels reached 900+, the other 21 stayed at 105–800. Watch time drives reach (correlation 0.64): the 8 reels with 6.9 s+ average watch averaged 874 reach; all 7 reels under 5.5 s stayed at 186 or less.
+- Top reach: "Servo moves, Arduino resets. Why?" #49 1,339 (7 saves) · "One target point: why two answers?" #48 1,335 (explainer, 10.2 s watch, 16 likes) · "Cut a spring in half: softer or stiffer?" #47 1,171.
+  New this week: "Why does AI miss the far-away car?" #61 1,152 · "Two AIs, same score" #45 1,129.
+- Most saves: "Why does your arm shake when it stops?" #57 8 (but only 393 reach) · #49 7 · #45 and #62 (MOSFET hot on ESP32) 6.
+- **Short vs explainer** (mature reels):
+
+| Style | Reels | Avg reach | Median reach | 900+ reels | Avg watch | Watch share | Saves per reel | Saves per 1,000 reach | Shares per reel |
+|---|---|---|---|---|---|---|---|---|---|
+| Short | 15 | 560 | 329 | 4 | 6.1 s | 42% | 2.3 | 4.2 | 0.67 |
+| Explainer | 9 | 355 | 163 | 1 | 6.9 s | 24% | 2.2 | 6.3 | 0.22 |
+
+  Short wins reach for the 3rd review in a row. **Saves are a tie** (2.3 vs 2.2 per reel), and since the 3 + 1 mix started (Dec 24) the Robotics explainers have more saves per reel (3.3 vs 2.0) but much less reach (234 vs 386).
+  Short did not win reach AND saves this week, so the mix stays **3 short + 1 explainer**.
+  Robotics explainers are no longer automatic hits: #48 1,335, then 166, 393, 146, 163 (and #70 114 after 2.5 h). People leave after ~6–7 s, so they see only 18–27% of a 28 s explainer.
+- Pillars (6 mature reels each), average reach / median / saves per reel: **Electronics 592 / 538 / 4.2** (7.0 saves per 1,000 reach, best on all three) · AI 465 / 144 / 1.5 · Mechanical 454 / 252 / 0.8 · Robotics 422 / 248 / 2.7.
+- **Robot-arm topics are worn out:** after #48 the next 4 arm reels reached 146–393 (droop, shake, can't reach base, jerk at full stretch).
+- **"Double / halve X: 2× or N×?" scaling hooks failed in Mechanical:** shaft 317, rod 119, flywheel 122 (7.5 h). The spring hook worked (1,171) because the object was everyday and the result surprising; the tipping box reached 800.
+- AI: real-world camera/data mistakes hit (far-away car 1,152, two AIs same score 1,129). Chatbot memory 105, 3 boxes on a face 155, feature scaling 132.
+- Hook style: what goes wrong 464 avg / 2.8 saves (16 reels, best saves) · why (design) 613 (4) · A-or-B guess 536 but median 317 (3; only the spring hit). Too few reels to rank beyond that.
+- Formats: Live experiment best median (393) · What happens if…? 563 avg (2 hits) · Side by side lowest reach (354, median 163, 0 shares) but most saves per 1,000 reach (7.3).
+- Slots: **08:00 842 avg, median 964, 3 of 6 hits** · 18:00 457 · 21:00 368 · **13:00 266, 0 hits**. 13:00 was also the lowest slot last review (481). 08:00 is best for the 2nd review in a row.
+- Comments: **0 on all 26 reels.** "What broke in your last project?" ran all week and failed.
+
+**Rules for next week**
+1. **Keep 3 short + 1 explainer (Robotics = explainer), but no robot-arm topics next week.** Use the non-arm Robotics backlog: line follower overshoot (no PID), same PWM but it drives in a curve, braking distance, wheel encoders, drone yaw.
+   Explainers must show the failure in second 0–1 and the answer by second 3, and aim for 20–24 s, not 28 s.
+2. **Hold the first 7 seconds.** Every reel: the failure is already happening in frame 1, the key number by second 3, a second surprise at second 5–6. Reels under 5.5 s watch never passed 186 reach.
+3. **Electronics is the best pillar: keep "your Arduino/ESP32 part fails + fix values you can copy"**, power problems first (servo reset 1,339, 12 V regulator 737, MOSFET 6 saves). New follow-ups are at the top of the Electronics backlog in PLAN.md.
+4. **Mechanical: no more "double/halve X: 2× or N×?" formula hooks.** Show an everyday object doing something surprising or failing (spring cut 1,171, tall box tips 800), and end with one rule of thumb people can save (Mechanical has the fewest saves: 0.8 per reel).
+5. **AI: real cameras and sensors getting it wrong on a road or factory scene** (far-away car 1,152). Avoid chatbot/LLM internals and pure data-prep topics (105–155).
+6. **Comments: drop the open project question.** Ask one one-word guess in the first seconds and in the caption, before the answer is shown ("Comment 1, 2 or 3 before it's revealed"), and repeat it as the last line on screen.
+
 ## Week of Dec 16–22, 2026 (review run Dec 22)
 Data: Buffer metrics snapshot of Dec 22, 07:30 UTC. Raw numbers: reviews/2026-12-22-metrics.json.
 27 reels sent (#25–#51); 25 have metrics. #50 and #51 (Dec 22 13:00/18:00) were sent after the snapshot, #52 was not sent yet.

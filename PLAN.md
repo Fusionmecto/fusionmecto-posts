@@ -24,7 +24,8 @@ but Robotics explainers were 3 of 3 hits (1,090–1,232 reach, most saves). So t
 |---|---|
 | Robotics | EXPLAINER (~25–29 s, "Engineering explained"), in whatever slot Robotics lands that day |
 | Electronics & Arduino · Mechanical & machines · AI & machine learning | SHORT (~15 s, "Engineering in 15s") |
-Slots (08:00, 13:00, 18:00, 21:00 IST) and the daily pillar rotation stay the same. Part numbers stay one shared series.
+Slots (08:00, 13:00, 18:00, 21:00 IST) and the daily pillar rotation stay the same.
+Dec 27 review: kept 3 + 1 (short won reach again but saves were a tie). Robotics explainers: no robot-arm topics for now, aim for 20–24 s. Part numbers stay one shared series.
 (Dec 16–23 used 2 + 2 by slot: 08:00/18:00 short, 13:00/21:00 explainer.)
 
 ### EXPLAINER reels: explain it like a good teacher, step by step
@@ -59,6 +60,7 @@ Slow motion · Real-life scene · Formula comes alive · Myth vs fact · "Guess 
 ## Topic backlog (go top to bottom in each pillar, basic → advanced; skip anything already in content/)
 
 ### Electronics & Arduino
+Why your ESP32 resets when Wi-Fi turns on (≈300 mA spikes, add a 470 µF capacitor) · Why your robot dies on a 9 V battery (internal resistance, voltage sag under motor current) · Why your servo twitches on USB power (500 mA USB limit vs servo stall current) · 
 Why an Arduino pin dies when it drives a motor directly (40 mA limit) · Why the 5 V regulator gets hot on 12 V input (P = ΔV × I) · Why a servo makes your Arduino reset (current spike, voltage dip) · Why a sensor reads nonsense without a common ground · Why 3.3 V cannot fully turn on some MOSFETs (logic level) ·
 Ohm's law with an LED · Series vs parallel bulbs · Why a fuse blows · Capacitor charging (RC time) · How a diode blocks current ·
 Transistor as a switch · Relay clicking a lamp on · PWM dimming an LED · Potentiometer as a voltage divider · How a multimeter measures current ·
@@ -85,6 +87,7 @@ Conveyor + sensor sorting by colour · Collaborative robots and safety stop · P
 Mars rover rocker-bogie · Soft robots · Swarm robots · Exoskeletons · Warehouse robots
 
 ### AI & machine learning
+Why does AI miss a car at night (low light, training data has few night images) · Why does AI see a person in a poster (false positive, confidence threshold 0.5 vs 0.8) · 
 Why 99% accuracy can be useless (1% fraud, model says "no fraud" always) · 100% training score = red flag (overfitting) · Precision vs recall: why a cancer test must not miss · AI vs ML vs DL really means · One artificial neuron deciding · How a neural network learns (gradient descent) · Training vs testing data · Overfitting shown with dots ·
 Linear regression line fitting · Classification boundary · K-means clustering points · Decision tree splitting · Confusion matrix in 15 s ·
 How a CNN sees edges · Face detection boxes · Object detection on a road · How a chatbot predicts the next word · Tokens and context window ·
