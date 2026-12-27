@@ -1,0 +1,126 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+</svg>
+<script>
+DURATION = 24;
+HOOK = "Why do drone props|[spin opposite ways?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "All 4 props spin the same way. The drone lifts off… and spins in circles"},
+  {from: 3, to: 7, label: "1 · What it is", text: "Reaction torque: a prop twists the air one way, the air twists the drone the other way"},
+  {from: 7, to: 11, label: "2 · How it works", text: "2 props clockwise + 2 anticlockwise, on the diagonals: the twists cancel"},
+  {from: 11, to: 16, label: "3 · The math", text: "1\u00a0kg drone: 9.81\u00a0N ÷ 4 = 2.45\u00a0N per motor. To turn: CW pair +10%, CCW pair −10%"},
+  {from: 16, to: 20, label: "4 · Real example", text: "DJI Mini, 249\u00a0g: 0.249 × 9.81 ÷ 4 = 0.61\u00a0N per motor. Props are marked CW / CCW"},
+  {from: 20, to: 24, label: "5 · Tip", text: "Wrong prop on a motor blows air UP: the drone flips at take-off. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 2.5, freq: 1800, dur: 0.15, vol: 0.55}];
+[3, 7, 11, 16, 20].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+
+var CX = 370, CY = 290, ARM = 150;
+// motors: front-left, front-right, rear-right, rear-left. dir +1 = clockwise (seen from above)
+var POS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+function dirs(t){ return t < 7 ? [1, 1, 1, 1] : [1, -1, 1, -1]; }
+function speedMul(t, i){ var d = dirs(t)[i]; if (t >= 12.5 && t < 16){ var k = ease((t - 12.5)/0.8); return 1 + 0.1*k*d; } return 1; }
+// body yaw angle (deg, SVG positive = clockwise on screen)
+function yaw(t){
+  var a = 0;
+  if (t < 3) a = -60*t*t/2;                                   // all CW props → body spins anticlockwise, speeding up
+  else if (t < 3.8) a = -270 - 0*(t - 3);                      // freeze at the end of the hook
+  if (t >= 3 && t < 3.8) a = -270*(1 - ease((t - 3)/0.8));
+  if (t >= 12.5 && t < 16){ var s = 0; for (var u = 12.5; u < t; u += 0.02) s += 40*ease((u - 12.5)/0.8)*0.02; a = -s; }
+  if (t >= 16) a = 0;
+  return a;
+}
+function arc(x, y, r, dir, col){ // curved arrow around (x,y); dir +1 clockwise
+  var a0 = -150, a1 = -30, p0 = [x + r*Math.cos(a0*Math.PI/180), y + r*Math.sin(a0*Math.PI/180)], p1 = [x + r*Math.cos(a1*Math.PI/180), y + r*Math.sin(a1*Math.PI/180)];
+  if (dir < 0){ var tmp = p0; p0 = p1; p1 = tmp; }
+  return '<path d="M' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) + ' A' + r + ',' + r + ' 0 0,' + (dir > 0 ? 1 : 0) + ' ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + '" stroke="' + col + '" stroke-width="7" fill="none" marker-end="url(#ah)"/>';
+}
+function frame(t){
+  var h = '', D = dirs(t), Y = yaw(t), focus = t >= 3 && t < 7, wrong = t >= 20.5;
+  var flip = wrong ? ease((t - 21.2)/1.2) : 0;
+  h += '<g transform="translate(' + CX + ',' + CY + ') rotate(' + Y.toFixed(2) + ') scale(' + (1 - 0.35*flip).toFixed(3) + ',1)">';
+  h += line(-ARM, -ARM, ARM, ARM, '#475569', 18) + line(ARM, -ARM, -ARM, ARM, '#475569', 18);
+  h += '<rect x="-55" y="-70" width="110" height="140" rx="22" fill="#1E293B" stroke="#1EB4FF" stroke-width="4"/>' + '<path d="M-20,-55 L0,-80 L20,-55 Z" fill="#22C55E"/>';
+  for (var i = 0; i < 4; i++){
+    var mx = POS[i][0]*ARM, my = POS[i][1]*ARM, d = D[i], m = speedMul(t, i), bad = wrong && i == 1;
+    var col = bad ? '#EF4444' : (d > 0 ? '#1EB4FF' : '#F97316');
+    var ang = d*t*(900 + 0)*m;
+    var dim = focus && i != 0;
+    h += '<g opacity="' + (dim ? 0.3 : 1) + '"><circle cx="' + mx + '" cy="' + my + '" r="' + (86*Math.sqrt(m)).toFixed(1) + '" fill="' + col + '" opacity="0.12"/>';
+    h += '<g transform="translate(' + mx + ',' + my + ') rotate(' + (ang % 360).toFixed(1) + ')"><ellipse cx="0" cy="-42" rx="13" ry="42" fill="' + col + '"/><ellipse cx="0" cy="42" rx="13" ry="42" fill="' + col + '"/></g>';
+    h += '<circle cx="' + mx + '" cy="' + my + '" r="18" fill="#0F172A" stroke="' + col + '" stroke-width="4"/>';
+    h += '<g transform="translate(' + mx + ',' + my + ') rotate(' + (-Y).toFixed(2) + ')">' + txt(0, 118, bad ? 'WRONG PROP' : (d > 0 ? 'CW' : 'CCW'), 26, col, 'middle') + '</g></g>';
+  }
+  h += '</g>';
+  // reaction torque arrows
+  if (t < 3 && t > 0.6) h += arc(CX, CY, 70, -1, '#FACC15') + txt(CX, CY + 10, 'spin!', 26, '#FACC15', 'middle');
+  if (focus){
+    var mx = CX - ARM, my = CY - ARM;
+    h += arc(mx, my, 118, 1, '#1EB4FF') + txt(mx + 125, my - 60, 'prop: CW', 26, '#1EB4FF', 'start');
+    if (t > 4.4) h += arc(CX, CY, 80, -1, '#FACC15') + txt(CX + 75, CY + 12, 'body twisted', 26, '#FACC15', 'start') + txt(CX + 75, CY + 44, 'the other way', 26, '#FACC15', 'start');
+  }
+  if (t >= 7.8 && t < 11){
+    h += txt(CX, CY + 8, 'Σ τ = 0', 34, '#22C55E', 'middle');
+    if (t > 8.6) h += txt(CX, 600, '+τ (CW)  +τ (CW)  −τ (CCW)  −τ (CCW) = 0', 26, '#22C55E', 'middle', 800, 'DejaVu Sans Mono');
+  }
+  if (t >= 12.5 && t < 16) h += arc(CX, CY, 80, -1, '#FACC15') + txt(CX, 600, 'CW pair faster → body turns anticlockwise', 26, '#FACC15', 'middle', 800);
+  if (wrong){ h += txt(CX + ARM + 10, CY - ARM - 110, '↑ air blown UP', 28, '#EF4444', 'middle', 900); if (t > 21.4) h += txt(CX, 600, 'one corner has no lift → FLIP', 30, '#EF4444', 'middle', 900); }
+  // thrust panel
+  var PX = 720;
+  h += '<rect x="' + PX + '" y="30" width="310" height="570" rx="18" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  var mass = t >= 16 && t < 20 ? 0.249 : 1.0, hover = mass*9.81/4, show = t >= 11;
+  h += txt(PX + 155, 75, show ? 'THRUST per motor' : 'REACTION TORQUE', 24, '#9FB2D3', 'middle', 800);
+  var names = ['FL', 'FR', 'RR', 'RL'], tot = 0;
+  for (var i = 0; i < 4; i++){
+    var m = speedMul(t, i), T = hover*m*m, d = D[i]; tot += T;
+    var yy = 110 + i*95, col = d > 0 ? '#1EB4FF' : '#F97316';
+    h += txt(PX + 20, yy + 40, names[i], 24, col, 'start', 900);
+    if (show){ var w = 170*T/3.0; h += '<rect x="' + (PX + 70) + '" y="' + (yy + 15) + '" width="' + w.toFixed(1) + '" height="36" rx="6" fill="' + col + '" opacity="0.85"/>' + txt(PX + 295, yy + 44, T.toFixed(2) + ' N', 26, '#E8F1FF', 'end', 900, 'DejaVu Sans Mono'); }
+    else h += txt(PX + 290, yy + 44, t < 7 ? '+τ' : (d > 0 ? '+τ' : '−τ'), 34, t < 7 ? '#EF4444' : col, 'end', 900, 'DejaVu Sans Mono');
+  }
+  h += line(PX + 20, 495, PX + 290, 495, '#1A2B52', 3);
+  if (show){ h += txt(PX + 20, 545, 'total', 26, '#9FB2D3', 'start', 800) + txt(PX + 290, 545, tot.toFixed(2) + ' N', 34, '#FACC15', 'end', 900, 'DejaVu Sans Mono');
+             h += txt(PX + 155, 585, 'weight ' + (mass*9.81).toFixed(2) + ' N', 24, '#9FB2D3', 'middle', 700); }
+  else h += txt(PX + 155, 555, t < 7 ? 'Σ τ = 4τ → spins' : 'Σ τ = 0 ✓', 32, t < 7 ? '#EF4444' : '#22C55E', 'middle', 900);
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('All 4 props spin the same way. What happens?', ['flies fine', 'spins in circles', 'flips over'], 1, t, 2.5);
+  else if (t < 7) b = bottom(['the motor pushes the prop clockwise', 'Newton 3: the prop pushes the motor back', 'reaction torque → body turns the other way', '4 props the same way = 4× the twist']);
+  else if (t < 11) b = bottom(['diagonals spin the same way', 'front-left + rear-right: CW', 'CW twist cancels CCW twist', 'body holds still, all thrust goes UP']);
+  else if (t < 16) b = bottom(['hover: T = m·g ÷ 4 = 9.81 ÷ 4 = 2.45 N', 'thrust ∝ speed²: 1.1² = 1.21, 0.9² = 0.81', t >= 13.3 ? '2×2.97 + 2×1.99 = 9.91 N ≈ weight' : 'T = 2.45 N each', 'same height, but the twist no longer cancels → yaw']);
+  else if (t < 20) b = bottom(['DJI Mini: 249 g', '0.249 × 9.81 ÷ 4 = 0.61 N per motor', 'props marked CW / CCW', 'yaw = torque difference, not thrust difference']);
+  else b = bottom(['check every prop before you fly', 'leading edge up, matched to motor direction', 'viva: yaw comes from reaction torque', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+</script>

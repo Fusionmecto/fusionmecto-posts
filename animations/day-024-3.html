@@ -1,0 +1,103 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does metal snap|[at half its strength?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "A paper clip never breaks with one bend. Bend it 10 times: snap"},
+  {from: 3, to: 7, text: "Fatigue: every cycle grows a tiny crack. Steel is safe forever only below ≈0.5 × its strength"},
+  {from: 7, to: 10, text: "Motor shaft at 250\u00a0MPa (strength 400): ≈72,600 turns ÷ 1,440\u00a0rpm = 50\u00a0min. Snap"},
+  {from: 10, to: 13, text: "Rule: repeated stress < 0.5 × strength. Aluminium has no safe limit. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 2.45, freq: 220, dur: 0.25, vol: 0.6}, {t: 2.7, freq: 1800, dur: 0.15, vol: 0.55}, {t: 4.5, freq: 1300, dur: 0.1, vol: 0.4},
+          {t: 7.0, freq: 1300, dur: 0.1, vol: 0.45}, {t: 9.6, freq: 200, dur: 0.3, vol: 0.6}, {t: 10.0, freq: 1900, dur: 0.12, vol: 0.5}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+
+// S-N estimate (steel): 0.9·Sut at 1e3 cycles, Se = 0.5·Sut at 1e6 cycles, straight on log-log
+var SUT = 400, B = Math.log10(200/360)/3;
+function S_of(logN){ return logN <= 3 ? 360 + (SUT - 360)*(3 - logN)/3 : (logN >= 6 ? 200 : 360*Math.pow(10, B*(logN - 3))); }
+var NF = 3 + Math.log10(250/360)/B;   // log10 cycles to failure at 250 MPa
+function frame(t){
+  var h = '';
+  // left box
+  h += '<rect x="50" y="30" width="400" height="570" rx="18" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  if (t < 7){
+    // paper clip bending back and forth, snaps at 2.4 s
+    var n = Math.min(10, Math.floor(t/0.24) + 1), snap = t >= 2.4, ang = snap ? 0 : 55*Math.sin(t/0.24*Math.PI);
+    var px = 250, py = 310, fall = snap ? Math.min(1, (t - 2.4)/0.5) : 0;
+    h += txt(250, 80, t < 3 ? 'PAPER CLIP' : 'every bend = 1 cycle', 28, '#9FB2D3', 'middle', 800);
+    h += '<path d="M' + px + ',' + py + ' L' + px + ',470 a40,40 0 0,1 -80,0 L170,220 a30,30 0 0,1 60,0 L230,' + py + '" stroke="#CBD5E1" stroke-width="12" fill="none" stroke-linecap="round"/>';
+    h += '<g transform="translate(' + (px + 30*fall) + ',' + (py + 200*fall*fall) + ') rotate(' + (ang + 40*fall) + ')"><path d="M0,0 L0,-180 a40,40 0 0,1 80,0 L80,-60" stroke="#CBD5E1" stroke-width="12" fill="none" stroke-linecap="round"/></g>';
+    var hot = Math.min(1, n/10);
+    h += '<circle cx="' + px + '" cy="' + py + '" r="' + (14 + 10*hot) + '" fill="#F97316" opacity="' + (0.25 + 0.5*hot).toFixed(2) + '" filter="url(#glow)"/>';
+    h += txt(250, 590, snap ? 'SNAP at bend 10' : 'bend ' + n, 40, snap ? '#EF4444' : '#FACC15', 'middle', 900, 'DejaVu Sans Mono');
+  } else {
+    // rotating motor shaft with a side load: every turn = 1 stress cycle
+    var k = ease((t - 7.2)/2.4), cyc = Math.round(72600*k), broke = t >= 9.6;
+    h += txt(250, 80, 'MOTOR SHAFT · 1,440 rpm', 26, '#9FB2D3', 'middle', 800);
+    h += '<rect x="80" y="200" width="120" height="160" rx="16" fill="#1E293B" stroke="#64748B" stroke-width="4"/>' + txt(140, 290, 'M', 40, '#1EB4FF', 'middle');
+    var ph = t*24, sx = broke ? 18 : 0;
+    h += '<rect x="200" y="262" width="' + (130) + '" height="36" fill="#94A3B8"/>';
+    h += '<g transform="translate(' + sx + ',' + (broke ? 30*Math.min(1, (t - 9.6)/0.3) : 0) + ')"><rect x="330" y="262" width="80" height="36" fill="#94A3B8"/>' + line(410, 298, 410, 400, '#64748B', 4) + '<rect x="380" y="400" width="60" height="60" rx="6" fill="#475569"/>' + txt(410, 438, 'F', 26, '#E8F1FF', 'middle') + '</g>';
+    for (var q = 0; q < 4; q++){ var yy = 280 + 16*Math.sin(ph + q*Math.PI/2); h += line(215 + q*30, yy - 2, 215 + q*30, yy + 2, '#E8F1FF', 4); }
+    h += line(330, 262, 330, 298, broke ? '#EF4444' : '#F97316', broke ? 6 : 3);
+    h += txt(250, 520, cyc.toLocaleString('en-US') + ' turns', 40, broke ? '#EF4444' : '#FACC15', 'middle', 900, 'DejaVu Sans Mono');
+    h += txt(250, 575, broke ? 'SNAP after ≈50 min' : (cyc/1440).toFixed(0) + ' min', 34, broke ? '#EF4444' : '#E8F1FF', 'middle', 900);
+  }
+  // S-N chart on the right
+  var X0 = 560, X1 = 1010, Y0 = 70, Y1 = 520, L0 = 3, L1 = 7, Smax = 420, Smin = 150;
+  function X(l){ return X0 + (X1 - X0)*(l - L0)/(L1 - L0); }
+  function Y(s){ return Y1 - (Y1 - Y0)*(s - Smin)/(Smax - Smin); }
+  h += '<rect x="470" y="30" width="560" height="570" rx="18" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  h += line(X0, Y1, X1, Y1, '#64748B', 3) + line(X0, Y1, X0, Y0, '#64748B', 3);
+  h += txt(X0 - 10, Y0 + 10, 'MPa', 22, '#9FB2D3', 'end', 700) + txt(X1, Y1 + 50, 'cycles', 22, '#9FB2D3', 'end', 700);
+  ['10³', '10⁴', '10⁵', '10⁶', '10⁷'].forEach(function(s, i){ h += txt(X(3 + i), Y1 + 32, s, 22, '#9FB2D3', 'middle', 700); });
+  [200, 300, 400].forEach(function(s){ h += txt(X0 - 10, Y(s) + 8, s, 22, '#9FB2D3', 'end', 700) + line(X0, Y(s), X1, Y(s), '#1A2B52', 1); });
+  h += line(X0, Y(400), X1, Y(400), '#F97316', 3, ' stroke-dasharray="10 8"') + txt(X1 - 4, Y(400) - 10, 'strength 400 (one pull)', 22, '#F97316', 'end', 800);
+  var draw = t < 3 ? 0 : ease((t - 3)/2.2), pts = '';
+  for (var i = 0; i <= 200*draw; i++){ var l = L0 + (L1 - L0)*i/200; pts += (pts ? ' L' : 'M') + X(l).toFixed(1) + ',' + Y(S_of(l)).toFixed(1); }
+  if (pts) h += '<path d="' + pts + '" stroke="#1EB4FF" stroke-width="6" fill="none"/>';
+  if (t >= 4.6){ h += line(X0, Y(200), X1, Y(200), '#22C55E', 3, ' stroke-dasharray="10 8"') + txt(X1 - 4, Y(200) + 34, 'safe forever: 0.5 × 400 = 200', 24, '#22C55E', 'end', 900); }
+  if (t >= 7){ var k2 = ease((t - 7.2)/2.4), l = L0 + (NF - L0)*k2;
+    h += line(X0, Y(250), X(NF), Y(250), '#FACC15', 2, ' stroke-dasharray="6 6"') + txt(X0 + 8, Y(250) - 12, '250 MPa', 22, '#FACC15', 'start', 800);
+    h += '<circle cx="' + X(l).toFixed(1) + '" cy="' + Y(250).toFixed(1) + '" r="13" fill="' + (t >= 9.6 ? '#EF4444' : '#FACC15') + '" filter="url(#glow)"/>';
+    if (t >= 9.6) h += txt(X(NF), Y(250) + 50, '≈72,600 ✕', 26, '#EF4444', 'middle', 900); }
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('Steel, strength 400 MPa. Safe stress for millions of cycles?', ['400 MPa', '300 MPa', '200 MPa'], 2, t, 2.7);
+  else if (t < 7) b = bottom(['each load cycle grows a micro-crack', 'endurance limit Se ≈ 0.5 × Sut (steel)', 'Se = 0.5 × 400 = 200 MPa', 'below it: no crack growth, infinite life']);
+  else if (t < 10) b = bottom(['shaft bends once per turn: 250 MPa', 'S-N: 360 MPa @ 10³ → 200 MPa @ 10⁶', 'N ≈ 72,600 ÷ 1,440 rpm = 50 min', 'it held the load fine — it just repeated']);
+  else b = bottom(['design rule: repeated stress < 0.5 × Sut', 'aluminium has NO endurance limit', 'stay under 200 MPa', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+</script>
