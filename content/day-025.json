@@ -1,0 +1,59 @@
+{
+ "day": 25,
+ "date_ist": "2026-12-30",
+ "series": "Engineering in 15 seconds",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "topic": "Why your robot dies on a 9 V battery: ≈1.7 Ω internal resistance, V = E − I·R → 2 A motor start: 9 − 3.4 = 5.6 V (6.8 W heat inside); fix 2 × 18650 (7.4 V, 0.1 Ω) → 7.2 V",
+   "format": "Live experiment",
+   "hook": "Why does your robot die on a 9 V battery?",
+   "caption": "9V battery for Arduino robot explained ⚡ Why does your robot die on a 9 V battery?\n\nGuess first: 2 motors start and pull 2 A. What does the 9 V battery give? 1) 9.0 V 2) 7.5 V 3) 5.6 V. Comment 1, 2 or 3 👇\n\nAnswer: 3. A 9 V battery has about 1.7 Ω of resistance inside it.\nMath: V = 9 − I × R = 9 − 2 × 1.7 = 5.6 V. 3.4 V is lost before your motors, and 2² × 1.7 = 6.8 W turns into heat inside the battery. Even while driving (0.5 A) you only get 8.15 V.\nFix you can copy: 2 × 18650 Li-ion cells in series (7.4 V, about 0.05 Ω each): 7.4 − 2 × 0.1 = 7.2 V at start, and about 2,500 mAh instead of about 500 mAh.\nRule: 9 V batteries are for smoke alarms, not motors.\n\nEngineering in 15 seconds · Part #81. Follow for part #82 🔁\n\n#arduino #electronics #robotics #engineeringin15seconds #fusionmecto",
+   "part": 81,
+   "animation": "animations/day-025-1.html",
+   "video": "videos/day-025-1.mp4",
+   "due_at_berlin": "2026-12-30T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "topic": "Washing machine resonance: 30 kg drum on k = 30,000 N/m → fn = √(k/m)/2π = 5.03 Hz = 302 rpm; force to floor 5.1× at fn (ζ = 0.1), only 9% at 1200 rpm (r = 3.97); rule: run above 1.4 × fn and pass fn fast",
+   "format": "What happens if…?",
+   "hook": "Why does a washer shake at ONE speed?",
+   "caption": "Resonance explained ⚙️ Why does a washing machine shake at ONE speed?\n\nGuess first: the spin goes from 0 to 1200 rpm. When does it shake most? 1) 300 rpm 2) 800 rpm 3) 1200 rpm. Comment 1, 2 or 3 👇\n\nAnswer: 1. The drum hangs on springs, so it has its own natural frequency.\nMath: drum 30 kg, springs k = 30,000 N/m → fn = √(k ÷ m) ÷ 2π = √1000 ÷ 2π = 5.03 Hz = 302 rpm. When the spin speed hits 302 rpm, the force on the floor is 5.1× the push from the clothes (damping ζ = 0.1). That is when it walks across the floor.\nAt 1200 rpm (3.97 × fn) only 9% of that push reaches the floor, so it calms down.\nRule of thumb to save: run a machine above 1.4 × its natural frequency (or far below), never near it, and pass through it fast.\n\nEngineering in 15 seconds · Part #82. Follow for part #83 🔁\n\n#mechanicalengineering #vibration #resonance #engineeringin15seconds #fusionmecto",
+   "part": 82,
+   "animation": "animations/day-025-2.html",
+   "video": "videos/day-025-2.mp4",
+   "due_at_berlin": "2026-12-30T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "topic": "Balancing robot (inverted pendulum): why a TALL robot is easier to balance; τ = √(L/g) = 0.143 s (0.2 m) vs 0.286 s (0.8 m); θ = θ0·cosh(t/τ): 1° → 16.6° in 0.5 s vs 1.0 s, falls at 0.75 s vs 1.5 s; Segway L ≈ 1 m → 0.32 s; loop 200 Hz = 5 ms; battery high",
+   "format": "Side by side",
+   "hook": "Why is a TALL robot easier to balance?",
+   "caption": "Self-balancing robot explained 🤖 Why is a TALL robot easier to balance?\n\nGuess first: a 20 cm and an 80 cm robot start at 1° tilt, motors off. Which falls first? 1) short 2) tall 3) same time. Comment 1, 2 or 3 👇\n\nAnswer: 1.\nWhat it is: a balancing robot is an inverted pendulum, a stick standing on its end. Gravity makes every lean bigger.\nHow it works: it leans → the IMU (MPU6050) measures the tilt → PID sets the motor PWM → the wheels roll under the lean → upright again.\nMath: time constant τ = √(L ÷ g). 0.2 m → 0.143 s, 0.8 m → 0.286 s. Tilt grows as θ = θ₀ × cosh(t ÷ τ): 1° becomes 16.6° in 0.5 s for the short robot, but only after 1.0 s for the tall one. 4× taller = 2× more time to react.\nReal example: a Segway rider's centre of mass is about 1 m high → τ = 0.32 s. An Arduino + MPU6050 loop at 200 Hz corrects every 5 ms.\nTip: mount the battery high, and run the control loop at 100 Hz or faster. Viva line: a higher centre of mass falls slower, so it is easier to balance.\n\nEngineering explained · Part #83. Follow for part #84 🔁\n\n#robotics #arduino #selfbalancingrobot #engineeringin15seconds #fusionmecto",
+   "part": 83,
+   "animation": "animations/day-025-3.html",
+   "video": "videos/day-025-3.mp4",
+   "due_at_berlin": "2026-12-30T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "topic": "Why AI sees a person in a poster: false positive at 0.62; threshold 0.5 → precision 67%/recall 100%, 0.8 → drops poster AND the shaded person (0.74): precision 100%/recall 50%; fix = motion tracking (poster moves 0 px) or depth, not the threshold",
+   "format": "Side by side",
+   "hook": "Why does AI see a person in a poster?",
+   "caption": "False positive in object detection explained 🧠 Why does AI see a person in a poster?\n\nGuess first: raise the confidence threshold from 0.5 to 0.8. What happens? 1) the poster box goes 2) the poster AND a real person go 3) nothing changes. Comment 1, 2 or 3 👇\n\nAnswer: 2. Scores: walking person 0.91, person in the shade 0.74, the poster 0.62.\nThreshold 0.5 → 3 boxes, 1 false alarm: precision 67%, recall 100%.\nThreshold 0.8 → poster gone, but the shaded person is missed too: precision 100%, recall 50%.\nFix you can copy: keep 0.5 and track each box for 1 s (30 frames). A poster moves 0 px, people move, so ignore static boxes. Depth (a stereo camera) works too: a poster is flat.\nViva line: a threshold trades precision for recall, it does not remove the cause.\n\nEngineering in 15 seconds · Part #84. Follow for part #85 🔁\n\n#machinelearning #computervision #objectdetection #engineeringin15seconds #fusionmecto",
+   "part": 84,
+   "animation": "animations/day-025-4.html",
+   "video": "videos/day-025-4.mp4",
+   "due_at_berlin": "2026-12-30T16:30:00+01:00"
+  }
+ ]
+}

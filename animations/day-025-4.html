@@ -1,0 +1,109 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does AI see a|[person in a poster?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "The camera boxes a \u201cperson\u201d at 0.62 confidence. It is a poster at the bus stop"},
+  {from: 3, to: 7, text: "Raise the threshold to 0.8: the poster goes, but the person in the shade (0.74) too"},
+  {from: 7, to: 10, text: "Fix: keep 0.5 and track each box. The poster moved 0\u00a0px in 30 frames → ignore ✓"},
+  {from: 10, to: 13, text: "Fix false alarms with motion or depth, not the threshold. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 0.6, freq: 700, dur: 0.15, vol: 0.45}, {t: 1.0, freq: 700, dur: 0.15, vol: 0.45}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55},
+          {t: 4.6, freq: 300, dur: 0.25, vol: 0.4}, {t: 8.6, freq: 1500, dur: 0.12, vol: 0.5}, {t: 10.0, freq: 1300, dur: 0.1, vol: 0.45}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+function thr(t){ if (t < 3) return 0.5; if (t < 4.5) return 0.5 + 0.3*ease((t - 3)/1.5); if (t < 7) return 0.8; if (t < 7.6) return 0.8 - 0.3*ease((t - 7)/0.6); return 0.5; }
+function person(x, y, s, body, head, ph, flat){
+  var h = '', sw = flat ? 0 : Math.sin(ph)*0.45;
+  h += line(x, y + 70*s, x + 60*s*Math.sin(sw), y + 150*s, body, 14*s) + line(x, y + 70*s, x - 60*s*Math.sin(sw), y + 150*s, body, 14*s);
+  h += '<rect x="' + (x - 26*s).toFixed(1) + '" y="' + (y - 20*s).toFixed(1) + '" width="' + (52*s).toFixed(1) + '" height="' + (95*s).toFixed(1) + '" rx="' + (16*s).toFixed(1) + '" fill="' + body + '"/>';
+  h += line(x - 22*s, y - 5*s, x - 30*s - 30*s*Math.sin(-sw), y + 60*s, body, 11*s) + line(x + 22*s, y - 5*s, x + 30*s + 30*s*Math.sin(-sw), y + 60*s, body, 11*s);
+  h += '<circle cx="' + x.toFixed(1) + '" cy="' + (y - 48*s).toFixed(1) + '" r="' + (24*s).toFixed(1) + '" fill="' + head + '"/>';
+  return h;
+}
+function box(x, y, w, hh, sc, th, kind, t){
+  var ok = sc >= th, h = '', c, lab;
+  if (ok){ c = kind == 'poster' ? '#EF4444' : '#22C55E'; lab = 'person ' + sc.toFixed(2) + (kind == 'poster' ? '  FALSE ✗' : ''); }
+  else { c = kind == 'poster' ? '#475569' : '#F97316'; lab = sc.toFixed(2) + ' < ' + th.toFixed(2) + (kind == 'poster' ? '' : '  MISSED ✗'); }
+  var dash = ok ? '' : ' stroke-dasharray="14 10"';
+  h += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w + '" height="' + hh + '" fill="none" stroke="' + c + '" stroke-width="5"' + dash + (ok && kind == 'poster' && Math.floor(t*4) % 2 ? ' filter="url(#glow)"' : '') + '/>';
+  var lw = lab.length*15 + 20, lx = Math.min(x, 1035 - lw);
+  h += '<rect x="' + lx.toFixed(1) + '" y="' + (y - 40).toFixed(1) + '" width="' + lw + '" height="38" rx="6" fill="' + c + '"/>' + '<text x="' + (lx + 10).toFixed(1) + '" y="' + (y - 12).toFixed(1) + '" font-size="26" font-weight="800" fill="#04091C" font-family="DejaVu Sans Mono">' + lab + '</text>';
+  return h;
+}
+function frame(t){
+  var h = '', th = thr(t), track = t >= 7.6;
+  // street scene
+  h += '<rect x="40" y="20" width="1000" height="590" rx="20" fill="#0F1D3D"/>';
+  h += '<rect x="40" y="470" width="1000" height="140" fill="#1E293B"/>' + line(40, 470, 1040, 470, '#334155', 4);
+  // awning/shade on the right
+  h += '<polygon points="700,150 1040,150 1040,600 700,600" fill="#04091C" opacity="0.55"/>' + '<rect x="690" y="130" width="350" height="26" fill="#475569"/>';
+  // bus stop poster
+  h += '<rect x="90" y="110" width="220" height="330" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="8"/>';
+  h += '<rect x="100" y="120" width="200" height="310" fill="#BFDBFE"/>' + person(200, 220, 1.0, '#1D4ED8', '#F5D0A9', 0, true);
+  h += txt(200, 410, 'SALE 50%', 30, '#DC2626', 'middle', 900);
+  h += line(200, 440, 200, 470, '#94A3B8', 8);
+  // camera icon
+  h += '<rect x="900" y="40" width="110" height="56" rx="10" fill="#1E293B" stroke="#9FB2D3" stroke-width="3"/><circle cx="930" cy="68" r="14" fill="#EF4444"/>' + txt(955, 78, 'CAM', 22, '#9FB2D3', 'start', 800);
+  // people
+  var ax = 370 + 18*t, bx = 900 - 8*t;
+  h += person(ax, 330, 1.0, '#F97316', '#F5D0A9', t*6);
+  h += person(bx, 330, 1.0, '#334155', '#7C6A5A', t*5);
+  // trails while tracking
+  if (track){ for (var k = 1; k <= 10; k++){ var tt = t - k*0.1;
+      h += '<circle cx="' + (370 + 18*tt).toFixed(1) + '" cy="270" r="5" fill="#22C55E" opacity="' + (1 - k/11).toFixed(2) + '"/>';
+      h += '<circle cx="' + (900 - 8*tt).toFixed(1) + '" cy="270" r="5" fill="#22C55E" opacity="' + (1 - k/11).toFixed(2) + '"/>';
+      h += '<circle cx="200" cy="' + (96).toFixed(1) + '" r="5" fill="#9FB2D3" opacity="0.8"/>'; }
+    h += txt(200, 470 + 44, 'moved 0 px in 30 frames', 24, '#9FB2D3', 'middle', 800);
+    h += txt(ax, 470 + 44, '+18 px', 24, '#22C55E', 'middle', 800) + txt(bx, 470 + 80, '−8 px', 24, '#22C55E', 'middle', 800);
+  }
+  // boxes
+  if (t >= 0.3){
+    if (!track) h += box(85, 145, 230, 280, 0.62, th, 'poster', t);
+    else h += '<rect x="85" y="145" width="230" height="280" fill="none" stroke="#475569" stroke-width="4" stroke-dasharray="6 10"/>' + txt(200, 100, 'static → ignored ✓', 26, '#22C55E', 'middle', 900);
+    h += box(ax - 60, 255, 120, 235, 0.91, th, 'person', t);
+    h += box(bx - 60, 255, 120, 235, 0.74, th, 'person', t);
+  }
+  // threshold readout
+  h += '<rect x="560" y="40" width="320" height="56" rx="10" fill="#08122B" stroke="#1EB4FF" stroke-width="3"/>' + txt(575, 80, 'threshold ' + th.toFixed(2), 30, '#1EB4FF', 'start', 900, 'DejaVu Sans Mono');
+  if (track) h += txt(720, 128, '+ motion check', 26, '#22C55E', 'middle', 900);
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('Raise the threshold 0.5 → 0.8. What happens?', ['poster gone', '+1 person lost', 'no change'], 1, t, 2.4);
+  else if (t < 7) b = bottom(['scores: 0.91 · 0.74 (shade) · 0.62 (poster)', '0.5: 3 boxes, 1 false alarm', '0.8: poster gone, 0.74 missed ✗', 'precision 100%, but recall only 50%']);
+  else if (t < 10) b = bottom(['keep threshold 0.5', '+ track every box for 30 frames (1 s)', 'poster moved 0 px → ignored ✓', 'both people kept: 100% / 100%']);
+  else b = bottom(['threshold 0.5: precision 67%, recall 100%', 'threshold 0.8: precision 100%, recall 50%', 'fix = motion or depth, not threshold', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+</script>

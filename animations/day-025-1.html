@@ -1,0 +1,109 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+</svg>
+<script>
+DURATION = 13;
+HOOK = "Why does your robot|[die on a 9 V battery?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "The motors start, the 9\u00a0V battery drops to 5.6\u00a0V and the robot stutters"},
+  {from: 3, to: 7, text: "It has ≈1.7\u00a0Ω inside: 9 − 2\u00a0A\u00a0×\u00a01.7\u00a0Ω = 5.6\u00a0V. 3.4\u00a0V lost before the motors"},
+  {from: 7, to: 10, text: "Fix: 2 × 18650 cells, only 0.1\u00a0Ω inside: 7.4 − 2\u00a0×\u00a00.1 = 7.2\u00a0V. Steady ✓"},
+  {from: 10, to: 13, text: "9\u00a0V batteries are for smoke alarms, not motors. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 0.05, freq: 300, dur: 0.25, vol: 0.45}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55}, {t: 3.5, freq: 300, dur: 0.25, vol: 0.4},
+          {t: 7.0, freq: 1300, dur: 0.1, vol: 0.45}, {t: 7.3, freq: 900, dur: 0.12, vol: 0.4}, {t: 10.0, freq: 1500, dur: 0.1, vol: 0.45}];
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+var STARTS = [0, 3.5, 7.3, 10.3];
+function pack(t){ return t >= 7.0 ? {E: 7.4, R: 0.1, name: '2 × 18650'} : {E: 9.0, R: 1.7, name: '9 V'}; }
+function cur(t){
+  for (var i = STARTS.length - 1; i >= 0; i--){ var s = STARTS[i];
+    if (t >= s){ var nxt = i + 1 < STARTS.length ? STARTS[i + 1] : 99;
+      if (t < s + 0.7) return 2.0; if (t < nxt - 0.5) return 0.5; return 0; } }
+  return 0;
+}
+function pos(t){ var x = 0, dt = 0.02; for (var tt = 0; tt < t; tt += dt){ var p = pack(tt), I = cur(tt), V = p.E - I*p.R; if (I > 0) x += dt*(V - 3.5)*42; } return x; }
+function frame(t){
+  var h = '', p = pack(t), I = cur(t), V = p.E - I*p.R, lost = I*p.R, heat = I*I*p.R, sw = t >= 7.0 ? ease((t - 7.0)/0.3) : 0;
+  // ---- battery (x-ray view) ----
+  var bx = 70, by = 70, bw = 260, bh = 470;
+  if (t < 7){
+    h += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="26" fill="#111827" stroke="#9FB2D3" stroke-width="5"/>';
+    h += '<rect x="' + (bx + 50) + '" y="' + (by - 30) + '" width="50" height="32" rx="6" fill="#9FB2D3"/><rect x="' + (bx + 160) + '" y="' + (by - 30) + '" width="50" height="32" rx="6" fill="#9FB2D3"/>';
+    h += txt(bx + bw/2, by + 70, '9 V', 64, '#E8F1FF', 'middle') + txt(bx + bw/2, by + 108, 'X-RAY', 22, '#9FB2D3', 'middle', 800);
+    // ideal cell
+    h += '<rect x="' + (bx + 50) + '" y="' + (by + 140) + '" width="160" height="110" rx="12" fill="#0B1A3D" stroke="#1EB4FF" stroke-width="4"/>' + txt(bx + bw/2, by + 190, 'ideal', 24, '#9FB2D3', 'middle', 700) + txt(bx + bw/2, by + 232, '9.0 V', 36, '#1EB4FF', 'middle');
+    // internal resistor
+    var hc = Math.min(1, heat/6.8), col = heat > 1 ? '#EF4444' : '#FACC15', zz = 'M' + (bx + bw/2) + ',' + (by + 270);
+    for (var k = 0; k < 6; k++) zz += ' l' + (k % 2 ? -36 : 36) + ',18';
+    zz += ' l0,30';
+    if (hc > 0.3) h += '<circle cx="' + (bx + bw/2) + '" cy="' + (by + 330) + '" r="' + (60 + 30*hc).toFixed(0) + '" fill="#EF4444" opacity="' + (0.25*hc).toFixed(2) + '" filter="url(#glow)"/>';
+    h += line(bx + bw/2, by + 250, bx + bw/2, by + 270, '#9FB2D3', 5) + '<path d="' + zz + '" stroke="' + col + '" stroke-width="7" fill="none" stroke-linejoin="round"' + (hc > 0.3 ? ' filter="url(#glow)"' : '') + '/>';
+    h += txt(bx + bw/2 + 64, by + 335, '1.7 Ω', 30, col, 'start', 900);
+    h += txt(bx + bw/2, by + 420, heat > 0.05 ? heat.toFixed(1) + ' W heat' : 'inside', 30, heat > 1 ? '#EF4444' : '#9FB2D3', 'middle', 800);
+  } else {
+    var o = 1 - sw;
+    for (var c = 0; c < 2; c++){ var cx = bx + 20 + c*125;
+      h += '<g opacity="' + sw.toFixed(2) + '"><rect x="' + cx + '" y="' + (by + 40) + '" width="105" height="420" rx="40" fill="#14532D" stroke="#22C55E" stroke-width="5"/>' +
+           '<rect x="' + (cx + 32) + '" y="' + (by + 24) + '" width="40" height="20" rx="5" fill="#9FB2D3"/>' + txt(cx + 52, by + 200, '18650', 26, '#E8F1FF', 'middle') +
+           txt(cx + 52, by + 240, '3.7 V', 26, '#22C55E', 'middle', 800) + txt(cx + 52, by + 300, '0.05 Ω', 22, '#9FB2D3', 'middle', 800) + '</g>'; }
+    h += txt(bx + bw/2, by + 510, '7.4 V · 0.1 Ω', 30, '#22C55E', 'middle');
+  }
+  // ---- meters ----
+  h += '<rect x="400" y="40" width="620" height="250" rx="18" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(430, 95, 'MOTOR CURRENT', 26, '#9FB2D3', 'start', 800) + txt(990, 95, I.toFixed(1) + ' A', 46, I >= 2 ? '#F97316' : '#E8F1FF', 'end', 900, 'DejaVu Sans Mono');
+  h += txt(430, 170, 'BATTERY GIVES', 26, '#9FB2D3', 'start', 800) + txt(990, 170, V.toFixed(2) + ' V', 52, V < 7 ? '#EF4444' : '#22C55E', 'end', 900, 'DejaVu Sans Mono');
+  h += txt(430, 245, 'LOST INSIDE', 26, '#9FB2D3', 'start', 800) + txt(990, 245, lost.toFixed(2) + ' V', 46, lost > 1 ? '#EF4444' : '#9FB2D3', 'end', 900, 'DejaVu Sans Mono');
+  // ---- robot on the floor ----
+  var gx = pos(t), gy = 560, rx = 600, spd = I > 0 ? Math.max(0, V - 3.5) : 0, shake = (I >= 2 && t < 7) ? 4*Math.sin(t*90) : 0;
+  h += line(380, gy, 1030, gy, '#1A2B52', 4);
+  for (var d = 0; d < 9; d++){ var x = 1030 - ((gx*1.0 + d*80) % 720); if (x > 380) h += line(x, gy + 18, x - 34, gy + 18, '#334155', 5); }
+  h += '<g transform="translate(' + (rx + shake).toFixed(1) + ',0)">';
+  h += '<rect x="0" y="420" width="300" height="80" rx="16" fill="#1E293B" stroke="#1EB4FF" stroke-width="4"/>';
+  h += '<rect x="30" y="380" width="110" height="45" rx="8" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>' + txt(85, 410, 'UNO', 20, '#9FB2D3', 'middle', 800);
+  h += '<rect x="170" y="385" width="90" height="40" rx="8" fill="' + (t < 7 ? '#111827' : '#14532D') + '" stroke="' + (t < 7 ? '#9FB2D3' : '#22C55E') + '" stroke-width="3"/>' + txt(215, 413, t < 7 ? '9 V' : '18650', 18, '#E8F1FF', 'middle', 800);
+  var ang = gx*2.2;
+  [60, 240].forEach(function(wx){ h += '<circle cx="' + wx + '" cy="518" r="40" fill="#0F172A" stroke="#9FB2D3" stroke-width="6"/>';
+    for (var s = 0; s < 3; s++){ var a = ang*Math.PI/180 + s*2.094; h += line(wx, 518, wx + 32*Math.cos(a), 518 + 32*Math.sin(a), '#9FB2D3', 4); } });
+  h += '</g>';
+  var st = I == 0 ? 'stopped' : (V < 7 ? 'STUTTERS ✗' : 'drives ✓'), stc = I == 0 ? '#9FB2D3' : (V < 7 ? '#EF4444' : '#22C55E');
+  h += txt(750, 350, st, 40, stc, 'middle', 900);
+  if (spd > 0 && V >= 7) for (var m = 0; m < 3; m++) h += line(rx - 20 - m*26, 450 + m*18, rx - 60 - m*26, 450 + m*18, '#1EB4FF', 4, ' opacity="0.6"');
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('2 motors start (2 A). What does the 9 V give?', ['9.0 V', '7.5 V', '5.6 V'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['a 9 V battery has ≈1.7 Ω inside', 'V = 9 − I × 1.7 Ω', 'start: 9 − 2 × 1.7 = 5.6 V', 'driving 0.5 A: 9 − 0.85 = 8.15 V']);
+  else if (t < 10) b = bottom(['swap: 2 × 18650 Li-ion = 7.4 V', '≈0.05 Ω per cell → 0.1 Ω', 'start: 7.4 − 2 × 0.1 = 7.2 V ✓', '≈2,500 mAh vs ≈500 mAh for a 9 V']);
+  else b = bottom(['lost inside the 9 V: I² × R = 2² × 1.7', '= 6.8 W of heat at every start', '9 V = smoke alarms, not motors', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+</script>

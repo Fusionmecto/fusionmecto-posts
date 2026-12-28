@@ -1,0 +1,121 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+</svg>
+<script>
+DURATION = 24;
+HOOK = "Why is a TALL robot|[easier to balance?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "Same robot, 20\u00a0cm vs 80\u00a0cm tall, motors off, 1° tilt. The short one falls first"},
+  {from: 3, to: 7, label: "1 · What it is", text: "A balancing robot is an inverted pendulum: a stick standing on its end"},
+  {from: 7, to: 12, label: "2 · How it works", text: "It leans → the IMU sees the tilt → the wheels roll under the lean → upright again"},
+  {from: 12, to: 17, label: "3 · The math", text: "τ = √(L\u00a0÷\u00a0g). 1° grows to 16.6° in 0.5\u00a0s at 20\u00a0cm, but needs 1.0\u00a0s at 80\u00a0cm"},
+  {from: 17, to: 20, label: "4 · Real example", text: "Segway: rider's centre ≈\u00a01\u00a0m high → τ = 0.32\u00a0s. Arduino loop at 200\u00a0Hz = every 5\u00a0ms"},
+  {from: 20, to: 24, label: "5 · Tip", text: "Mount the battery high: more time to react. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 1.5, freq: 160, dur: 0.25, vol: 0.55}, {t: 2.2, freq: 1800, dur: 0.15, vol: 0.55}, {t: 3.0, freq: 160, dur: 0.25, vol: 0.5},
+          {t: 15.75, freq: 160, dur: 0.2, vol: 0.45}];
+[3, 7, 12, 17, 20].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+var G = 9.81, SIM = {};
+function sim(L){ var a = [], th = Math.PI/180, om = 0, dt = 0.0001, n = 0;
+  for (var k = 0; k <= 20000; k++){ if (k % 10 == 0) a.push(th); if (th < Math.PI/2){ om += G/L*Math.sin(th)*dt; th += om*dt; } else th = Math.PI/2; }
+  return a; }
+SIM.s = sim(0.2); SIM.t = sim(0.8);
+function ang(key, tr){ var i = Math.max(0, Math.min(SIM[key].length - 1, Math.round(tr*1000))); return SIM[key][i]; }
+var GY = 555, PX = [300, 760], HT = [100, 400];
+function robot(x, H, th, opt){
+  opt = opt || {};
+  var h = '', vis = Math.min(th, 80*Math.PI/180), sx = Math.sin(vis), cy = Math.cos(vis), ax = x, ay = GY - 36;
+  var tx = ax + H*sx, ty = ay - H*cy;
+  h += '<g>';
+  h += '<line x1="' + ax + '" y1="' + ay + '" x2="' + tx.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="#1EB4FF" stroke-width="22" stroke-linecap="round"/>';
+  // battery block at the top = centre of mass
+  var bw = 70, deg = vis*180/Math.PI;
+  h += '<g transform="translate(' + tx.toFixed(1) + ',' + ty.toFixed(1) + ') rotate(' + deg.toFixed(2) + ')"><rect x="' + (-bw/2) + '" y="-30" width="' + bw + '" height="50" rx="10" fill="#F97316" stroke="#FED7AA" stroke-width="3"/>' + (opt.imu ? '' : '') + '</g>';
+  if (opt.glow) h += '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="46" fill="none" stroke="#FACC15" stroke-width="5" filter="url(#glow)"/>';
+  if (opt.imu){ var ix = ax + 0.35*H*sx, iy = ay - 0.35*H*cy; h += '<rect x="' + (ix - 26).toFixed(1) + '" y="' + (iy - 18).toFixed(1) + '" width="52" height="36" rx="6" fill="#0F172A" stroke="' + (opt.imuOn ? '#22C55E' : '#9FB2D3') + '" stroke-width="4"' + (opt.imuOn ? ' filter="url(#glow)"' : '') + '/>' + txt(ix + 34, iy + 8, 'IMU', 20, opt.imuOn ? '#22C55E' : '#9FB2D3', 'start', 800); }
+  h += '<circle cx="' + ax + '" cy="' + ay + '" r="36" fill="#0F172A" stroke="#9FB2D3" stroke-width="7"/>';
+  var wa = opt.wheel || 0; for (var s = 0; s < 3; s++){ var a = wa + s*2.094; h += line(ax, ay, ax + 28*Math.cos(a), ay + 28*Math.sin(a), '#9FB2D3', 4); }
+  h += '</g>';
+  return {h: h, tx: tx, ty: ty};
+}
+function frame(t){
+  var h = '', b;
+  h += line(50, GY, 1030, GY, '#334155', 5);
+  h += txt(PX[0], 600, 'L = 0.20 m', 28, '#9FB2D3', 'middle', 800) + txt(PX[1], 600, 'L = 0.80 m', 28, '#9FB2D3', 'middle', 800);
+  if (t < 3 || (t >= 12 && t < 17)){
+    // free fall, motors off (slow motion)
+    var slow = t < 3 ? 2 : 5, tr = t < 3 ? t/2 : (t - 12)/5;
+    h += txt(60, 70, 'MOTORS OFF · slow motion ×' + (t < 3 ? '½' : '⅕'), 26, '#9FB2D3', 'start', 800);
+    h += txt(60, 120, 't = ' + tr.toFixed(2) + ' s', 40, '#E8F1FF', 'start', 900, 'DejaVu Sans Mono');
+    ['s', 't'].forEach(function(k, i){ var th = ang(k, tr), deg = th*180/Math.PI, fell = deg >= 89.9;
+      var R = robot(PX[i] - (i ? 130 : 0), HT[i], th, {}); h += R.h;
+      var lx = i ? 560 : 300, ly = i ? 230 : 300;
+      h += txt(lx, ly, fell ? 'FELL ✗' : deg.toFixed(1) + '°', 40, fell ? '#EF4444' : (deg > 10 ? '#FACC15' : '#22C55E'), 'middle', 900, fell ? null : 'DejaVu Sans Mono');
+      if (t >= 12){ var mark = i ? 1.0 : 0.5; if (tr >= mark) h += txt(lx, ly + 44, '16.6° at ' + mark.toFixed(1) + ' s', 26, '#FACC15', 'middle', 800); }
+    });
+  } else if (t < 7){
+    var u = (t - 3) % 2, th = (3 + 9*ease(u/1.6))*Math.PI/180;
+    h += txt(60, 75, 'INVERTED PENDULUM', 34, '#1EB4FF', 'start', 900);
+    ['s', 't'].forEach(function(k, i){ var R = robot(PX[i] - (i ? 130 : 0), HT[i], th, {glow: true}); h += R.h;
+      h += line(R.tx, R.ty + 30, R.tx, R.ty + 110, '#FACC15', 6, ' marker-end="url(#ah)"') + txt(R.tx + 16, R.ty + 100, 'm·g', 26, '#FACC15', 'start', 900);
+      var ax = PX[i] - (i ? 130 : 0), ay = GY - 36, rr = 80;
+      h += '<path d="M' + (ax) + ',' + (ay - rr) + ' A' + rr + ',' + rr + ' 0 0,1 ' + (ax + rr*Math.sin(0.7)).toFixed(1) + ',' + (ay - rr*Math.cos(0.7)).toFixed(1) + '" stroke="#EF4444" stroke-width="6" fill="none" marker-end="url(#ah)"/>';
+    });
+    h += txt(60, 120, 'gravity makes the lean bigger', 28, '#E8F1FF', 'start', 800);
+  } else {
+    // active balancing: wheels drive under the lean
+    var w = 2*Math.PI*0.7, phs = (t - 7)*w, lean = 4*Math.sin(phs), roll = 70*Math.sin(phs - 0.6);
+    var stage = t < 8.7 ? 0 : (t < 10.3 ? 1 : 2);
+    if (t >= 17) stage = 3;
+    var titles = ['1. IMU measures the tilt', '2. wheels roll toward the lean', '3. centre back over the wheels', t < 20 ? 'loop: 200 Hz = every 5 ms' : 'battery HIGH = more time'];
+    h += txt(60, 75, titles[stage], 30, stage == 3 ? '#22C55E' : '#1EB4FF', 'start', 900);
+    ['s', 't'].forEach(function(k, i){ var x = PX[i] - (i ? 130 : 0) + roll*(i ? 1 : 0.5), sc = i ? 1 : 0.5;
+      var R = robot(x, HT[i], lean*Math.PI/180*(i ? 1 : 1.6), {imu: true, imuOn: stage == 0 || (stage == 3 && Math.floor(t*10) % 2 == 0), wheel: roll/36*(i ? 1 : 0.5)}); h += R.h;
+      if (stage == 1){ var dir = Math.cos(phs - 0.6) > 0 ? 1 : -1; h += line(x, GY + 20, x + dir*80, GY + 20, '#FACC15', 7, ' marker-end="url(#ah)"'); }
+      if (stage == 2) h += line(x, GY - 36, x, R.ty, '#22C55E', 3, ' stroke-dasharray="10 8"');
+    });
+    h += txt(900, 170, 'tilt ' + (lean >= 0 ? '+' : '') + lean.toFixed(1) + '°', 32, '#E8F1FF', 'middle', 900, 'DejaVu Sans Mono');
+    if (t >= 17 && t < 20) h += txt(300, 300, 'Segway: L ≈ 1 m', 30, '#FACC15', 'middle', 900) + txt(300, 340, 'τ = 0.32 s', 30, '#FACC15', 'middle', 900, 'DejaVu Sans Mono');
+    if (t >= 20) h += txt(300, 300, 'short: 0.143 s', 30, '#EF4444', 'middle', 900, 'DejaVu Sans Mono') + txt(300, 340, 'tall: 0.286 s', 30, '#22C55E', 'middle', 900, 'DejaVu Sans Mono');
+  }
+  $('top').innerHTML = h;
+  if (t < 3) b = guess('Both start at 1°, motors off. Which falls first?', ['short', 'tall', 'same time'], 0, t, 2.2);
+  else if (t < 7) b = bottom(['robot = a stick standing on its end', 'the lean makes gravity a lever', 'torque = m · g · L · sin θ', 'more lean → faster fall → falls over']);
+  else if (t < 12) b = bottom(['IMU (MPU6050) → tilt angle', 'PID → motor PWM', 'wheels roll under the centre', 'like your hand under a standing broom']);
+  else if (t < 17) b = bottom(['τ = √(L ÷ g) · θ = θ₀ × cosh(t ÷ τ)', '0.2 m → 0.143 s · 0.8 m → 0.286 s', '1° → 16.6° in 0.5 s vs 1.0 s', '4× taller → √4 = 2× more time to react']);
+  else if (t < 20) b = bottom(['Segway: rider centre ≈ 1 m → τ = 0.32 s', 'Arduino + MPU6050 loop at 200 Hz', '5 ms ≪ τ = 143 ms ✓', 'rule: run the loop at 100 Hz or faster']);
+  else b = bottom(['put the battery HIGH, not low', 'tall centre of mass = slower fall', 'higher = easier to balance', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+</script>
