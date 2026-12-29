@@ -1,0 +1,102 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 13;
+HOOK = "Why does your servo|[twitch on USB power?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "The servo pushes on a block, the 5\u00a0V line drops to 4.3\u00a0V and it twitches"},
+  {from: 3, to: 7, text: "USB gives 500\u00a0mA. Arduino 50\u00a0mA + one stalled SG90 650\u00a0mA = 700\u00a0mA. Too much"},
+  {from: 7, to: 10, text: "Fix: servo on its own 5\u00a0V 2\u00a0A supply, grounds joined, 470\u00a0µF across it. Steady ✓"},
+  {from: 10, to: 13, text: "USB is for logic, not motors. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 0.8, freq: 200, dur: 0.3, vol: 0.45}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55}, {t: 3.05, freq: 1300, dur: 0.08, vol: 0.35},
+          {t: 7.05, freq: 1300, dur: 0.1, vol: 0.45}, {t: 7.35, freq: 900, dur: 0.12, vol: 0.4}, {t: 10.05, freq: 1500, dur: 0.1, vol: 0.45}];
+var STALL = 650, ARD = 50, RC = 1.0;
+function st(t){
+  var fx = t >= 7.0, stall = t >= 0.8, Iservo = stall ? STALL : 250;
+  var Iusb = fx ? ARD : ARD + Iservo, V = fx ? 5.0 : 5 - Iusb/1000*RC;
+  return {fx: fx, stall: stall, Iservo: Iservo, Iusb: Iusb, V: V};
+}
+function wire(d, c, w){ return '<path d="' + d + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; }
+function frame(t){
+  var h = '', s = st(t);
+  // laptop
+  h += '<rect x="60" y="70" width="170" height="110" rx="10" fill="#1E293B" stroke="#9FB2D3" stroke-width="4"/><rect x="40" y="180" width="210" height="16" rx="6" fill="#475569"/>' + txt(145, 135, 'laptop', 24, '#9FB2D3', 'middle', 800);
+  h += txt(145, 236, 'USB 5 V · max 500 mA', 21, '#9FB2D3', 'middle', 800);
+  // USB cable
+  var over = s.Iusb > 500, cc = over ? '#EF4444' : '#1EB4FF';
+  h += wire('M250,150 C300,150 300,150 330,150', cc, 9);
+  if (over) h += wire('M250,150 C300,150 300,150 330,150', '#EF4444', 16).replace('stroke-width="16"', 'stroke-width="16" opacity="0.3" filter="url(#glow)"');
+  // Arduino
+  h += '<rect x="330" y="90" width="200" height="140" rx="10" fill="#0E3B5C" stroke="#1EB4FF" stroke-width="4"/>' + txt(430, 170, 'UNO', 34, '#E8F1FF', 'middle');
+  // servo
+  var sx = 700, sy = 330;
+  h += '<rect x="620" y="300" width="160" height="80" rx="10" fill="#1E3A8A" stroke="#93C5FD" stroke-width="4"/>' + txt(700, 360, 'SG90', 26, '#E8F1FF', 'middle');
+  var target = t < 0.8 ? -60 + 75*ease(t/0.8) : 15, jit = (!s.fx && s.stall) ? 7*Math.sin(t*47) + 4*Math.sin(t*83) : 0;
+  var ang = (target + jit)*Math.PI/180, hx = sx + 100*Math.cos(ang - Math.PI/2 + Math.PI/2), hy = 300 - 10;
+  var ex = 660 + 128*Math.cos(ang), ey = 280 + 128*Math.sin(ang);
+  h += line(660, 280, ex, ey, '#E8F1FF', 16) + '<circle cx="660" cy="280" r="16" fill="#CBD5E1"/>';
+  // block it pushes against
+  h += '<rect x="790" y="250" width="40" height="110" rx="6" fill="#475569" stroke="#9FB2D3" stroke-width="3"/>' + txt(810, 240, 'load', 20, '#9FB2D3', 'middle', 800);
+  if (!s.fx && s.stall) h += txt(760, 450, 'TWITCHING ✗', 32, '#EF4444', 'middle', 900);
+  if (s.fx) h += txt(760, 450, 'holds steady ✓', 32, '#22C55E', 'middle', 900);
+  // wires to servo
+  if (!s.fx){
+    h += wire('M530,140 C600,140 600,330 620,330', '#EF4444', 5) + wire('M530,170 C590,170 590,350 620,350', '#64748B', 5) + wire('M530,200 C580,200 580,368 620,368', '#FACC15', 4);
+  } else {
+    h += wire('M530,200 C580,200 580,368 620,368', '#FACC15', 4) + txt(560, 250, 'signal pin 9', 18, '#FACC15', 'start', 800);
+    // external supply
+    var o = ease((t - 7)/0.4);
+    h += '<g opacity="' + o.toFixed(2) + '"><rect x="300" y="320" width="200" height="90" rx="12" fill="#14532D" stroke="#22C55E" stroke-width="4"/>' + txt(400, 360, '5 V 2 A', 28, '#E8F1FF', 'middle') + txt(400, 392, 'adapter', 20, '#9FB2D3', 'middle', 800);
+    h += wire('M500,340 C560,340 580,330 620,330', '#EF4444', 5) + wire('M500,380 C560,380 580,350 620,350', '#64748B', 5);
+    h += wire('M430,230 L430,320', '#64748B', 4) + txt(440, 290, 'GND joined', 18, '#9FB2D3', 'start', 800);
+    h += '<rect x="545" y="380" width="26" height="40" rx="5" fill="#0F172A" stroke="#1EB4FF" stroke-width="3"/>' + txt(558, 446, '470 µF', 18, '#1EB4FF', 'middle', 800) + '</g>';
+  }
+  // meters
+  h += '<rect x="50" y="470" width="980" height="135" rx="16" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(80, 510, 'FROM USB', 22, '#9FB2D3', 'start', 800) + txt(80, 560, s.Iusb + ' mA', 42, over ? '#EF4444' : '#22C55E', 'start', 900, 'DejaVu Sans Mono');
+  h += txt(400, 510, '5 V LINE', 22, '#9FB2D3', 'start', 800) + txt(400, 560, s.V.toFixed(2) + ' V', 42, s.V < 4.6 ? '#EF4444' : '#22C55E', 'start', 900, 'DejaVu Sans Mono');
+  var bw = 300, fill = Math.min(1, s.Iusb/800)*bw, lim = 500/800*bw;
+  h += txt(700, 510, 'USB LOAD', 22, '#9FB2D3', 'start', 800);
+  h += '<rect x="700" y="530" width="' + bw + '" height="40" rx="8" fill="#0B1A3D" stroke="#334155" stroke-width="3"/><rect x="700" y="530" width="' + fill.toFixed(1) + '" height="40" rx="8" fill="' + (over ? '#EF4444' : '#22C55E') + '"/>';
+  h += line(700 + lim, 520, 700 + lim, 580, '#FACC15', 4) + txt(700 + lim, 596, '500 mA', 18, '#FACC15', 'middle', 800);
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('How many stalled SG90s can USB power?', ['4', '2', '0'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['SG90 moving ≈250 mA · stalled ≈650 mA', 'Arduino 50 + servo 650 = 700 mA', '700 mA > 500 mA USB limit', 'cable + fuse ≈1 Ω: 5 − 0.7 × 1 = 4.3 V']);
+  else if (t < 10) b = bottom(['servo + and − → 5 V 2 A adapter', 'adapter GND → Arduino GND (must!)', 'USB now: 50 mA · line stays 5.0 V ✓', '470 µF at the servo catches spikes']);
+  else b = bottom(['budget: servos × 650 mA ≤ supply', '2,000 ÷ 650 → 3 stalled servos on 2 A', 'USB powers the Arduino, not the motors', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>

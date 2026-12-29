@@ -1,0 +1,58 @@
+{
+ "day": 26,
+ "date": "2026-12-31",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "format": "Live experiment",
+   "part": 85,
+   "topic": "Brake disc and pads: why a disc brake gets so hot. One stop from 36 km/h (100 kg): E = ½mv² = 5,000 J → 120 g steel disc ΔT = E/(m·c) = 5,000/(0.12×460) = +91 °C in 2 s; 54 km/h downhill → 11,250 J = +204 °C (heat ∝ v²); rule: brake in pulses, never drag",
+   "hook": "Why does a disc brake get so hot?",
+   "caption": "Disc brake heat explained ⚙️ Why does a disc brake get so hot?\n\nGuess first: one hard stop from 36 km/h (rider + bike 100 kg). How much does the brake disc heat up? 1) +5 °C 2) +20 °C 3) +90 °C. Comment 1, 2 or 3 👇\n\nAnswer: 3. Brakes turn speed into heat.\nMath: E = ½ × m × v² = ½ × 100 × 10² = 5,000 J. Disc = 120 g of steel (c = 460 J/kg·°C): ΔT = 5,000 ÷ (0.12 × 460) = +91 °C in just 2 seconds (if all the heat goes into the disc).\nDownhill at 54 km/h: ½ × 100 × 15² = 11,250 J → +204 °C in ONE stop. 1.5× the speed = 2.25× the heat, because heat grows with v².\nRule you can save: on long hills brake hard, release, repeat. Never drag the brake all the way down, or the brakes fade.\n\nEngineering in 15 seconds · Part #85. Follow for part #86 🔁\n\n#mechanicalengineering #brakes #thermodynamics #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-026-1.html",
+   "video": "videos/day-026-1.mp4",
+   "due_at_berlin": "2026-12-31T03:30:00+01:00"
+  },
+  {
+   "slot": "13:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "format": "Live experiment",
+   "part": 86,
+   "topic": "Odometry drift: why a robot gets lost driving straight. Right wheel 1% bigger (65.65 vs 65.0 mm), wheel gap b = 0.15 m → Δθ = 0.01/0.15 = 0.067 rad = 3.8° per metre, R = 15 m → after 5 m off by R(1−cos(5/15)) = 0.83 m, heading 19°; 20-slot encoder on 65 mm wheel = 10.2 mm per tick; fix: gyro (MPU6050), resets on walls/lines, calibrate wheel scale",
+   "hook": "Why does a robot get lost driving straight?",
+   "caption": "Robot odometry drift explained 🤖 Why does a robot get lost driving straight?\n\nGuess first: the right wheel is just 1% bigger. After 5 m 'straight', how far off is the robot? 1) 5 cm 2) 25 cm 3) 83 cm. Comment 1, 2 or 3 👇\n\nAnswer: 3.\nWhat it is: odometry. The robot counts wheel turns (encoder ticks) to know where it is. A 20-slot encoder on a 65 mm wheel: 1 tick = π × 65 ÷ 20 = 10.2 mm.\nHow it works: both wheels count the same ticks, but the bigger wheel rolls 1% farther. The robot slowly turns left, while its code still thinks it is going straight.\nMath: turn per metre = extra distance ÷ wheel gap = 0.01 m ÷ 0.15 m = 0.067 rad = 3.8°. That is a 15 m circle. After 5 m: 15 × (1 − cos(5/15)) = 0.83 m off, heading 19° wrong.\nReal example: robot vacuums use encoders + a gyro, and reset their position with bumpers, walls or LiDAR.\nTip: drive 2 m, measure where it really stops, and scale one wheel in your code. Add an MPU6050 gyro for heading. Viva line: odometry error grows with distance and never resets by itself.\n\nEngineering explained · Part #86. Follow for part #87 🔁\n\n#robotics #arduino #odometry #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-026-2.html",
+   "video": "videos/day-026-2.mp4",
+   "due_at_berlin": "2026-12-31T08:30:00+01:00"
+  },
+  {
+   "slot": "18:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "format": "Live experiment",
+   "part": 87,
+   "topic": "AI quality inspection: why factory AI misses a crack. Belt 0.5 m/s × exposure 10 ms = 5 mm motion blur = 50 px at 0.1 mm/px; 0.3 mm crack → 0.3/5.3 = 6% contrast, score 0.31 < 0.5 → PASS; strobe 0.1 ms → 0.05 mm blur (0.5 px), score 0.94 → REJECT; rule t ≤ pixel ÷ speed = 0.2 ms",
+   "hook": "Why does factory AI miss the crack?",
+   "caption": "AI visual inspection explained 🧠 Why does factory AI miss the crack?\n\nGuess first: the belt moves at 0.5 m/s and the camera exposure is 10 ms. How much motion blur? 1) 0.05 mm 2) 0.5 mm 3) 5 mm. Comment 1, 2 or 3 👇\n\nAnswer: 3. Blur = speed × exposure = 500 mm/s × 0.010 s = 5 mm = 50 pixels (at 0.1 mm per pixel).\nA 0.3 mm crack gets smeared over 5.3 mm, so its contrast drops to about 6%. The AI scores it 0.31, under the 0.5 threshold → PASS. The cracked part ships.\nFix: a strobe LED with a 0.1 ms flash → blur 0.05 mm (half a pixel). The crack is sharp, score 0.94 → REJECT ✓\nRule you can copy: blur under 1 pixel → exposure ≤ pixel size ÷ belt speed = 0.1 ÷ 500 = 0.2 ms. Fix the photo before you retrain the AI.\n\nEngineering in 15 seconds · Part #87. Follow for part #88 🔁\n\n#machinelearning #computervision #ai #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-026-3.html",
+   "video": "videos/day-026-3.mp4",
+   "due_at_berlin": "2026-12-31T13:30:00+01:00"
+  },
+  {
+   "slot": "21:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "format": "Side by side",
+   "part": 88,
+   "topic": "Why your servo twitches on USB power: USB 500 mA; Arduino 50 mA + stalled SG90 ≈650 mA = 700 mA > 500 mA; cable + fuse ≈1 Ω → 5 − 0.7 = 4.3 V; fix: servo on separate 5 V 2 A supply, GND joined, 470 µF; budget 2,000 ÷ 650 → 3 stalled servos",
+   "hook": "Why does your servo twitch on USB power?",
+   "caption": "Servo on Arduino USB power explained ⚡ Why does your servo twitch on USB power?\n\nGuess first: how many stalled SG90 servos can a USB port power? 1) 4 2) 2 3) 0. Comment 1, 2 or 3 👇\n\nAnswer: 3. Zero.\nA USB 2.0 port gives 500 mA. The Arduino takes about 50 mA. An SG90 pulls about 250 mA when moving and about 650 mA when it pushes on a load (stall).\nMath: 50 + 650 = 700 mA > 500 mA. Through the cable and fuse (about 1 Ω): 5 − 0.7 × 1 = 4.3 V. The servo twitches, and the board can reset.\nFix you can copy: servo + and − to a separate 5 V 2 A adapter, adapter GND joined to Arduino GND, signal from pin 9, and a 470 µF capacitor at the servo. USB now carries only 50 mA.\nBudget rule: servos × 650 mA ≤ supply → a 2 A supply handles 3 stalled SG90s.\n\nEngineering in 15 seconds · Part #88. Follow for part #89 🔁\n\n#arduino #servo #electronics #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-026-4.html",
+   "video": "videos/day-026-4.mp4",
+   "due_at_berlin": "2026-12-31T16:30:00+01:00"
+  }
+ ]
+}

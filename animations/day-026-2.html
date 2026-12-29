@@ -1,0 +1,123 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 24;
+HOOK = "Why does a robot get|[lost driving straight?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "Told to drive 5\u00a0m straight, it ends 83\u00a0cm off. One wheel is just 1% bigger"},
+  {from: 3, to: 7, label: "1 · What it is", text: "Odometry: the robot counts wheel turns (encoder ticks) to know where it is"},
+  {from: 7, to: 12, label: "2 · How it works", text: "Same ticks on both sides, but the bigger wheel rolls 1% farther → it slowly turns"},
+  {from: 12, to: 17, label: "3 · The math", text: "Turn = extra distance ÷ wheel gap = 0.01\u00a0m ÷ 0.15\u00a0m = 3.8° per metre"},
+  {from: 17, to: 21, label: "4 · Real example", text: "Robot vacuums add a gyro and bump/LiDAR sensors to correct this drift"},
+  {from: 21, to: 24, label: "5 · Tip", text: "Calibrate: drive 2\u00a0m, measure, scale one wheel. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 2.2, freq: 1800, dur: 0.15, vol: 0.55}, {t: 2.9, freq: 300, dur: 0.25, vol: 0.45}];
+[3, 7, 12, 17, 21].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+var B = 0.15, K = 0.01/B, RAD = 1/K;        // curvature 0.0667 rad per metre, radius 15 m
+var PX = 170, X0 = 90, Y0 = 470;             // 170 px per metre
+function pose(s){ return {x: RAD*Math.sin(s/RAD), y: RAD*(1 - Math.cos(s/RAD)), th: s/RAD}; }
+// distance driven along the path as a function of time (drives in 0–2.4 s, again in 7.5–11.5 s and 12.5–16.5 s)
+function dist(t){
+  if (t < 2.4) return 5*ease(t/2.4);
+  if (t < 7.5) return 5;
+  if (t < 11.5) return 5*ease((t - 7.5)/4);
+  if (t < 12.5) return 5;
+  if (t < 16.5) return 5*((t - 12.5)/4);
+  return 5;
+}
+function sx(p){ return X0 + p.x*PX; } function sy(p){ return Y0 - p.y*PX; }
+function robot(x, y, th, ghost){
+  var deg = -th*180/Math.PI, c = ghost ? '#475569' : '#1EB4FF';
+  var h = '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + deg.toFixed(2) + ')" opacity="' + (ghost ? 0.6 : 1) + '">';
+  h += '<rect x="-36" y="-30" width="72" height="60" rx="12" fill="#1E293B" stroke="' + c + '" stroke-width="4"' + (ghost ? ' stroke-dasharray="8 6"' : '') + '/>';
+  h += '<rect x="-20" y="-42" width="40" height="13" rx="4" fill="' + (ghost ? '#475569' : '#9FB2D3') + '"/><rect x="-20" y="29" width="42" height="14" rx="4" fill="' + (ghost ? '#475569' : '#F97316') + '"/>';
+  h += '<path d="M14,-12 L30,0 L14,12 Z" fill="' + c + '"/></g>';
+  return h;
+}
+function frame(t){
+  var h = '', s = dist(t), p = pose(s), step = t < 3 ? 0 : t < 7 ? 1 : t < 12 ? 2 : t < 17 ? 3 : t < 21 ? 4 : 5;
+  // hallway
+  h += '<rect x="50" y="' + (Y0 - 220) + '' + '" width="980" height="300" rx="10" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  for (var m = 0; m <= 5; m++){ var gx = X0 + m*PX; h += line(gx, Y0 + 50, gx, Y0 + 64, '#475569', 3) + txt(gx, Y0 + 72 + 20, m + ' m', 20, '#64748B', 'middle', 700); }
+  // planned straight line + target
+  h += line(X0, Y0, X0 + 5*PX, Y0, '#22C55E', 4, ' stroke-dasharray="14 10" opacity="0.8"');
+  var tx = X0 + 5*PX; h += '<circle cx="' + tx + '" cy="' + Y0 + '" r="22" fill="none" stroke="#22C55E" stroke-width="5"/><circle cx="' + tx + '" cy="' + Y0 + '" r="6" fill="#22C55E"/>' + txt(tx, Y0 + 50, 'target', 22, '#22C55E', 'middle', 800);
+  // ghost "what the robot thinks" from step 2
+  if (step >= 2) h += robot(X0 + s*PX, Y0, 0, true) + txt(X0 + s*PX, Y0 + 44, 'robot thinks', 18, '#64748B', 'middle', 700);
+  // real path trail
+  var d = 'M' + X0 + ',' + Y0; for (var k = 1; k <= 60; k++){ var q = pose(s*k/60); d += ' L' + sx(q).toFixed(1) + ',' + sy(q).toFixed(1); }
+  h += '<path d="' + d + '" stroke="#F97316" stroke-width="6" fill="none"/>';
+  h += robot(sx(p), sy(p), p.th, false);
+  // error marker at the end
+  if (s > 4.99){ var ex = sx(p), ey = sy(p);
+    h += line(ex + 40, ey, ex + 40, Y0, '#EF4444', 5, ' marker-end="url(#ah)"') + txt(ex + 20, ey - 50, (p.y*100).toFixed(0) + ' cm off', 34, '#EF4444', 'end', 900); }
+  // info box top
+  h += '<rect x="50" y="20" width="980" height="200" rx="16" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  if (step <= 1){
+    // wheels close-up with encoder ticks
+    var ticks = Math.floor(s*1000/10.2);
+    var hl = step == 1 ? ' filter="url(#glow)"' : '';
+    h += '<circle cx="170" cy="120" r="70" fill="#0F172A" stroke="#9FB2D3" stroke-width="6"' + hl + '/>' + txt(170, 128, '65.0 mm', 24, '#E8F1FF', 'middle') + txt(170, 214, 'LEFT wheel', 20, '#9FB2D3', 'middle', 800);
+    h += '<circle cx="380" cy="120" r="72" fill="#0F172A" stroke="#F97316" stroke-width="6"' + hl + '/>' + txt(380, 128, '65.65 mm', 24, '#F97316', 'middle') + txt(380, 214, 'RIGHT +1%', 20, '#F97316', 'middle', 800);
+    var a = s/0.0325*0.2; [[170, 70], [380, 72]].forEach(function(w){ for (var i = 0; i < 20; i++){ var b = a + i*Math.PI/10; h += line(w[0] + (w[1] - 12)*Math.cos(b), 120 + (w[1] - 12)*Math.sin(b), w[0] + (w[1] - 2)*Math.cos(b), 120 + (w[1] - 2)*Math.sin(b), '#1EB4FF', 3); } });
+    h += txt(500, 80, 'ENCODER TICKS', 24, '#9FB2D3', 'start', 800) + txt(1000, 80, 'L ' + ticks + ' · R ' + ticks, 36, '#1EB4FF', 'end', 900, 'DejaVu Sans Mono');
+    h += txt(500, 140, 'robot believes', 24, '#9FB2D3', 'start', 800) + txt(1000, 140, 'heading 0.0°', 36, '#22C55E', 'end', 900, 'DejaVu Sans Mono');
+    h += txt(500, 196, 'real heading', 24, '#9FB2D3', 'start', 800) + txt(1000, 196, (p.th*180/Math.PI).toFixed(1) + '°', 36, '#F97316', 'end', 900, 'DejaVu Sans Mono');
+  } else {
+    var dl = s/1.005, dr = s*1.01/1.005;
+    h += txt(80, 70, 'LEFT wheel rolled', 24, '#9FB2D3', 'start', 800) + txt(520, 70, dl.toFixed(3) + ' m', 34, '#E8F1FF', 'end', 900, 'DejaVu Sans Mono');
+    h += txt(80, 125, 'RIGHT wheel rolled', 24, '#9FB2D3', 'start', 800) + txt(520, 125, dr.toFixed(3) + ' m', 34, '#F97316', 'end', 900, 'DejaVu Sans Mono');
+    h += txt(80, 185, 'difference', 24, '#9FB2D3', 'start', 800) + txt(520, 185, ((dr - dl)*100).toFixed(1) + ' cm', 34, '#FACC15', 'end', 900, 'DejaVu Sans Mono');
+    h += txt(580, 70, 'heading', 24, '#9FB2D3', 'start', 800) + txt(1000, 70, (p.th*180/Math.PI).toFixed(1) + '°', 34, '#F97316', 'end', 900, 'DejaVu Sans Mono');
+    h += txt(580, 125, 'sideways error', 24, '#9FB2D3', 'start', 800) + txt(1000, 125, (p.y*100).toFixed(0) + ' cm', 34, '#EF4444', 'end', 900, 'DejaVu Sans Mono');
+    h += txt(580, 185, 'wheel gap b', 24, '#9FB2D3', 'start', 800) + txt(1000, 185, '0.15 m', 34, '#E8F1FF', 'end', 900, 'DejaVu Sans Mono');
+  }
+  // highlight wheel gap on robot during the math
+  if (step == 3){ var rx = sx(p), ry = sy(p); h += '<circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="62" fill="none" stroke="#FACC15" stroke-width="4" filter="url(#glow)"/>'; }
+  if (step == 4){ // gyro + lidar on the robot
+    var rx2 = sx(p), ry2 = sy(p), ph = (t*1.5) % 1;
+    h += '<circle cx="' + rx2.toFixed(1) + '" cy="' + ry2.toFixed(1) + '" r="' + (40 + ph*150).toFixed(0) + '" fill="none" stroke="#22C55E" stroke-width="4" opacity="' + (1 - ph).toFixed(2) + '"/>';
+    h += txt(rx2 - 80, ry2 + 10, 'gyro + LiDAR', 28, '#22C55E', 'end', 900);
+  }
+  $('top').innerHTML = h;
+  var b;
+  if (step == 0) b = guess('Right wheel 1% bigger. After 5 m, how far off?', ['5 cm', '25 cm', '83 cm'], 2, t, 2.2);
+  else if (step == 1) b = bottom(['odometry = position from wheel turns', '20-slot encoder, 65 mm wheel:', '1 tick = π × 65 ÷ 20 = 10.2 mm', 'both wheels count the same ticks']);
+  else if (step == 2) b = bottom(['same ticks, bigger wheel = longer roll', 'right goes 1 cm farther every metre', 'the robot curves left, but thinks: straight', 'error grows every metre, never resets']);
+  else if (step == 3) b = bottom(['Δθ = (dR − dL) ÷ b = 0.01 ÷ 0.15', '= 0.067 rad = 3.8° per metre → R = 15 m', 'off = R(1 − cos(5/15)) = 0.83 m', '5 m: heading already 19° wrong']);
+  else if (step == 4) b = bottom(['robot vacuum: encoders + gyro (heading)', 'bumper / LiDAR / walls reset position', 'your Arduino car: add an MPU6050 gyro', 'tyre dust and air pressure change size']);
+  else b = bottom(['drive 2 m, measure where it really stops', 'scale one wheel: R × 0.99 in the code', 'reset position on walls or line marks', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>
