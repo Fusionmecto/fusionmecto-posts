@@ -1,0 +1,95 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 13;
+HOOK = "Why does a pressure|[cooker cook faster?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "Same flame. The open pot stops at 100\u00a0°C, the cooker keeps climbing to 120\u00a0°C"},
+  {from: 3, to: 7, text: "The whistle weight holds the steam in: P = m·g ÷ A = 0.082 × 9.81 ÷ 8\u00a0mm² = 1\u00a0bar"},
+  {from: 7, to: 10, text: "2 bar absolute → water boils at 120\u00a0°C. +20\u00a0°C ≈ 4× faster: 40\u00a0min dal → ~10\u00a0min"},
+  {from: 10, to: 13, text: "Rule: +10\u00a0°C ≈ 2× faster cooking. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 2.5, freq: 2400, dur: 0.5, vol: 0.45}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55}, {t: 3.05, freq: 1300, dur: 0.08, vol: 0.35},
+          {t: 7.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 10.05, freq: 1500, dur: 0.1, vol: 0.45}];
+function temps(t){
+  var pot = Math.min(100, 70 + 30*cl(t/0.9));
+  var ck = 70 + 50*ease(cl(t/2.5));
+  return {pot: pot, ck: ck, bar: Math.max(0, (ck - 100)/20)};   // gauge pressure 0 → 1 bar as it climbs 100 → 120 °C
+}
+function flame(x, y, t){
+  var h = '';
+  for (var i = 0; i < 5; i++){ var fx = x - 80 + i*40, fh = 34 + 10*Math.sin(t*14 + i*1.7); h += '<path d="M' + (fx - 12) + ',' + y + ' Q' + fx + ',' + (y - fh) + ' ' + (fx + 12) + ',' + y + ' Z" fill="#F97316" opacity="0.9"/><path d="M' + (fx - 6) + ',' + y + ' Q' + fx + ',' + (y - fh*0.55) + ' ' + (fx + 6) + ',' + y + ' Z" fill="#1EB4FF"/>'; }
+  return h;
+}
+function frame(t){
+  var h = '', s = temps(t), whistle = t >= 2.5;
+  // two stoves
+  [[280, 'OPEN POT'], [800, 'PRESSURE COOKER']].forEach(function(p){ h += txt(p[0], 60, p[1], 30, '#9FB2D3', 'middle', 900) + flame(p[0], 440, t) + '<rect x="' + (p[0] - 140) + '" y="440" width="280" height="16" rx="6" fill="#334155"/>'; });
+  // open pot
+  h += '<path d="M150,250 L160,420 L400,420 L410,250" fill="#1E293B" stroke="#9FB2D3" stroke-width="5"/>';
+  h += '<rect x="158" y="285" width="244" height="132" fill="#1EB4FF" opacity="0.35"/>';
+  if (s.pot >= 100) for (var i = 0; i < 9; i++){ var u = (t*1.4 + rnd(i, 1)) % 1; h += '<circle cx="' + (175 + rnd(i, 2)*210).toFixed(1) + '" cy="' + (410 - u*120).toFixed(1) + '" r="' + (5 + 5*u).toFixed(1) + '" fill="none" stroke="#E8F1FF" stroke-width="3" opacity="' + (1 - u).toFixed(2) + '"/>'; }
+  for (var j = 0; j < 4; j++){ var v = (t*0.7 + j*0.25) % 1; h += '<circle cx="' + (230 + j*35 + 15*Math.sin(v*6)).toFixed(1) + '" cy="' + (230 - v*120).toFixed(1) + '" r="' + (12 + 18*v).toFixed(1) + '" fill="#CBD5E1" opacity="' + (0.35*(1 - v)).toFixed(2) + '"/>'; }
+  h += txt(280, 210, 'steam escapes', 22, '#9FB2D3', 'middle', 800);
+  // cooker
+  h += '<rect x="670" y="250" width="260" height="170" rx="18" fill="#94A3B8" stroke="#E2E8F0" stroke-width="5"/><rect x="655" y="236" width="290" height="22" rx="8" fill="#64748B"/>';
+  h += '<rect x="930" y="244" width="90" height="16" rx="6" fill="#0F172A"/>';
+  var lift = whistle ? 10*Math.abs(Math.sin(t*20)) : 0, hot = s.bar > 0.95;
+  h += '<rect x="790" y="' + (206 - lift).toFixed(1) + '" width="20" height="30" fill="#475569"/><rect x="778" y="' + (186 - lift).toFixed(1) + '" width="44" height="24" rx="8" fill="#1E293B" stroke="' + (t >= 3 && t < 7 ? '#FACC15' : '#9FB2D3') + '" stroke-width="4"' + (t >= 3 && t < 7 ? ' filter="url(#glow)"' : '') + '/>';
+  if (whistle) for (var k = 0; k < 4; k++){ var w = (t*2 + k*0.25) % 1; h += '<circle cx="' + (800 + 12*Math.sin(w*7)).toFixed(1) + '" cy="' + (170 - w*110).toFixed(1) + '" r="' + (10 + 20*w).toFixed(1) + '" fill="#E8F1FF" opacity="' + (0.6*(1 - w)).toFixed(2) + '"/>'; }
+  if (whistle && t < 3) h += txt(880, 150, 'WHISTLE!', 32, '#FACC15', 'start', 900);
+  if (t >= 3 && t < 7){ // force arrows on the weight
+    h += line(870, 120, 870, 175, '#EF4444', 6, ' marker-end="url(#ah)"') + txt(880, 140, 'weight m·g', 22, '#EF4444', 'start', 900);
+    h += line(750, 232, 750, 180, '#22C55E', 6, ' marker-end="url(#ah)"') + txt(690, 300, 'steam P × A', 24, '#22C55E', 'start', 900);
+  }
+  // thermometers
+  [[100, s.pot], [620, s.ck]].forEach(function(p, i){
+    var x = p[0], y0 = 420, hgt = 280, f = (p[1] - 60)/70;
+    h += '<rect x="' + (x - 12) + '" y="' + (y0 - hgt) + '" width="24" height="' + hgt + '" rx="12" fill="#0F172A" stroke="#9FB2D3" stroke-width="3"/>';
+    h += '<rect x="' + (x - 7) + '" y="' + (y0 - hgt*f).toFixed(1) + '" width="14" height="' + (hgt*f).toFixed(1) + '" rx="7" fill="' + (p[1] > 100.5 ? '#F97316' : '#EF4444') + '"/>';
+  });
+  // readouts
+  h += '<rect x="50" y="470" width="980" height="135" rx="16" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(80, 510, 'OPEN POT', 22, '#9FB2D3', 'start', 800) + txt(80, 565, s.pot.toFixed(0) + ' °C', 46, '#1EB4FF', 'start', 900, 'DejaVu Sans Mono');
+  h += txt(400, 510, 'COOKER', 22, '#9FB2D3', 'start', 800) + txt(400, 565, s.ck.toFixed(0) + ' °C', 46, s.ck > 100.5 ? '#F97316' : '#1EB4FF', 'start', 900, 'DejaVu Sans Mono');
+  h += txt(700, 510, 'PRESSURE (gauge)', 22, '#9FB2D3', 'start', 800) + txt(700, 565, '+' + s.bar.toFixed(2) + ' bar', 46, hot ? '#FACC15' : '#E8F1FF', 'start', 900, 'DejaVu Sans Mono');
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('Inside the cooker, water boils at…?', ['100 °C', '110 °C', '120 °C'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['whistle 82 g on a 3.2 mm hole (8 mm²)', 'P = 0.082 × 9.81 ÷ 0.000008 m²', '= 100,000 Pa = 1 bar extra', 'it lifts and whistles above 1 bar']);
+  else if (t < 10) b = bottom(['1 bar air + 1 bar = 2 bar absolute', 'water boils at 120 °C at 2 bar', 'cooking speed ≈ 2× per +10 °C → 4×', 'hills (2,000 m): boils at 93 °C, dal is slow']);
+  else b = bottom(['higher pressure → higher boiling point', 'rule: +10 °C ≈ 2× faster cooking', 'never block the vent: the safety valve is backup', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>

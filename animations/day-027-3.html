@@ -1,0 +1,98 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 13;
+HOOK = "What happens if your|[LED has no resistor?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "LED straight on pin 13: it blazes, about 85\u00a0mA flows, then it burns out"},
+  {from: 3, to: 7, text: "Only the pin (≈25\u00a0Ω) and the LED (≈10\u00a0Ω) limit it: (5 − 2) ÷ 35\u00a0Ω ≈ 85\u00a0mA"},
+  {from: 7, to: 10, text: "Fix: R = (5 − 2) ÷ 0.015\u00a0A = 200\u00a0Ω → use 220\u00a0Ω → 13.6\u00a0mA ✓"},
+  {from: 10, to: 13, text: "Save this: R = (V − Vf) ÷ I. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 0.4, freq: 600, dur: 0.1, vol: 0.4}, {t: 2.2, freq: 140, dur: 0.4, vol: 0.6}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55},
+          {t: 3.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 7.05, freq: 1300, dur: 0.1, vol: 0.45}, {t: 10.05, freq: 1500, dur: 0.1, vol: 0.45}];
+function st(t){
+  var fix = t >= 7, dead = !fix && t >= 2.2;
+  var I = fix ? 13.6 : dead ? 0 : 85*ease(t/0.5);
+  return {fix: fix, dead: dead, I: I};
+}
+function wire(d, c, w){ return '<path d="' + d + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; }
+function frame(t){
+  var h = '', s = st(t);
+  // Arduino board
+  h += '<rect x="70" y="80" width="330" height="230" rx="14" fill="#0E3B5C" stroke="#1EB4FF" stroke-width="4"/>' + txt(235, 210, 'UNO', 44, '#E8F1FF', 'middle');
+  h += '<rect x="330" y="105" width="50" height="34" rx="4" fill="#0F172A" stroke="#9FB2D3" stroke-width="3"/>' + txt(318, 130, 'pin 13', 20, '#9FB2D3', 'end', 800);
+  h += '<rect x="330" y="245" width="50" height="34" rx="4" fill="#0F172A" stroke="#9FB2D3" stroke-width="3"/>' + txt(318, 270, 'GND', 20, '#9FB2D3', 'end', 800);
+  var over = !s.fix && !s.dead && s.I > 40, wc = over ? '#EF4444' : s.dead ? '#475569' : '#1EB4FF';
+  if (over) h += '<circle cx="355" cy="122" r="34" fill="none" stroke="#EF4444" stroke-width="5" filter="url(#glow)"/>' + txt(355, 75, 'pin limit 40 mA!', 22, '#EF4444', 'middle', 900);
+  // wire pin13 -> (resistor) -> LED anode
+  if (s.fix){
+    h += wire('M380,122 L520,122', wc, 6) + wire('M640,122 L720,122 L720,170', wc, 6);
+    var o = ease((t - 7)/0.4);
+    h += '<g opacity="' + o.toFixed(2) + '"><rect x="520" y="104" width="120" height="36" rx="10" fill="#D6B48A" stroke="#FACC15" stroke-width="4" filter="url(#glow)"/>';
+    [545, 565, 590, 615].forEach(function(x, i){ h += '<rect x="' + x + '" y="104" width="10" height="36" fill="' + ['#EF4444', '#EF4444', '#78350F', '#FACC15'][i] + '"/>'; });
+    h += txt(580, 180, '220 Ω', 30, '#FACC15', 'middle', 900) + '</g>';
+  } else h += wire('M380,122 L720,122 L720,170', wc, 6);
+  h += wire('M380,262 L720,262 L720,250', s.dead ? '#475569' : '#64748B', 6);
+  // current dots on the wire
+  if (s.I > 0){ var sp = s.I/85*1.6; for (var k = 0; k < 8; k++){ var u = ((t*sp + k/8) % 1), x = 380 + u*340; h += '<circle cx="' + x.toFixed(1) + '" cy="122" r="6" fill="#FACC15"/>'; } }
+  // LED
+  var lx = 720, ly = 210, br = s.dead ? 0 : s.fix ? 0.55 : Math.min(1, s.I/60);
+  if (br > 0) h += '<circle cx="' + lx + '" cy="' + ly + '" r="' + (60 + 90*br).toFixed(0) + '" fill="#EF4444" opacity="' + (0.15 + 0.35*br).toFixed(2) + '" filter="url(#glow)"/>';
+  h += '<path d="M' + (lx - 38) + ',' + (ly + 40) + ' L' + (lx - 38) + ',' + (ly - 10) + ' A38,38 0 0 1 ' + (lx + 38) + ',' + (ly - 10) + ' L' + (lx + 38) + ',' + (ly + 40) + ' Z" fill="' + (s.dead ? '#3F1D1D' : br > 0.8 ? '#FECACA' : '#EF4444') + '" stroke="' + (s.dead ? '#475569' : '#FCA5A5') + '" stroke-width="4"/>';
+  if (s.dead){ // crack + smoke
+    h += wire('M' + (lx - 10) + ',' + (ly - 40) + ' L' + (lx + 6) + ',' + (ly - 10) + ' L' + (lx - 6) + ',' + (ly + 10) + ' L' + (lx + 10) + ',' + (ly + 34), '#0F172A', 4);
+    for (var j = 0; j < 4; j++){ var u2 = ((t - 2.2)*0.6 + j*0.25) % 1; h += '<circle cx="' + (lx + 20*Math.sin(u2*6 + j)).toFixed(1) + '" cy="' + (ly - 50 - u2*160).toFixed(1) + '" r="' + (14 + u2*26).toFixed(1) + '" fill="#64748B" opacity="' + (0.5*(1 - u2)).toFixed(2) + '"/>'; }
+    h += txt(lx + 90, ly + 10, 'LED DEAD ✗', 36, '#EF4444', 'start', 900) + txt(lx + 90, ly + 44, '(time-lapse)', 22, '#9FB2D3', 'start', 800);
+  }
+  if (s.fix) h += txt(lx + 90, ly + 10, 'safe glow ✓', 36, '#22C55E', 'start', 900);
+  h += txt(lx, ly + 90, 'red LED · Vf ≈ 2 V · rated 20 mA', 22, '#9FB2D3', 'middle', 800);
+  // meters
+  h += '<rect x="50" y="470" width="980" height="135" rx="16" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  var shownI = s.dead ? 85 : s.I;
+  h += txt(80, 510, s.dead ? 'PEAK CURRENT' : 'CURRENT', 22, '#9FB2D3', 'start', 800) + txt(80, 565, shownI.toFixed(shownI < 20 ? 1 : 0) + ' mA', 44, shownI > 40 ? '#EF4444' : '#22C55E', 'start', 900, 'DejaVu Sans Mono');
+  h += txt(400, 510, 'LED RATING', 22, '#9FB2D3', 'start', 800) + txt(400, 565, (shownI/20).toFixed(1) + '×', 44, shownI > 20 ? '#EF4444' : '#22C55E', 'start', 900, 'DejaVu Sans Mono');
+  var bw = 300, fill = Math.min(1, shownI/100)*bw, lim = 40/100*bw;
+  h += txt(700, 510, 'PIN LOAD', 22, '#9FB2D3', 'start', 800);
+  h += '<rect x="700" y="530" width="' + bw + '" height="40" rx="8" fill="#0B1A3D" stroke="#334155" stroke-width="3"/><rect x="700" y="530" width="' + fill.toFixed(1) + '" height="40" rx="8" fill="' + (shownI > 40 ? '#EF4444' : '#22C55E') + '"/>';
+  h += line(700 + lim, 520, 700 + lim, 580, '#FACC15', 4) + txt(700 + lim, 596, '40 mA max', 18, '#FACC15', 'middle', 800);
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('LED straight on a 5 V pin. Current?', ['20 mA', '40 mA', '≈85 mA'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['no resistor: only pin ≈25 Ω + LED ≈10 Ω', 'I = (5 − 2) ÷ 35 Ω ≈ 85 mA', '≈4× the LED rating, 2× the pin limit', 'the LED overheats, the pin gets damaged']);
+  else if (t < 10) b = bottom(['R = (V − Vf) ÷ I = (5 − 2) ÷ 0.015 A', '= 200 Ω → next standard value 220 Ω', 'I = 3 ÷ 220 = 13.6 mA ✓', 'blue/white LED (Vf 3 V): 150 Ω']);
+  else b = bottom(['R = (Vsupply − Vf) ÷ I', 'red 5 V: 220 Ω · blue/white 5 V: 150 Ω', 'one resistor per LED, never shared', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>

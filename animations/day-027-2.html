@@ -1,0 +1,98 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 13;
+HOOK = "Why does a slow AI|[hit the person?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "Same car, same brakes, 60\u00a0km/h. Only the AI speed is different"},
+  {from: 3, to: 7, text: "Frame 33\u00a0ms + AI 200\u00a0ms + brakes 100\u00a0ms = 0.33\u00a0s of rolling blind: 5.6\u00a0m"},
+  {from: 7, to: 10, text: "AI in 50\u00a0ms: 0.18\u00a0s = 3.1\u00a0m. That 2.5\u00a0m decides hit or stop"},
+  {from: 10, to: 13, text: "Every 100\u00a0ms at 60\u00a0km/h = 1.7\u00a0m. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 0.3, freq: 900, dur: 0.1, vol: 0.4}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55}, {t: 2.55, freq: 160, dur: 0.35, vol: 0.55},
+          {t: 3.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 7.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 10.05, freq: 1500, dur: 0.1, vol: 0.45}];
+var V = 60/3.6, A = 7.0, PED = 24, PX = 32, X0 = 70;            // 16.7 m/s, 0.7 g braking, person at 24 m
+var LANES = [{y: 150, ai: 200, c: '#EF4444'}, {y: 375, ai: 50, c: '#22C55E'}];
+function sim(sec, tr){                                      // position (m) and speed after sec seconds, reaction time tr
+  if (sec <= tr) return {x: V*sec, v: V};
+  var tb = Math.min(sec - tr, V/A); return {x: V*tr + V*tb - A*tb*tb/2, v: V - A*tb};
+}
+function lane(L, t){
+  var tr = (33 + L.ai + 100)/1000, sec = Math.max(0, (t - 0.3)*1.0), s = sim(sec, tr), hit = false;
+  if (s.x >= PED){ hit = true; var vh = Math.sqrt(V*V - 2*A*(PED - V*tr)); s = {x: PED, v: vh}; }
+  var h = '', y = L.y;
+  h += '<rect x="50" y="' + (y - 95) + '" width="980" height="190" rx="14" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  h += line(60, y + 50, 1020, y + 50, '#334155', 4);
+  for (var m = 0; m <= 28; m += 4){ var gx = X0 + m*PX; h += line(gx, y + 50, gx, y + 60, '#475569', 3) + txt(gx, y + 82, m + ' m', 18, '#64748B', 'middle', 700); }
+  // reaction distance band
+  var rd = V*tr, shown = Math.min(s.x, rd);
+  h += '<rect x="' + X0 + '" y="' + (y + 36) + '" width="' + (shown*PX).toFixed(1) + '" height="10" fill="#FACC15" opacity="0.85"/>';
+  if (s.x >= rd - 0.01) h += txt(X0 + rd*PX/2, y + 26, rd.toFixed(1) + ' m blind', 20, '#FACC15', 'middle', 900);
+  // person
+  var px = X0 + PED*PX;
+  h += '<circle cx="' + px + '" cy="' + (y - 40) + '" r="12" fill="#E8F1FF"/>' + line(px, y - 28, px, y + 10, '#E8F1FF', 7) + line(px, y + 10, px - 10, y + 46, '#E8F1FF', 6) + line(px, y + 10, px + 10, y + 46, '#E8F1FF', 6) + line(px - 16, y - 14, px + 16, y - 14, '#E8F1FF', 6);
+  // car (front at s.x)
+  var fx = X0 + s.x*PX, braking = (t - 0.3) > tr;
+  h += '<rect x="' + (fx - 130).toFixed(1) + '" y="' + (y - 10) + '" width="130" height="44" rx="12" fill="#1E3A8A" stroke="#93C5FD" stroke-width="4"/>';
+  h += '<path d="M' + (fx - 105).toFixed(1) + ',' + (y - 10) + ' L' + (fx - 85).toFixed(1) + ',' + (y - 38) + ' L' + (fx - 40).toFixed(1) + ',' + (y - 38) + ' L' + (fx - 20).toFixed(1) + ',' + (y - 10) + ' Z" fill="#1E3A8A" stroke="#93C5FD" stroke-width="4"/>';
+  [fx - 100, fx - 32].forEach(function(wx){ h += '<circle cx="' + wx.toFixed(1) + '" cy="' + (y + 36) + '" r="14" fill="#0F172A" stroke="#9FB2D3" stroke-width="4"/>'; });
+  if (braking && !hit && s.v > 0.01) h += '<rect x="' + (fx - 136).toFixed(1) + '" y="' + (y - 2) + '" width="8" height="14" fill="#EF4444" filter="url(#glow)"/>';
+  // labels
+  h += txt(70, y - 60, 'AI ' + L.ai + ' ms', 30, L.c, 'start', 900);
+  h += txt(300, y - 60, (s.v*3.6).toFixed(0) + ' km/h', 30, '#E8F1FF', 'start', 900, 'DejaVu Sans Mono');
+  if (hit) h += '<circle cx="' + px + '" cy="' + (y - 10) + '" r="60" fill="none" stroke="#EF4444" stroke-width="6" filter="url(#glow)"/>' + txt(500, y - 60, 'HIT at ' + (s.v*3.6).toFixed(0) + ' km/h ✗', 30, '#EF4444', 'start', 900);
+  else if (s.v < 0.01) h += txt(500, y - 60, 'STOPS ' + (PED - s.x).toFixed(1) + ' m short ✓', 30, '#22C55E', 'start', 900);
+  return h;
+}
+function frame(t){
+  var h = lane(LANES[0], t) + lane(LANES[1], t);
+  if (t >= 3){ // reaction-time bars
+    var o = cl((t - 3)/0.4);
+    h += '<g opacity="' + o.toFixed(2) + '"><rect x="50" y="490" width="980" height="120" rx="14" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>';
+    var parts = [[33, '#1EB4FF', 'frame'], [200, '#F97316', 'AI'], [100, '#9FB2D3', 'brakes']], x = 200;
+    h += txt(70, 540, 'slow', 26, '#EF4444', 'start', 900) + txt(70, 590, 'fast', 26, '#22C55E', 'start', 900);
+    parts.forEach(function(p){ var w = p[0]*1.7; h += '<rect x="' + x + '" y="515" width="' + w + '" height="34" fill="' + p[1] + '"/>'; if (w > 60) h += txt(x + w/2, 541, p[2] + ' ' + p[0], 20, '#04091C', 'middle', 900).replace('stroke="#0B1A3D"', 'stroke="none"'); x += w; });
+    h += txt(x + 14, 543, '333 ms', 26, '#EF4444', 'start', 900, 'DejaVu Sans Mono');
+    x = 200; [[33, '#1EB4FF'], [50, '#22C55E'], [100, '#9FB2D3']].forEach(function(p){ var w = p[0]*1.7; h += '<rect x="' + x + '" y="565" width="' + w + '" height="34" fill="' + p[1] + '"/>'; x += w; });
+    h += txt(x + 14, 593, '183 ms', 26, '#22C55E', 'start', 900, 'DejaVu Sans Mono') + '</g>';
+  }
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('Before braking starts, how far does it roll?', ['0.5 m', '2 m', '5.6 m'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['60 km/h = 16.7 m/s', 'blind = v × t = 16.7 × 0.333', '= 5.6 m before the brakes bite', 'then braking: v² ÷ 2a = 19.8 m (0.7 g)']);
+  else if (t < 10) b = bottom(['slow AI: 5.6 + 19.8 = 25.4 m > 24 m ✗', 'fast AI: 3.1 + 19.8 = 22.9 m < 24 m ✓', '150 ms faster = 2.5 m shorter', 'same car, same brakes, same road']);
+  else b = bottom(['rule: 100 ms at 60 km/h = 1.7 m', 'accuracy is not enough: check latency', 'smaller model or faster chip on the car', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>

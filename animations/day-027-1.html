@@ -1,0 +1,118 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 24;
+HOOK = "Why does LiDAR|[miss the chair leg?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "The robot scans the room, but the 20\u00a0mm chair leg never shows up on its map"},
+  {from: 3, to: 7, label: "1 · What it is", text: "LiDAR: a spinning laser that measures distance. 360 beams per turn = 1° apart"},
+  {from: 7, to: 12, label: "2 · How it works", text: "The beams fan out, so the gap between them grows with distance. The leg hides in it"},
+  {from: 12, to: 17, label: "3 · The math", text: "Gap = distance × angle = 3,000\u00a0mm × 0.01745 = 52\u00a0mm. The leg is only 20\u00a0mm"},
+  {from: 17, to: 20, label: "4 · Real example", text: "Robot vacuums add a front bumper and IR sensors for thin things LiDAR can miss"},
+  {from: 20, to: 24, label: "5 · Tip", text: "Smallest object it surely sees = distance × angle (rad). Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 2.2, freq: 1800, dur: 0.15, vol: 0.55}, {t: 16.3, freq: 1500, dur: 0.2, vol: 0.5}];
+[3, 7, 12, 17, 20].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+var PX = 250, LX = 1000, CY = 270, LEG = 0.010, WALL = 1035;   // 250 px per metre, leg radius 10 mm
+var DEG = Math.PI/180;
+function dist(t){                                  // robot distance to the leg (m)
+  if (t < 3) return 3.5 - 0.5*ease(t/3);
+  if (t < 7) return 3.0;
+  if (t < 17) return 3.0 - 2.0*(t - 7)/10;
+  return 1.0;
+}
+function frame(t){
+  var h = '', d = dist(t), rx = LX - d*PX, step = t < 3 ? 0 : t < 7 ? 1 : t < 12 ? 2 : t < 17 ? 3 : t < 20 ? 4 : 5;
+  var gap = 2*d*Math.tan(0.5*DEG)*1000, seen = d*Math.tan(0.5*DEG) <= LEG;
+  // floor + wall
+  h += '<rect x="50" y="100" width="985" height="340" rx="10" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  h += '<rect x="' + WALL + '" y="100" width="12" height="340" fill="#475569"/>' + txt(WALL - 10, 128, 'wall', 22, '#64748B', 'end', 800);
+  for (var m = 0; m <= 3; m++){ var gx = LX - m*PX; h += line(gx, 430, gx, 440, '#475569', 3) + txt(gx, 425, m + ' m', 20, '#64748B', 'middle', 700); }
+  // beams (1° apart, ±0.5°, ±1.5° ...), with hit points
+  var hl = (step == 2 || step == 3) ? 1 : 0.55;
+  for (var k = -8; k < 8; k++){
+    var a = (k + 0.5)*DEG, hx, hy, onLeg = false;
+    var lat = d*Math.tan(a);
+    if (Math.abs(lat) <= LEG){ onLeg = true; hx = LX - Math.sqrt(Math.max(0, LEG*LEG - lat*lat))*PX; hy = CY - lat*PX; }
+    else { hx = WALL; hy = CY - (WALL - rx)/PX*Math.tan(a)*PX; }
+    h += line(rx, CY, hx, hy, onLeg ? '#F97316' : '#1EB4FF', onLeg ? 3 : 2, ' opacity="' + (onLeg ? 1 : hl*0.6).toFixed(2) + '"');
+    h += '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="' + (onLeg ? 7 : 4) + '" fill="' + (onLeg ? '#F97316' : '#1EB4FF') + '"' + (onLeg ? ' filter="url(#glow)"' : '') + '/>';
+  }
+  // sweeping bright beam (the spinning laser)
+  var sw = ((t*3) % 1)*16 - 8;
+  var sa = sw*DEG; h += line(rx, CY, WALL, CY - (WALL - rx)*Math.tan(sa), '#E8F1FF', 3, ' opacity="0.8"');
+  // chair leg
+  var lc = seen ? '#22C55E' : '#EF4444';
+  h += '<circle cx="' + LX + '" cy="' + CY + '" r="5" fill="#CBD5E1"/>';
+  h += '<circle cx="' + LX + '" cy="' + CY + '" r="22" fill="none" stroke="' + lc + '" stroke-width="4"' + (step == 0 || seen ? ' filter="url(#glow)"' : '') + '/>';
+  h += txt(LX - 20, CY + 56, 'chair leg Ø20 mm', 22, lc, 'end', 900);
+  // robot vacuum
+  var rr = 0.165*PX;
+  h += '<circle cx="' + rx.toFixed(1) + '" cy="' + CY + '" r="' + rr.toFixed(1) + '" fill="#1E293B" stroke="#1EB4FF" stroke-width="4"/>';
+  var spin = t*18.85;
+  h += '<circle cx="' + rx.toFixed(1) + '" cy="' + CY + '" r="15" fill="#0F172A" stroke="' + (step == 1 ? '#FACC15' : '#9FB2D3') + '" stroke-width="4"' + (step == 1 ? ' filter="url(#glow)"' : '') + '/>' + line(rx, CY, rx + 15*Math.cos(spin), CY + 15*Math.sin(spin), '#FACC15', 4);
+  if (step == 1) h += txt(rx, CY + rr + 34, 'LiDAR', 26, '#FACC15', 'middle', 900);
+  if (step == 4){ // bumper + IR
+    h += '<path d="M' + (rx + rr*Math.cos(-1.1)).toFixed(1) + ',' + (CY + rr*Math.sin(-1.1)).toFixed(1) + ' A' + (rr + 8) + ',' + (rr + 8) + ' 0 0 1 ' + (rx + rr*Math.cos(1.1)).toFixed(1) + ',' + (CY + rr*Math.sin(1.1)).toFixed(1) + '" stroke="#22C55E" stroke-width="9" fill="none" filter="url(#glow)"/>';
+    h += txt(rx, CY - rr - 18, 'bumper + IR', 26, '#22C55E', 'middle', 900);
+  }
+  // readouts
+  h += txt(70, 60, 'distance', 22, '#9FB2D3', 'start', 800) + txt(190, 62, d.toFixed(2) + ' m', 34, '#E8F1FF', 'start', 900, 'DejaVu Sans Mono');
+  h += txt(400, 60, 'beam gap', 22, '#9FB2D3', 'start', 800) + txt(515, 62, gap.toFixed(0) + ' mm', 34, gap > 20 ? '#EF4444' : '#22C55E', 'start', 900, 'DejaVu Sans Mono');
+  h += txt(1010, 62, seen ? 'LEG SEEN ✓' : 'LEG MISSED ✗', 34, lc, 'end', 900);
+  // zoom inset at the leg
+  if (step >= 1){
+    var zy = 535, sc = 2;   // 2 px per mm
+    h += '<rect x="50" y="455" width="985" height="155" rx="14" fill="#08122B" stroke="' + (step == 2 || step == 3 ? '#FACC15' : '#1A2B52') + '" stroke-width="3"/>';
+    h += txt(70, 490, 'ZOOM', 24, '#FACC15', 'start', 900) + txt(70, 520, 'at the leg', 20, '#9FB2D3', 'start', 800);
+    var half = gap/2*sc, lx2 = 640;
+    [-1, 1].forEach(function(sg){
+      var y = zy + sg*half, stop = seen && Math.abs(gap/2) <= 10 ? lx2 - Math.sqrt(Math.max(0, 100 - gap*gap/4))*sc : 1015;
+      h += line(220, y, stop, y, seen ? '#F97316' : '#1EB4FF', 4);
+    });
+    h += '<circle cx="' + lx2 + '" cy="' + zy + '" r="' + (10*sc) + '" fill="#CBD5E1" stroke="' + lc + '" stroke-width="4"/>';
+    h += line(860, zy - half + 6, 860, zy + half - 6, '#FACC15', 3, ' marker-end="url(#ah)"') + txt(880, zy + 10, gap.toFixed(0) + ' mm gap', 26, '#FACC15', 'start', 900);
+    h += txt(lx2 - 34, zy + 8, '20 mm', 20, '#E8F1FF', 'end', 800);
+  }
+  $('top').innerHTML = h;
+  var b;
+  if (step == 0) b = guess('Beams 1° apart. Gap between them at 3 m?', ['5 mm', '20 mm', '52 mm'], 2, t, 2.2);
+  else if (step == 1) b = bottom(['LiDAR = Light Detection And Ranging', 'laser out and back: d = c × t ÷ 2', '3 m → back in just 20 ns', '360 points per turn → 1° between beams']);
+  else if (step == 2) b = bottom(['beams start together at the robot', 'then spread apart like a fan', 'gap ∝ distance', 'far away, thin things fall between beams']);
+  else if (step == 3) b = bottom(['1° = π ÷ 180 = 0.01745 rad', 'gap = 3,000 × 0.01745 = 52 mm > 20 mm', 'sure hit: d ≤ 20 ÷ 0.01745 = 1.15 m', 'closer than 1.15 m the leg is always seen']);
+  else if (step == 4) b = bottom(['robot vacuum: LiDAR for walls and rooms', 'bumper + IR for chair legs and cables', 'that is why it still bumps chairs', 'one sensor never covers everything']);
+  else b = bottom(['smallest sure object = d × θ (rad)', '0.5° LiDAR at 3 m → 26 mm', 'viva: angular resolution limits detection', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>
