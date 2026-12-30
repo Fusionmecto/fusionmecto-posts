@@ -13,7 +13,8 @@
    "caption": "LiDAR robot explained 🤖 Why does LiDAR miss the chair leg?\n\nGuess first: the LiDAR beams are 1° apart. How big is the gap between two beams at 3 m? 1) 5 mm 2) 20 mm 3) 52 mm. Comment 1, 2 or 3 👇\n\nAnswer: 3.\nWhat it is: LiDAR is a spinning laser that measures distance: d = c × t ÷ 2, so a wall 3 m away answers in just 20 ns. 360 points per turn = one beam every 1°.\nHow it works: the beams start together at the robot and spread out like a fan. The farther away, the bigger the gap. A thin chair leg can sit between two beams and never show up.\nMath: 1° = π ÷ 180 = 0.01745 rad. Gap = 3,000 mm × 0.01745 = 52 mm, the leg is 20 mm. It is seen for sure only closer than 20 ÷ 0.01745 = 1.15 m.\nReal example: robot vacuums map rooms with LiDAR but still carry a front bumper and IR sensors for chair legs and cables.\nTip: smallest object you can trust = distance × angle (in rad). A 0.5° LiDAR at 3 m → 26 mm. Viva line: angular resolution limits what a LiDAR can detect.\n\nEngineering explained · Part #89. Follow for part #90 🔁\n\n#robotics #lidar #robotvacuum #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-027-1.html",
    "video": "videos/day-027-1.mp4",
-   "due_at_berlin": "2027-01-01T03:30:00+01:00"
+   "due_at_berlin": "2027-01-01T03:30:00+01:00",
+   "buffer_post_id": "6b356fa06fcef7f14c2c3b44"
   },
   {
    "slot": "13:00",
@@ -26,7 +27,8 @@
    "caption": "AI latency explained 🧠 Why does a slow AI hit the person?\n\nGuess first: at 60 km/h, how far does the car roll before the brakes even start? 1) 0.5 m 2) 2 m 3) 5.6 m. Comment 1, 2 or 3 👇\n\nAnswer: 3. 60 km/h = 16.7 m/s. Camera frame 33 ms + AI 200 ms + brakes 100 ms = 0.333 s → 16.7 × 0.333 = 5.6 m of rolling blind.\nBraking at 0.7 g adds v² ÷ 2a = 16.7² ÷ 14 = 19.8 m. Total 25.4 m: the person at 24 m is hit at 16 km/h.\nSame car with a 50 ms AI: 0.183 s → 3.1 m + 19.8 m = 22.9 m. It stops 1.1 m short ✓\nRule you can save: every 100 ms at 60 km/h = 1.7 m. On a robot or car, check latency, not just accuracy.\n\nEngineering in 15 seconds · Part #90. Follow for part #91 🔁\n\n#machinelearning #selfdrivingcars #ai #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-027-2.html",
    "video": "videos/day-027-2.mp4",
-   "due_at_berlin": "2027-01-01T08:30:00+01:00"
+   "due_at_berlin": "2027-01-01T08:30:00+01:00",
+   "buffer_post_id": "6b356fb3066df54c82b535a5"
   },
   {
    "slot": "18:00",
@@ -39,7 +41,8 @@
    "caption": "LED resistor explained ⚡ What happens if your LED has no resistor?\n\nGuess first: a red LED straight on an Arduino 5 V pin. How much current flows? 1) 20 mA 2) 40 mA 3) about 85 mA. Comment 1, 2 or 3 👇\n\nAnswer: 3. With no resistor, only the pin (about 25 Ω inside) and the LED (about 10 Ω) limit the current: (5 − 2) ÷ 35 Ω ≈ 85 mA.\nThat is about 4× the LED's 20 mA rating and 2× the 40 mA pin limit. The LED overheats and dies early, and the pin gets damaged.\nFix you can copy: R = (V − Vf) ÷ I = (5 − 2) ÷ 0.015 A = 200 Ω → use the standard 220 Ω → 13.6 mA ✓. Blue or white LED (Vf 3 V): 150 Ω.\nRule: one resistor per LED, never one shared resistor.\n\nEngineering in 15 seconds · Part #91. Follow for part #92 🔁\n\n#arduino #led #ohmslaw #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-027-3.html",
    "video": "videos/day-027-3.mp4",
-   "due_at_berlin": "2027-01-01T13:30:00+01:00"
+   "due_at_berlin": "2027-01-01T13:30:00+01:00",
+   "buffer_post_id": "6b356fb36fcef7f14c2c4154"
   },
   {
    "slot": "21:00",
@@ -52,7 +55,8 @@
    "caption": "Pressure cooker explained ⚙️ Why does a pressure cooker cook faster?\n\nGuess first: inside a closed pressure cooker, water boils at… 1) 100 °C 2) 110 °C 3) 120 °C. Comment 1, 2 or 3 👇\n\nAnswer: 3. An open pot can never get hotter than 100 °C, because the steam escapes.\nMath: the whistle weight (about 82 g) sits on a 3.2 mm hole (8 mm²). P = m × g ÷ A = 0.082 × 9.81 ÷ 0.000008 = 100,000 Pa = 1 bar extra. 1 bar air + 1 bar = 2 bar → water boils at 120 °C.\nCooking speed roughly doubles for every +10 °C, so +20 °C ≈ 4× faster: 40 min dal → about 10 min.\nBonus: in the hills at 2,000 m, water boils at only 93 °C, so food cooks slower.\nRule you can save: higher pressure = higher boiling point. Never block the vent.\n\nEngineering in 15 seconds · Part #92. Follow for part #93 🔁\n\n#mechanicalengineering #thermodynamics #pressurecooker #engineeringin15seconds #fusionmecto",
    "animation": "animations/day-027-4.html",
    "video": "videos/day-027-4.mp4",
-   "due_at_berlin": "2027-01-01T16:30:00+01:00"
+   "due_at_berlin": "2027-01-01T16:30:00+01:00",
+   "buffer_post_id": "6b356fb4efeef029ca418ad3"
   }
  ]
 }
