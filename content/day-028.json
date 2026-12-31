@@ -1,0 +1,50 @@
+{
+ "day": 28,
+ "date": "2027-01-02",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "format": "Live experiment",
+   "part": 93,
+   "topic": "Sensor fusion (camera + radar) in fog: visibility 50 m, contrast = e^(−3d/V) → camera AI (needs ≈20% contrast) sees a stopped truck only at 27 m; stopping from 72 km/h = 0.3 s × 20 m/s = 6 m + v²/2a = 29.1 m (0.7 g) = 35 m → camera-only hits at 38 km/h; radar 77 GHz λ = 3.9 mm ≫ 0.01 mm fog drops → sees 70 m, stops 35 m short; rule: camera range in fog ≈ 0.54 × visibility",
+   "hook": "Why does camera AI lose the truck in fog?",
+   "animation": "animations/day-028-1.html",
+   "caption": "Camera vs radar in fog explained 🧠 Why does camera AI lose the truck in fog?\n\nGuess first: fog with 50 m visibility. When does the camera AI see a stopped truck? 1) at 50 m 2) at 35 m 3) at 27 m. Comment 1, 2 or 3 👇\n\nAnswer: 3. Fog eats contrast: contrast = e^(−3 × d ÷ visibility). At 27 m: e^(−3 × 27 ÷ 50) = 20%, about the least this AI needs to spot the truck.\nBut stopping from 72 km/h (20 m/s) needs 6 m of reaction (0.3 s) + 29 m of braking (0.7 g) = 35 m. Camera only: it hits the truck at 38 km/h.\nRadar (77 GHz) uses 3.9 mm waves, about 400× bigger than fog drops (0.01 mm), so they pass straight through. It sees the truck at 70 m and the car stops 35 m short ✓\nRule you can save: camera range in fog ≈ half the visibility. That is why cars fuse camera + radar.\n\nEngineering in 15 seconds · Part #93. Follow for part #94 🔁\n\n#machinelearning #sensorfusion #selfdrivingcars #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "13:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "format": "Live experiment",
+   "part": 94,
+   "topic": "Battery mAh: how long will it last? 10,000 mAh power bank + 500 mA robot: label math 20 h, but mAh is at the 3.7 V cell → 37 Wh × 90% boost = 33.3 Wh; load 5 V × 0.5 A = 2.5 W → 13.3 h (≈6,660 mAh at 5 V); rule: real hours ≈ 0.67 × mAh ÷ load mA, compare Wh not mAh",
+   "hook": "Why does your power bank die 7 h early?",
+   "animation": "animations/day-028-2.html",
+   "caption": "Power bank mAh explained ⚡ Why does your power bank die 7 hours early?\n\nGuess first: a 10,000 mAh power bank runs a robot that draws 500 mA at 5 V. How long? 1) 20 h 2) 16 h 3) 13 h. Comment 1, 2 or 3 👇\n\nAnswer: 3. The mAh on the label is counted at the 3.7 V cell inside, not at the 5 V USB output.\nMath: energy = 10 Ah × 3.7 V = 37 Wh. The boost converter (3.7 → 5 V) loses about 10%: 37 × 0.9 = 33.3 Wh. The robot uses 5 V × 0.5 A = 2.5 W. Runtime = 33.3 ÷ 2.5 = 13.3 h, not 20 h.\nSo at 5 V you really get about 6,700 mAh.\nRule you can copy: real hours ≈ 0.67 × mAh ÷ load mA. Always compare Wh, not mAh.\n\nEngineering in 15 seconds · Part #94. Follow for part #95 🔁\n\n#arduino #battery #electronics #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "18:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "format": "What happens if…?",
+   "part": 95,
+   "topic": "Wheel imbalance: 20 g balance weight missing at r = 0.2 m on a 0.3 m tyre; 100 km/h → ω = 27.8/0.3 = 92.6 rad/s (14.7 Hz) → F = m·r·ω² = 0.02 × 0.2 × 92.6² = 34.3 N ≈ 3.5 kgf = 175× its own 0.196 N weight; 50 km/h → 8.6 N; steering shake = front wheel, seat shake = rear; balance after new tyre or puncture",
+   "hook": "Why does the steering shake at 100 km/h?",
+   "animation": "animations/day-028-3.html",
+   "caption": "Wheel balancing explained ⚙️ Why does the steering shake at 100 km/h?\n\nGuess first: a 20 g balance weight falls off the front wheel. At 100 km/h, how hard does that missing weight pull? 1) 0.2 N 2) 3 N 3) 34 N. Comment 1, 2 or 3 👇\n\nAnswer: 3. A spinning heavy spot pulls outward: F = m × r × ω².\nMath: 100 km/h = 27.8 m/s on a 0.3 m tyre → ω = 27.8 ÷ 0.3 = 92.6 rad/s (14.7 turns per second). F = 0.02 × 0.2 × 92.6² = 34 N, about 3.5 kg tugging the wheel around 15 times a second. That is 175× the weight's own 0.2 N.\nAt 50 km/h it is only 8.6 N, because the force grows with speed². Calm in town, shaking on the highway.\nRule you can save: shake in the steering = front wheel, shake in the seat = rear wheel. Balance the wheels after every new tyre or puncture repair.\n\nEngineering in 15 seconds · Part #95. Follow for part #96 🔁\n\n#mechanicalengineering #automobile #dynamics #engineeringin15seconds #fusionmecto"
+  },
+  {
+   "slot": "21:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "format": "Side by side",
+   "part": 96,
+   "topic": "Path planning around obstacles (A*): 11×9 grid, U-shaped wall; greedy 'step closer' robot gets stuck inside the U; A* f = g + h (h = Manhattan |dx|+|dy|) opens 53 of 86 free squares and finds the 17-step path (straight-line 9); dead-end square g5 + h4 = f9 vs top square g6 + h11 = f17; warehouse robots/vacuums, D* Lite; tip: admissible h, A* = Dijkstra + heuristic",
+   "hook": "Why is your robot stuck in a dead end?",
+   "animation": "animations/day-028-4.html",
+   "caption": "A* path planning explained 🤖 Why is your robot stuck in a dead end?\n\nGuess first: the goal is 9 squares away in a straight line, but a U-shaped wall is in the way. Shortest real path? 1) 9 steps 2) 13 steps 3) 17 steps. Comment 1, 2 or 3 👇\n\nAnswer: 3.\nThe problem: a 'greedy' robot always steps closer to the goal. It drives into the U and stops, because every next step is farther away.\nWhat it is: A* (A-star), a path planner on a grid map. Every square gets a score f = g + h.\nHow it works: g = steps from the start so far, h = |dx| + |dy| = a guess of steps still to go. A* always opens the square with the lowest f, so dead ends stop growing and it backs out by itself.\nMath: inside the U, g 5 + h 4 = f 9 looks best but leads nowhere. Over the top: g 6 + h 11 = f 17, the real length. A* opened 53 of 86 squares to find the 17-step path.\nReal example: warehouse robots and robot vacuums plan on grid maps with A* or its cousins (like D* Lite) and replan when something moves.\nTip: h must never be bigger than the real distance, or A* can return a longer path. Viva line: A* = Dijkstra + a heuristic.\n\nEngineering explained · Part #96. Follow for part #97 🔁\n\n#robotics #pathplanning #algorithms #engineeringin15seconds #fusionmecto"
+  }
+ ]
+}

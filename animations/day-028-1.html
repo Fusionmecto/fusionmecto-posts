@@ -1,0 +1,109 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 13;
+HOOK = "Why does camera AI|[lose the truck in fog?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "Fog, 50\u00a0m visibility, 72\u00a0km/h. A truck is stopped 70\u00a0m ahead"},
+  {from: 3, to: 7, text: "Fog eats contrast: the camera AI only sees the truck at 27\u00a0m. Stopping needs 35\u00a0m"},
+  {from: 7, to: 10, text: "Radar's 3.9\u00a0mm waves pass through fog drops. It sees the truck at 70\u00a0m"},
+  {from: 10, to: 13, text: "Camera range in fog ≈ half the visibility. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 0.3, freq: 900, dur: 0.1, vol: 0.4}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55},
+          {t: 3.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 3.9, freq: 1500, dur: 0.1, vol: 0.45}, {t: 6.66, freq: 160, dur: 0.4, vol: 0.6},
+          {t: 7.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 10.05, freq: 1500, dur: 0.1, vol: 0.45}];
+var V = 20, A = 0.7*9.81, TRUCK = 70, VIS = 50, NEED = 0.20, PX = 11.8, X0 = 165;   // 72 km/h, 0.7 g, contrast the AI needs
+var DCAM = VIS*Math.log(1/NEED)/3;                                                   // 26.8 m
+function contrast(d){ return Math.exp(-3*d/VIS); }
+function sim(sec, td){                     // td = time the obstacle is detected; 0.3 s reaction
+  var tr = td + 0.3;
+  if (sec <= tr) return {x: V*sec, v: V};
+  var tb = Math.min(sec - tr, V/A); return {x: V*tr + V*tb - A*tb*tb/2, v: V - A*tb};
+}
+function lane(y, radar, t){
+  var sec = Math.max(0, (t - 0.3)*0.6), td = radar ? 0 : (TRUCK - DCAM)/V, s = sim(sec, td), hit = false;
+  if (s.x >= TRUCK){ hit = true; var xr = V*(td + 0.3); s = {x: TRUCK, v: Math.sqrt(V*V - 2*A*(TRUCK - xr))}; }
+  var gap = TRUCK - s.x, seen = radar ? sec > 0 : gap <= DCAM + 1e-6, h = '';
+  h += '<rect x="50" y="' + (y - 95) + '" width="980" height="190" rx="14" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>';
+  h += line(60, y + 50, 1020, y + 50, '#334155', 4);
+  for (var m = 0; m <= 70; m += 10){ var gx = X0 + m*PX; h += line(gx, y + 50, gx, y + 60, '#475569', 3) + txt(gx, y + 84, m + ' m', 18, '#64748B', 'middle', 700); }
+  // stopped truck
+  var tx = X0 + TRUCK*PX;
+  h += '<rect x="' + tx + '" y="' + (y - 52) + '" width="36" height="86" fill="#B45309" stroke="#FDBA74" stroke-width="3"/>';
+  h += '<rect x="' + (tx + 2) + '" y="' + (y + 18) + '" width="10" height="8" fill="#EF4444"/>';
+  // car
+  var fx = X0 + s.x*PX, braking = sec > td + 0.3;
+  h += '<rect x="' + (fx - 96).toFixed(1) + '" y="' + (y - 4) + '" width="96" height="36" rx="10" fill="#1E3A8A" stroke="#93C5FD" stroke-width="4"/>';
+  h += '<path d="M' + (fx - 78).toFixed(1) + ',' + (y - 4) + ' L' + (fx - 62).toFixed(1) + ',' + (y - 28) + ' L' + (fx - 30).toFixed(1) + ',' + (y - 28) + ' L' + (fx - 14).toFixed(1) + ',' + (y - 4) + ' Z" fill="#1E3A8A" stroke="#93C5FD" stroke-width="4"/>';
+  [fx - 74, fx - 22].forEach(function(wx){ h += '<circle cx="' + wx.toFixed(1) + '" cy="' + (y + 34) + '" r="12" fill="#0F172A" stroke="#9FB2D3" stroke-width="4"/>'; });
+  h += '<circle cx="' + (fx - 4).toFixed(1) + '" cy="' + (y + 6) + '" r="6" fill="#1EB4FF" filter="url(#glow)"/>';     // camera
+  if (braking && !hit && s.v > 0.01) h += '<rect x="' + (fx - 102).toFixed(1) + '" y="' + (y + 2) + '" width="7" height="12" fill="#EF4444" filter="url(#glow)"/>';
+  // radar waves (pass through the fog)
+  if (radar) for (var k = 0; k < 4; k++){
+    var ph = ((t*0.9 + k/4) % 1), rr = 30 + ph*(tx - fx - 10);
+    if (rr < tx - fx + 5) h += '<path d="M' + (fx + rr).toFixed(1) + ',' + (y - 40) + ' Q' + (fx + rr + 16).toFixed(1) + ',' + (y + 6) + ' ' + (fx + rr).toFixed(1) + ',' + (y + 52) + '" fill="none" stroke="#F97316" stroke-width="4" opacity="' + (1 - ph*0.6).toFixed(2) + '"/>';
+  }
+  // fog: gets thicker with distance from the car
+  for (var px = fx + 4; px < 1028; px += 8){ var d = (px - fx)/PX, o = 0.88*(1 - contrast(d)); h += '<rect x="' + px.toFixed(1) + '" y="' + (y - 92) + '" width="8.5" height="140" fill="#9FB2D3" opacity="' + o.toFixed(3) + '"/>'; }
+  // labels
+  h += txt(70, y - 62, radar ? 'CAMERA + RADAR' : 'CAMERA ONLY', 28, radar ? '#F97316' : '#1EB4FF', 'start', 900);
+  h += txt(70, y - 28, (s.v*3.6).toFixed(0) + ' km/h', 26, '#E8F1FF', 'start', 900, 'DejaVu Sans Mono');
+  var st;
+  if (hit) st = txt(915, y - 62, 'HIT at ' + (s.v*3.6).toFixed(0) + ' km/h ✗', 28, '#EF4444', 'end', 900) + '<circle cx="' + tx + '" cy="' + (y - 6) + '" r="50" fill="none" stroke="#EF4444" stroke-width="6" filter="url(#glow)"/>';
+  else if (s.v < 0.01) st = txt(1015, y - 62, 'STOPS ' + gap.toFixed(0) + ' m short ✓', 28, '#22C55E', 'end', 900);
+  else if (radar) st = txt(1015, y - 62, sec > 0 ? 'radar: object ' + gap.toFixed(0) + ' m' : '', 26, '#F97316', 'end', 900, 'DejaVu Sans Mono');
+  else st = txt(1015, y - 62, 'contrast ' + (contrast(gap)*100).toFixed(0) + '% · ' + (seen ? 'AI: TRUCK!' : 'AI: nothing'), 26, seen ? '#FACC15' : '#9FB2D3', 'end', 900, 'DejaVu Sans Mono');
+  return h + st;
+}
+function frame(t){
+  var h = lane(150, false, t) + lane(375, true, t);
+  // contrast meter
+  h += '<rect x="50" y="490" width="980" height="120" rx="14" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>';
+  h += txt(70, 530, 'camera contrast vs distance (fog 50 m)', 24, '#9FB2D3', 'start', 800);
+  var gx0 = 110, gx1 = 1000, gy0 = 600, gh = 62, pts = [];
+  for (var d = 0; d <= 70; d += 1) pts.push((gx0 + d/70*(gx1 - gx0)).toFixed(1) + ',' + (gy0 - contrast(d)*gh).toFixed(1));
+  h += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#1EB4FF" stroke-width="4"/>';
+  var ty = gy0 - NEED*gh, dx = gx0 + DCAM/70*(gx1 - gx0);
+  h += line(gx0, ty, gx1, ty, '#FACC15', 2, ' stroke-dasharray="8 8"') + txt(gx1, ty - 6, 'AI needs 20%', 20, '#FACC15', 'end', 800);
+  h += line(dx, gy0 - gh, dx, gy0, '#FACC15', 3) + txt(dx + 8, gy0 - 4, '27 m', 22, '#FACC15', 'start', 900);
+  h += txt(gx0 - 8, gy0 - gh + 8, '100%', 18, '#64748B', 'end', 700) + txt(gx0 - 8, gy0, '0', 18, '#64748B', 'end', 700);
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('Fog 50 m. When does the camera AI see the truck?', ['at 50 m', 'at 35 m', 'at 27 m'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['contrast = e^(−3 × d ÷ visibility)', 'at 27 m: e^(−3 × 27 ÷ 50) = 20%', 'camera AI sees it at only 27 m', 'stop from 72 km/h: 6 m react + 29 m brake = 35 m']);
+  else if (t < 10) b = bottom(['camera only: 27 m < 35 m → hit at 38 km/h', 'radar 77 GHz: wave = c ÷ f = 3.9 mm', 'fog drop 0.01 mm: waves go through', 'radar sees 70 m → stops 35 m short']);
+  else b = bottom(['camera range in fog ≈ 0.54 × visibility', 'that is why cars fuse camera + radar', 'rule: never trust one sensor in bad weather', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>
