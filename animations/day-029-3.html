@@ -1,0 +1,119 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 24;
+HOOK = "Why does the sorter|[push the wrong box?]";
+CAPTIONS = [
+  {from: 0, to: 3, label: "The question", text: "Red box seen, pusher fires… and misses. The code did not change. What did?"},
+  {from: 3, to: 7, label: "1 · What it is", text: "A colour sensor, then a pusher 30\u00a0cm later. The code waits 0.6\u00a0s, then pushes"},
+  {from: 7, to: 12, label: "2 · How it works", text: "The wait assumes 0.5\u00a0m/s. Heavy boxes slow the motor to 0.4\u00a0m/s, so the box arrives late"},
+  {from: 12, to: 17, label: "3 · The math", text: "t = d ÷ v = 0.30 ÷ 0.50 = 0.6\u00a0s. At 0.4\u00a0m/s the box moves only 24\u00a0cm: 6\u00a0cm short"},
+  {from: 17, to: 20, label: "4 · Real example", text: "Sorting lines count belt distance with an encoder: 1 tick = 1\u00a0mm, push at 300 ticks"},
+  {from: 20, to: 24, label: "5 · Tip", text: "Trigger by distance, not time. It works at any belt speed. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 1.4, freq: 300, dur: 0.12, vol: 0.5}, {t: 2.4, freq: 1800, dur: 0.15, vol: 0.55}];
+[3, 7, 12, 17, 20].forEach(function(t){ SOUNDS.push({t: t + 0.05, freq: 1300, dur: 0.08, vol: 0.35}); });
+var PXM = 2000, SX = 300, PX = 900, BY = 260, BW = 80, SLOW = 0.5;   // 2 px per mm, sensor at 0 cm, pusher at 30 cm, box 4 cm
+// one sorting run: local real time u, belt speed v (m/s), mode 'timer' or 'enc', box start x
+function run(u, v, mode, x0, freezeAtFire){
+  var s = Math.max(0, u)*SLOW, vp = v*PXM, tDet = (SX - x0)/vp, tFire = mode == 'timer' ? tDet + 0.6 : tDet + 0.30/v;
+  var xf = x0 + vp*tFire, hit = Math.abs(xf - PX) < BW, r = {det: s >= tDet, fired: s >= tFire, hit: hit, xf: xf, ext: 0, y: BY, tDet: tDet, tFire: tFire};
+  if (freezeAtFire && s > tFire) s = tFire;
+  r.ticks = s < tDet ? 0 : Math.min(300, Math.floor((s - tDet)*v*1000));
+  r.timer = s < tDet ? 0 : Math.min(0.6, s - tDet);
+  var e = s - tFire;
+  r.ext = e < 0 ? 0 : e < 0.03 ? e/0.03 : e < 0.18 ? 1 : e < 0.28 ? 1 - (e - 0.18)/0.1 : 0;
+  if (hit && s >= tFire){ r.x = xf; r.y = BY + Math.min(1, e/0.03)*150; r.gone = false; }
+  else { r.x = x0 + vp*s; r.gone = r.x > 1050; }
+  r.missed = !hit && s >= tFire + 0.3;
+  return r;
+}
+function scene(t){
+  if (t < 3) return {v: 0.4, mode: 'timer', r: run(t, 0.4, 'timer', 230)};
+  if (t < 7) return {v: 0.5, mode: 'timer', r: run(t - 3.2, 0.5, 'timer', 160)};
+  if (t < 12) return {v: 0.4, mode: 'timer', r: run(t - 7.6, 0.4, 'timer', 160), heavy: true};
+  if (t < 17) return {v: 0.4, mode: 'timer', r: run(t - 12.2, 0.4, 'timer', 160, true), ruler: true, heavy: true};
+  if (t < 20) return {v: 0.4, mode: 'enc', r: run(t - 17, 0.4, 'enc', 230), heavy: true};
+  return {v: 0.5, mode: 'enc', r: run(t - 20.2, 0.5, 'enc', 160)};
+}
+function frame(t){
+  var h = '', S = scene(t), r = S.r, step = t < 3 ? 0 : t < 7 ? 1 : t < 12 ? 2 : t < 17 ? 3 : t < 20 ? 4 : 5;
+  var beltMove = (S.ruler && r.fired) ? r.tFire*S.v*PXM : t*S.v*PXM*SLOW;
+  // belt (top view)
+  h += '<rect x="60" y="' + (BY - 60) + '" width="960" height="120" rx="10" fill="#1E293B" stroke="#334155" stroke-width="4"/>';
+  for (var k = 0; k < 20; k++){ var sx = 60 + ((k*60 + beltMove) % 960); h += line(sx, BY - 56, sx, BY + 56, '#273449', 4); }
+  // motor + encoder at the left end
+  var encGlow = step >= 4;
+  h += '<rect x="60" y="' + (BY - 150) + '" width="130" height="70" rx="10" fill="#0E3B5C" stroke="' + (S.heavy && step == 2 ? '#F97316' : '#1EB4FF') + '" stroke-width="4"/>' + txt(125, BY - 106, 'MOTOR', 22, '#E8F1FF', 'middle', 900);
+  var ea = beltMove/100*2*Math.PI, ecx = 240, ecy = BY - 115, eh = '<circle cx="' + ecx + '" cy="' + ecy + '" r="32" fill="#0B1A3D" stroke="' + (encGlow ? '#22C55E' : '#475569') + '" stroke-width="4"' + (encGlow ? ' filter="url(#glow)"' : '') + '/>';
+  for (var q = 0; q < 10; q++){ var aa = ea + q*Math.PI/5; eh += line(ecx + 14*Math.cos(aa), ecy + 14*Math.sin(aa), ecx + 28*Math.cos(aa), ecy + 28*Math.sin(aa), encGlow ? '#22C55E' : '#64748B', 4); }
+  h += eh + txt(ecx + 45, ecy + 8, 'encoder', 20, encGlow ? '#22C55E' : '#64748B', 'start', 800);
+  h += txt(420, BY - 130, 'belt ' + S.v.toFixed(2) + ' m/s', 34, S.v < 0.5 ? '#F97316' : '#E8F1FF', 'start', 900, 'DejaVu Sans Mono');
+  if (S.heavy && !S.ruler) h += txt(420, BY - 92, 'heavy load: motor slows 20%', 22, '#F97316', 'start', 800);
+  // sensor beam
+  var sg = step == 1;
+  h += line(SX, BY - 80, SX, BY + 80, r.det && !r.fired ? '#EF4444' : '#F97316', 4, ' stroke-dasharray="10 8"');
+  h += '<rect x="' + (SX - 24) + '" y="' + (BY + 66) + '" width="48" height="30" rx="6" fill="#F97316"' + (sg ? ' filter="url(#glow)"' : '') + '/>' + txt(SX, BY + 128, 'colour sensor', 22, sg ? '#F97316' : '#9FB2D3', 'middle', 800);
+  // bin below the pusher
+  h += '<rect x="' + (PX - 70) + '" y="' + (BY + 110) + '" width="140" height="90" rx="10" fill="none" stroke="#DC2626" stroke-width="4" stroke-dasharray="10 6"/>' + txt(PX, BY + 228, 'RED bin', 22, '#DC2626', 'middle', 800);
+  // pusher (comes from above, pushes down)
+  var pg = step == 1, py = BY - 95 + r.ext*100;
+  h += '<rect x="' + (PX - 16) + '" y="' + (BY - 190) + '" width="32" height="' + (py - (BY - 190)).toFixed(1) + '" fill="#64748B"/>';
+  h += '<rect x="' + (PX - BW/2) + '" y="' + py.toFixed(1) + '" width="' + BW + '" height="22" rx="5" fill="#1EB4FF"' + (pg ? ' filter="url(#glow)"' : '') + '/>' + txt(PX - 30, BY - 160, 'pusher', 22, pg ? '#1EB4FF' : '#9FB2D3', 'end', 800);
+  // box
+  if (!r.gone) h += '<rect x="' + (r.x - BW/2).toFixed(1) + '" y="' + (r.y - 40).toFixed(1) + '" width="' + BW + '" height="80" rx="8" fill="#DC2626" stroke="#FCA5A5" stroke-width="3"/>';
+  if (r.fired) h += txt(560, BY + 225, r.hit ? '✓ SORTED' : '✗ MISSED → wrong bin', 40, r.hit ? '#22C55E' : '#EF4444', 'middle', 900);
+  // ruler (step 3)
+  if (S.ruler && r.fired){
+    var ry = BY + 90;
+    h += line(SX, ry + 10, PX, ry + 10, '#9FB2D3', 3) + txt((SX + PX)/2, ry + 45, 'pusher at 30 cm', 22, '#9FB2D3', 'middle', 800);
+    h += line(SX, BY - 70, r.xf, BY - 70, '#FACC15', 5) + txt((SX + r.xf)/2, BY - 82, 'box moved 24 cm', 24, '#FACC15', 'middle', 900);
+    h += line(r.xf, BY - 70, PX, BY - 70, '#EF4444', 5) + txt(r.xf + 50, BY + 10, '6 cm short', 26, '#EF4444', 'start', 900);
+  }
+  // live code / counter
+  var code = S.mode == 'timer' ? 'red seen → wait ' + r.timer.toFixed(2) + ' s of 0.60 → push' : 'red seen → ticks ' + r.ticks + ' of 300 → push';
+  h += '<rect x="60" y="560" width="960" height="50" rx="10" fill="#020617" stroke="' + (S.mode == 'enc' ? '#22C55E' : '#334155') + '" stroke-width="3"/>';
+  h += txt(80, 594, code, 26, S.mode == 'enc' ? '#22C55E' : '#CBD5E1', 'start', 800, 'DejaVu Sans Mono');
+  h += txt(1000, 594, '½ speed', 20, '#64748B', 'end', 700);
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('Belt slows from 0.5 to 0.4 m/s. How far short is the box?', ['1 cm', '3 cm', '6 cm'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['sensor → pusher = 30 cm', 'wait = 0.30 m ÷ 0.50 m/s', '= 0.6 s, then push', 'works… while the belt runs at exactly 0.5 m/s']);
+  else if (t < 12) b = bottom(['heavy boxes → motor slows to 0.40 m/s', 'the code still waits 0.6 s', 'box arrives late → missed', 'same code, different speed']);
+  else if (t < 17) b = bottom(['distance = v × t = 0.40 × 0.6', '= 0.24 m = 24 cm (needs 30 cm)', '6 cm short > 4 cm box → miss', 'a 20% speed change = a 20% distance error']);
+  else if (t < 20) b = bottom(['encoder on the belt roller', 'roller 100 mm around, 100 ticks → 1 tick = 1 mm', 'push at 300 ticks ✓', 'slow or fast belt: the box is always at 30 cm']);
+  else b = bottom(['trigger by distance (ticks), not time', 'no delay(): it blocks the next box', 'viva: "encoder-based item tracking"', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>

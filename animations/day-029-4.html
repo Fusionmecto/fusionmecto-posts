@@ -1,0 +1,95 @@
+<svg id="scene" viewBox="0 0 1080 1000" width="1080" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#FACC15"/></marker></defs>
+  <g font-family="Inter">
+    <rect x="30" y="10" width="1020" height="610" rx="24" fill="#0B1A3D" stroke="#1A2B52" stroke-width="3"/>
+    <g id="top"></g>
+    <rect x="30" y="640" width="1020" height="350" rx="24" fill="#08122B" stroke="#1A2B52" stroke-width="3"/>
+    <g id="bot"></g>
+  </g>
+<script>
+DURATION = 13;
+HOOK = "Why does the AI count|[one car twice?]";
+CAPTIONS = [
+  {from: 0, to: 3, text: "Same AI, same cars at 72\u00a0km/h. Top camera: 5 frames a second. Bottom: 30"},
+  {from: 3, to: 7, text: "At 5\u00a0fps the car jumps 4\u00a0m per frame. Old and new box overlap only 6% → \"new car\""},
+  {from: 7, to: 10, text: "At 30\u00a0fps it moves 0.67\u00a0m. Overlap 74% → same car, counted once ✓"},
+  {from: 10, to: 13, text: "Rule: at 72\u00a0km/h run the AI at 10\u00a0fps or more. Your guess: 1, 2 or 3? 👇"}
+];
+SOUNDS = [{t: 2.4, freq: 1800, dur: 0.15, vol: 0.55}, {t: 3.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 7.05, freq: 1300, dur: 0.08, vol: 0.35}, {t: 10.05, freq: 1500, dur: 0.1, vol: 0.45}];
+var V = 20, L = 4.5, VIEW = 12, PXM = 75, X0 = 90, SLOW = 0.25, CARS = [-0.25, 0.55, 1.35, 2.15, 2.95];   // 20 m/s, 4.5 m car, 12 m view, ¼ speed
+// detection frames (sim seconds) where the whole car is in view: front p in [L, VIEW]
+function dets(fps){
+  var out = [];
+  CARS.forEach(function(Ti, ci){ var prev = null;
+    for (var k = 0; k < 200; k++){ var ts = Ti + k/fps, p = V*(ts - Ti) - 2; if (p > VIEW) break; if (p < L) continue;
+      var iou = prev === null ? null : (L - Math.min(L, p - prev))/(L + Math.min(L, p - prev));
+      out.push({car: ci, t: ts, p: p, iou: iou, newId: iou === null || iou < 0.3}); prev = p; } });
+  out.sort(function(a, b){ return a.t - b.t; }); var id = 0; out.forEach(function(d){ if (d.newId) id++; d.id = id; });
+  return out;
+}
+var D5 = dets(5), D30 = dets(30);
+SOUNDS = SOUNDS.concat(D5.filter(function(d){ return d.newId; }).map(function(d){ return {t: d.t/SLOW, freq: 700, dur: 0.12, vol: 0.5}; }));
+var COLS = ['#22C55E', '#EF4444', '#1EB4FF', '#F97316', '#A855F7', '#FACC15', '#EC4899'];
+function lane(y, t, D, fps, name){
+  var h = '', s = t*SLOW;
+  h += txt(X0, y - 95, name, 28, '#E8F1FF', 'start', 900);
+  h += '<rect x="' + X0 + '" y="' + (y - 60) + '" width="' + (VIEW*PXM) + '" height="150" rx="10" fill="#111827" stroke="#334155" stroke-width="3"/>';
+  for (var k = 0; k < 12; k++) h += line(X0 + 20 + k*80, y + 60, X0 + 60 + k*80, y + 60, '#475569', 4);
+  // cars (true position)
+  CARS.forEach(function(Ti){ var p = V*(s - Ti) - 2; if (p < -1 || p > VIEW + L + 1) return;
+    var x1 = X0 + (p - L)*PXM, x2 = X0 + p*PXM; if (x2 < X0 || x1 > X0 + VIEW*PXM) return;
+    var a = Math.max(X0, x1), b = Math.min(X0 + VIEW*PXM, x2);
+    h += '<rect x="' + a.toFixed(1) + '" y="' + (y - 20) + '" width="' + (b - a).toFixed(1) + '" height="60" rx="14" fill="#CBD5E1"/>';
+    var wx = [x1 + 0.9*PXM, x2 - 0.9*PXM]; wx.forEach(function(w){ if (w > X0 && w < X0 + VIEW*PXM) h += '<circle cx="' + w.toFixed(1) + '" cy="' + (y + 42) + '" r="15" fill="#0F172A"/>'; }); });
+  // latest detection box + ghost of previous
+  var last = null, prev = null; D.forEach(function(d){ if (d.t <= s){ prev = last; last = d; } });
+  if (last && s - last.t < 1/fps + 0.02 && V*(s - CARS[last.car]) - 2 - L < VIEW){
+    if (prev && prev.car == last.car) h += '<rect x="' + (X0 + (prev.p - L)*PXM).toFixed(1) + '" y="' + (y - 45) + '" width="' + (L*PXM) + '" height="115" fill="none" stroke="' + COLS[(prev.id - 1) % 7] + '" stroke-width="4" stroke-dasharray="10 8" opacity="0.6"/>';
+    var c = COLS[(last.id - 1) % 7];
+    h += '<rect x="' + (X0 + (last.p - L)*PXM).toFixed(1) + '" y="' + (y - 45) + '" width="' + (L*PXM) + '" height="115" fill="none" stroke="' + c + '" stroke-width="6"/>';
+    h += txt(X0 + (last.p - L)*PXM + 6, y - 52, 'ID ' + last.id, 24, c, 'start', 900);
+    if (last.iou !== null) h += txt(X0 + VIEW*PXM, y - 95, 'IoU ' + last.iou.toFixed(2) + (last.newId ? ' → NEW car' : ' → same car'), 26, last.newId ? '#EF4444' : '#22C55E', 'end', 900, 'DejaVu Sans Mono');
+  }
+  var cnt = 0; D.forEach(function(d){ if (d.t <= s && d.newId) cnt++; });
+  var real = 0; CARS.forEach(function(Ti){ if (V*(s - Ti) - 2 >= L) real++; });
+  h += txt(X0, y + 125, 'counted: ' + cnt, 30, cnt > real ? '#EF4444' : '#22C55E', 'start', 900, 'DejaVu Sans Mono');
+  h += txt(X0 + VIEW*PXM, y + 125, 'real cars: ' + real, 26, '#9FB2D3', 'end', 800, 'DejaVu Sans Mono');
+  return h;
+}
+function frame(t){
+  var h = lane(160, t, D5, 5, '5 fps (cheap board)') + lane(450, t, D30, 30, '30 fps');
+  h += txt(1000, 605, '¼ speed · 72 km/h = 20 m/s', 18, '#64748B', 'end', 700);
+  $('top').innerHTML = h;
+  var b;
+  if (t < 3) b = guess('At 5 fps, how much do two boxes of one car overlap?', ['74%', '38%', '6%'], 2, t, 2.4);
+  else if (t < 7) b = bottom(['shift per frame = speed ÷ fps = 20 ÷ 5 = 4 m', 'IoU = (4.5 − 4) ÷ (4.5 + 4)', '= 0.06 < 0.3 → "new car"', 'tracker gives a new ID → counted again']);
+  else if (t < 10) b = bottom(['30 fps: 20 ÷ 30 = 0.67 m per frame', 'IoU = 3.83 ÷ 5.17', '= 0.74 → same car ✓', '10 fps: 2 m → IoU 0.38, still OK']);
+  else b = bottom(['shift per frame < half the car length', 'fps ≥ speed ÷ (0.54 × car length)', '72 km/h → at least 10 fps', 'Did you guess 1, 2 or 3? Comment 👇']);
+  $('bot').innerHTML = b;
+}
+function $(i){ return document.getElementById(i); }
+function ease(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3 - 2*u); }
+function cl(u){ return Math.max(0, Math.min(1, u)); }
+function txt(x, y, s, sz, c, a, w, f){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + sz + '" font-weight="' + (w || 900) + '" fill="' + c + '" text-anchor="' + (a || 'start') + '"' + (f ? ' font-family="' + f + '"' : '') + ' stroke="#0B1A3D" stroke-width="6" paint-order="stroke">' + s + '</text>'; }
+function line(x1, y1, x2, y2, c, w, extra){ return '<line x1="' + (+x1).toFixed(1) + '" y1="' + (+y1).toFixed(1) + '" x2="' + (+x2).toFixed(1) + '" y2="' + (+y2).toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 6) + '" stroke-linecap="round"' + (extra || '') + '/>'; }
+function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
+// bottom panel: 4 text lines, or the guess row
+function bottom(lines){
+  var h = '', y = [705, 775, 860, 945], sz = [33, 33, 46, 30], c = ['#E8F1FF', '#E8F1FF', '#FACC15', '#9FB2D3'];
+  for (var i = 0; i < 4; i++) if (lines[i]) h += '<text x="540" y="' + y[i] + '" font-size="' + sz[i] + '" font-weight="' + (i == 2 ? 800 : 500) + '" fill="' + c[i] + '" text-anchor="middle" font-family="' + (i == 2 ? 'Inter' : 'DejaVu Sans Mono') + '">' + lines[i] + '</text>';
+  return h;
+}
+function guess(q, opts, right, t, tReveal){
+  var h = '<text x="540" y="700" font-size="34" font-weight="800" fill="#E8F1FF" text-anchor="middle">' + q + '</text>';
+  h += '<text x="540" y="750" font-size="28" font-weight="700" fill="#1EB4FF" text-anchor="middle">GUESS · comment 1, 2 or 3 before the answer</text>';
+  for (var i = 0; i < 3; i++){
+    var x = 70 + i*320, ok = t >= tReveal && i == right, dim = t >= tReveal && i != right;
+    var c = ok ? '#22C55E' : (dim ? '#334155' : '#1EB4FF');
+    h += '<rect x="' + x + '" y="790" width="300" height="170" rx="22" fill="' + (ok ? 'rgba(34,197,94,0.15)' : '#0B1A3D') + '" stroke="' + c + '" stroke-width="' + (ok ? 7 : 4) + '"' + (ok ? ' filter="url(#glow)"' : '') + '/>';
+    h += '<text x="' + (x + 150) + '" y="855" font-size="40" font-weight="900" fill="' + c + '" text-anchor="middle">' + (i + 1) + (ok ? ' ✓' : '') + '</text>';
+    h += '<text x="' + (x + 150) + '" y="920" font-size="' + (opts[i].length > 12 ? 30 : 38) + '" font-weight="800" fill="' + (dim ? '#475569' : '#E8F1FF') + '" text-anchor="middle">' + opts[i] + '</text>';
+  }
+  return h;
+}
+</script>

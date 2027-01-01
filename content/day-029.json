@@ -1,0 +1,50 @@
+{
+ "day": 29,
+ "date": "2027-01-03",
+ "reels": [
+  {
+   "slot": "08:00",
+   "style": "short",
+   "pillar": "Electronics & Arduino",
+   "format": "What happens if…?",
+   "part": 97,
+   "topic": "I2C on a long wire: cable ≈100 pF/m → 3 m + chips ≈ 320 pF; rise time t_r = 0.8473·R·C = 0.85 × 4.7 kΩ × 320 pF = 1.27 µs > 1 µs (100 kHz standard mode) → sensor freezes; fix 2.2 kΩ pull-ups → 0.60 µs; keep R > 1 kΩ at 3.3 V (3 mA sink); rule R ≤ 1 µs ÷ (0.85 × C) → 3.7 kΩ max for 320 pF",
+   "hook": "Long wire, I2C sensor freezes. Why?",
+   "caption": "I2C pull-up resistor explained ⚡ Why does your I2C sensor freeze on a long wire?\n\nGuess first: 3 m of wire, 4.7 kΩ pull-ups. How long does the clock take to rise? 1) 0.16 µs 2) 0.6 µs 3) 1.3 µs. Comment 1, 2 or 3 👇\n\nAnswer: 3. Wire adds about 100 pF per metre, so 3 m + the chips ≈ 320 pF.\nRise time = 0.85 × R × C = 0.85 × 4,700 × 320 pF = 1.27 µs. I2C at 100 kHz allows only 1 µs, so bits are read wrong and the sensor hangs.\nFix you can copy: 2.2 kΩ pull-ups → 0.85 × 2,200 × 320 pF = 0.60 µs ✓ (at 3.3 V stay above 1 kΩ).\nRule: R ≤ 1 µs ÷ (0.85 × C). Short wire: 4.7 kΩ is fine. Long wire: go lower.\n\nEngineering in 15 seconds · Part #97. Follow for part #98 🔁\n\n#arduino #i2c #electronics #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-029-1.html"
+  },
+  {
+   "slot": "13:00",
+   "style": "short",
+   "pillar": "Mechanical & machines",
+   "format": "Side by side",
+   "part": 98,
+   "topic": "Shock absorbers: quarter car m = 300 kg, k = 30,000 N/m → ωn = √(k/m) = 10 rad/s (1.6 Hz); each bounce keeps e^(−2πζ/√(1−ζ²)): good ζ 0.3 → 14% (5 → 0.7 cm, calm in 0.8 s), worn ζ 0.05 → 73% (5 → 3.6 → 2.7 → 1.9 cm, 7 bounces, 4.6 s to < 0.5 cm); springs carry, dampers stop the bounce; bounce test > 1½ bounces = replace",
+   "hook": "Why does an old car keep bouncing?",
+   "caption": "Shock absorber explained ⚙️ Why does an old car keep bouncing after a speed breaker?\n\nGuess first: car with worn shocks hits a speed breaker. How many bounces? 1) 1 2) 3 3) 7. Comment 1, 2 or 3 👇\n\nAnswer: 3. The spring makes the body bounce: ω = √(k ÷ m) = √(30,000 ÷ 300) = 10 rad/s, about 1.6 bounces a second. The shock absorber eats that energy.\nGood shocks (ζ 0.3) keep only 14% per bounce: 5 cm → 0.7 cm, calm in 0.8 s.\nWorn shocks (ζ 0.05) keep 73%: 5 → 3.6 → 2.7 → 1.9 cm… 7 bounces and 4.6 s. Every bounce takes load off the tyre, so less grip.\nRule you can save: push a car corner down and let go. More than 1½ bounces = replace the shocks. Viva line: springs carry the car, dampers stop the bounce.\n\nEngineering in 15 seconds · Part #98. Follow for part #99 🔁\n\n#mechanicalengineering #automobile #vibration #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-029-2.html"
+  },
+  {
+   "slot": "18:00",
+   "style": "explainer",
+   "pillar": "Robotics",
+   "format": "Live experiment",
+   "part": 99,
+   "topic": "Conveyor colour sorting: sensor → pusher 30 cm; timer code waits d ÷ v = 0.30 ÷ 0.50 = 0.6 s; heavy load slows belt 20% to 0.40 m/s → box moves 0.40 × 0.6 = 0.24 m, 6 cm short > 4 cm box → missed; fix: belt encoder (roller 100 mm around, 100 ticks → 1 tick = 1 mm), push at 300 ticks at any speed; tip: trigger by distance not time, no delay(); viva: encoder-based item tracking",
+   "hook": "Why does the sorter push the wrong box?",
+   "caption": "Conveyor sorting robot explained 🤖 Why does the sorter push the wrong box?\n\nGuess first: the belt slows from 0.5 to 0.4 m/s. How far short of the pusher is the box? 1) 1 cm 2) 3 cm 3) 6 cm. Comment 1, 2 or 3 👇\n\nAnswer: 3.\nWhat it is: a colour sensor, then a pusher 30 cm further down the belt. The code sees red, waits, then pushes.\nHow it works: the wait is fixed: t = d ÷ v = 0.30 ÷ 0.50 = 0.6 s. Heavy boxes slow the motor 20% to 0.40 m/s, and the code does not know.\nMath: in 0.6 s the box moves only 0.40 × 0.6 = 0.24 m = 24 cm. It is 6 cm short, the box is 4 cm long → the pusher hits air.\nReal example: sorting lines put an encoder on the belt roller. Roller 100 mm around, 100 ticks → 1 tick = 1 mm. Push at 300 ticks: right at any speed.\nTip: trigger by distance (ticks), not time, and never use delay() (it blocks the next box). Viva line: encoder-based item tracking.\n\nEngineering explained · Part #99. Follow for part #100 🔁\n\n#robotics #automation #arduino #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-029-3.html"
+  },
+  {
+   "slot": "21:00",
+   "style": "short",
+   "pillar": "AI & machine learning",
+   "format": "Side by side",
+   "part": 100,
+   "topic": "Object tracking frame rate: car 4.5 m at 72 km/h (20 m/s); 5 fps → shift 4 m per frame, IoU = (4.5 − 4)/(4.5 + 4) = 0.06 < 0.3 tracker threshold → new ID each frame → counted twice; 30 fps → 0.67 m, IoU 0.74 → same car; 10 fps → 2 m, IoU 0.38 OK; rule: shift per frame < ~half the car length → fps ≥ v ÷ (0.54 × L) = 8.2 → at least 10 fps",
+   "hook": "Why does the AI count one car twice?",
+   "caption": "Object tracking explained 🧠 Why does the traffic AI count one car twice?\n\nGuess first: at 5 fps, how much do two boxes of the same car overlap? 1) 74% 2) 38% 3) 6%. Comment 1, 2 or 3 👇\n\nAnswer: 3. At 72 km/h (20 m/s) the car jumps 20 ÷ 5 = 4 m between frames. Overlap (IoU) = (4.5 − 4) ÷ (4.5 + 4) = 0.06.\nThe tracker needs about 0.3 to say \"same car\", so it gives a new ID and counts it again. 4 cars → counted 8.\nAt 30 fps the car moves only 0.67 m: IoU = 3.83 ÷ 5.17 = 0.74 → same car, counted once ✓ (10 fps: IoU 0.38, still OK).\nRule you can save: the car must move less than half its length per frame. At 72 km/h run the AI at 10 fps or more.\n\nPart #100 of Engineering in 15 seconds 🎉 Follow for part #101 🔁\n\n#machinelearning #computervision #objectdetection #engineeringin15seconds #fusionmecto",
+   "animation": "animations/day-029-4.html"
+  }
+ ]
+}
